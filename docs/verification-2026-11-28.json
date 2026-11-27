@@ -5,5 +5,13 @@
   "sourceArchiveRebuilds": "grok and owl byte-identical",
   "workshopBrowser": "PASS",
   "studioBrowser": "PASS",
-  "physicalDevice": "not accessed"
+  "physicalDevice": "not accessed",
+  "cleanCommittedCheckout": "npm ci / npm test / npm run build PASS",
+  "githubRepository": "https://github.com/sephxu/stackchan-workshop",
+  "githubVisibility": "public",
+  "templateRelease": "https://github.com/sephxu/stackchan-workshop/releases/tag/templates-2026.11.25",
+  "anonymousDownloadChecks": 8,
+  "anonymousDownloadStatus": "PASS",
+  "onlineBrowser": "PASS",
+  "onlineChecks": 8
 }

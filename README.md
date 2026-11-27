@@ -1,5 +1,7 @@
 # Stack-chan 形象工坊
 
+[DIY 说明](docs/diy.md) · [模板下载](https://github.com/sephxu/stackchan-workshop/releases/tag/templates-2026.11.25)
+
 为 Stack-chan 设计形象、表情与本地交互。浏览器实际运行官方 WebAssembly Host 和编译后的 MOD，支持预览、上传、下载和生成可直接交给开发 Agent 的 DIY 任务。
 
 默认模板为 **Grok Bot** 与 **略懂鸮**；困困鱼和蓝莓作为补充示例。Grok Bot 提供高清设计、320×240 设备画面及三维预览；略懂鸮使用原生设备画面，配套扩展 Host 可进行板载人脸位置跟随。鼠标跟随、板载检测与实体头部动作分开验收。
