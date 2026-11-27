@@ -1,0 +1,29 @@
+{
+  "name": "Grok Bot 黑色圆团适配",
+  "revision": "2026-11-25-workshop-cleanup-and-optional-imu-config",
+  "xs": [
+    17,
+    9,
+    2
+  ],
+  "bytes": 20564,
+  "sha256": "9027e04e6e8aee6f6a011284c95a11df12f9cf85b1ad95d09b735278d85025e5",
+  "states": [
+    "idle",
+    "happy",
+    "disturbed",
+    "sleepy"
+  ],
+  "idleMs": 15000,
+  "gaze": {
+    "input": "Browser pointer via simulated touch; device touch drag",
+    "smoothingMs": 85,
+    "projection": "Spherical yaw/pitch and reference-calibrated roll",
+    "disturbedTargetScale": 0.16,
+    "faceRecognitionIncluded": false
+  },
+  "nativeHostRebuildRequired": false,
+  "hardwareValidated": false,
+  "reference": "User-provided 304x304 GIF; https://x.ai/news/designing-grok-bot",
+  "note": "Vector reconstruction, not an official Grok firmware or Grok service integration. Current cleanup/optional IMU configuration revision requires physical acceptance; no onboard face detection."
+}

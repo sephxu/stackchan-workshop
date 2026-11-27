@@ -1,0 +1,13 @@
+diff --git a/firmware/host/platforms/m5stackchan_cores3/manifest.json b/firmware/host/platforms/m5stackchan_cores3/manifest.json
+index de32849..7bd9ba9 100644
+--- a/firmware/host/platforms/m5stackchan_cores3/manifest.json
++++ b/firmware/host/platforms/m5stackchan_cores3/manifest.json
+@@ -59,7 +59,7 @@
+       "baud": 1000000
+     },
+     "touchIntervalMs": 50,
+-    "touchIdleIntervalMs": 50,
++    "touchIdleIntervalMs": 16,
+     "touchActiveIntervalMs": 8,
+     "touchReleaseDebounceMs": 75,
+     "virtualButton": false,

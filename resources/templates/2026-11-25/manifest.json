@@ -1,0 +1,21 @@
+{
+  "tag": "templates-2026.11.25",
+  "files": {
+    "grok-template.zip": {
+      "bytes": 25222,
+      "sha256": "7d2ff56c6bafee6af76d9ff12ea80db42b13f99cac647b1f57638f42ee6cf602"
+    },
+    "grok.xsa": {
+      "bytes": 20564,
+      "sha256": "9027e04e6e8aee6f6a011284c95a11df12f9cf85b1ad95d09b735278d85025e5"
+    },
+    "owl-template.zip": {
+      "bytes": 569990,
+      "sha256": "67443a70042f7202f3437a6201e863f541287767ed9f8ef506861cfcd969aada"
+    },
+    "owl.xsa": {
+      "bytes": 42901,
+      "sha256": "5f83ee900555ade02207c038eec54a6594cfb3a222f625b20464ed0696219dc0"
+    }
+  }
+}

@@ -1,0 +1,18 @@
+import {readFileSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {execFileSync} from 'node:child_process';
+import {projectRoot,upstreamWeb} from './paths.mjs';
+const {buildModArchive,xsArchiveVersion}=await import(pathToFileURL(resolve(upstreamWeb,'editor/mod-builder.mjs')));
+const {default:createTools}=await import(pathToFileURL(resolve(upstreamWeb,'editor/vendor/tools.js')));
+const output=resolve(projectRoot,'public/downloads/blueberry');mkdirSync(output,{recursive:true});
+const sources={'mod.js':'blueberry-mod.js','blueberry-face.js':'blueberry-face.js','grok-geometry.js':'grok-geometry.js','gaze-controller.js':'gaze-controller.js','workshop-state.js':'state-machine.js','mod-metadata.js':'mod-metadata.js'};
+const sourceFiles=Object.entries(sources).map(([path,file])=>({path,bytes:readFileSync(resolve(projectRoot,'template',file))}));
+const manifest={modules:{'*':Object.keys(sources).map(path=>'./'+path.replace(/\.js$/,''))}};
+const archive=await buildModArchive(createTools,{name:'aimoyu-blueberry',modJs:sourceFiles[0].bytes.toString(),manifest,files:sourceFiles.slice(1),onLog:console.log});
+for(const file of sourceFiles)writeFileSync(resolve(output,file.path),file.bytes);
+writeFileSync(resolve(output,'blueberry.xsa'),archive);writeFileSync(resolve(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+writeFileSync(resolve(output,'build-info.json'),JSON.stringify({name:'蓝莓',revision:'2026-11-23-mod-controls',xs:xsArchiveVersion(archive),bytes:archive.length,hardwareValidated:false},null,2)+'\n');
+for(const [source,name]of[['template/blueberry-README.md','README.md'],['public/runtime/LICENSE','UPSTREAM-LICENSE'],['public/runtime/provenance.json','provenance.json']])cpSync(resolve(projectRoot,source),resolve(output,name));
+execFileSync('python3',['-c','from pathlib import Path; import zipfile,sys; p=Path(sys.argv[1]); z=zipfile.ZipFile(p/"blueberry-template.zip","w",zipfile.ZIP_DEFLATED); [z.write(f,f.name) for f in sorted(p.iterdir()) if f.is_file() and f.suffix!=".zip"]; z.close()',output]);
+console.log('Built blueberry MOD:',archive.length,'bytes, XS',xsArchiveVersion(archive).join('.'));

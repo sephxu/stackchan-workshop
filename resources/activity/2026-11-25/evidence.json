@@ -1,0 +1,75 @@
+{
+  "date": "2026-11-25",
+  "status": "preview and short-tap responsiveness improved in manual testing",
+  "mod": {
+    "bytes": 42901,
+    "sha256": "5f83ee900555ade02207c038eec54a6594cfb3a222f625b20464ed0696219dc0",
+    "xsArchive": "17.9.2",
+    "requires": {
+      "nativeHostModules": [
+        "face-detector"
+      ],
+      "camera": "320x240 RGB565LE",
+      "nativeMethods": [
+        "face-detector.begin",
+        "face-detector.poll",
+        "face-detector.copyPixels"
+      ],
+      "target": "M5StackChan CoreS3",
+      "servoResponseMs": 600,
+      "workshopHostExtensions": [
+        "input.imu.configure (short-shake sensitivity)"
+      ],
+      "network": false
+    }
+  },
+  "host": {
+    "baseCommit": "b050a44592ab847f0f4c2ceb6eb350a02bcb609a",
+    "sdk": "10.1.0",
+    "descriptor": "10.1.0+stackchan.2",
+    "files": {
+      "bootloader.bin": {
+        "bytes": 13104,
+        "sha256": "b4cb8ef7e12bc41c485e9f81fcaca9cee50607dff6af9b460c9adabcbe71965c"
+      },
+      "partition-table.bin": {
+        "bytes": 3072,
+        "sha256": "5150c0619b8d0467983ab64faa89fdb5109efe51ef6442687bc7b9cb40e7fddd"
+      },
+      "xs_esp32.bin": {
+        "bytes": 8980640,
+        "sha256": "cb82acb166f7fb0091abcccc695b3392d152203a52f59d5369534ac840e9e604"
+      }
+    },
+    "asyncFaceDetection": true,
+    "nativePixelCopy": true,
+    "touchIdleMs": 16,
+    "touchActiveMs": 8,
+    "releaseDebounceMs": 75,
+    "sdkCommit": "2d54ac4308501a03f45d4fcfe33beee45ee44ac4",
+    "idfCommit": "fff9895c82d744c7237be8847347bdd1b07c6643",
+    "model": "human_face_detect 0.5.2 / ESP-DL 3.3.14 MSRMNP_S8_V1",
+    "servoResponseMs": 600,
+    "bootHook": "GPIO45/PCLK warm-reset strap protection; volatile RTC normal 3.3V; no eFuse changes",
+    "bootHookSymbols": [
+      "403c88a4 T bootloader_before_init",
+      "403c919c T bootloader_hooks_include"
+    ]
+  },
+  "tests": {
+    "unitAndIntegration": 46,
+    "officialWasm": "manual fallback, four states, poke/wake passed; no native worker in WASM",
+    "sourceRebuild": "byte identical",
+    "webSerialOnNewHost": "pending",
+    "workshopBrowser": "PASS: real official WASM, simulated serial installer and UI protections; no physical WebSerial claim",
+    "studioBrowser": "PASS: uploads, recovery, clipboard, layouts and exact download bytes",
+    "builtSiteAssets": "PASS: exact accepted MOD and source ZIP, matching Host header, actual DIY bundle constraints"
+  },
+  "limits": [
+    "Observed rendering remains a few callbacks per second, not smartphone video.",
+    "No separate stress test of native task creation/destruction or long-term multi-MOD rotation.",
+    "Mac mini self-service and new Host web install still require physical acceptance."
+  ],
+  "privacy": "Camera images stay in device memory; logs contain metadata only.",
+  "trackingRegression": "not yet revalidated after the background vision update"
+}

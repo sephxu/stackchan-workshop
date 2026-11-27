@@ -1,0 +1,55 @@
+diff --git a/firmware/host/modules/motion/m5stackchan-servo-driver.ts b/firmware/host/modules/motion/m5stackchan-servo-driver.ts
+index d5b0767..ed7c242 100644
+--- a/firmware/host/modules/motion/m5stackchan-servo-driver.ts
++++ b/firmware/host/modules/motion/m5stackchan-servo-driver.ts
+@@ -62,8 +62,8 @@ export class M5StackChanServoDriver {
+         ...(param.pitchZeroPosition !== undefined ? { zeroPosition: param.pitchZeroPosition } : {}),
+       },
+     })
+-    this.#pan = new SCServo({ id: this.#config.yaw.id, serial: this.#config.serial, awaitWriteResponse: true })
+-    this.#tilt = new SCServo({ id: this.#config.pitch.id, serial: this.#config.serial, awaitWriteResponse: true })
++    this.#pan = new SCServo({ id: this.#config.yaw.id, serial: this.#config.serial, awaitWriteResponse: true, responseTimeoutMs: 600 })
++    this.#tilt = new SCServo({ id: this.#config.pitch.id, serial: this.#config.serial, awaitWriteResponse: true, responseTimeoutMs: 600 })
+     if (param.servoPower?.type !== 'none') {
+       this.#servoPower = new PY32ServoPower(param.servoPower?.pin ?? 0, param.servoPower?.address)
+     }
+diff --git a/firmware/host/modules/motion/protocols/scservo.ts b/firmware/host/modules/motion/protocols/scservo.ts
+index 4ae196d..3ec68d1 100644
+--- a/firmware/host/modules/motion/protocols/scservo.ts
++++ b/firmware/host/modules/motion/protocols/scservo.ts
+@@ -171,6 +171,7 @@ function checksum(buffer: Uint8Array, length: number): number {
+ type SCServoConstructorParam = {
+   id: number
+   awaitWriteResponse?: boolean
++  responseTimeoutMs?: number
+   serial?: Partial<{
+     receive: number
+     transmit: number
+@@ -229,12 +230,14 @@ class SCServo {
+   #commandQueue: PendingCommand[] = []
+   #offset: number
+   #awaitWriteResponse: boolean
++  #responseTimeoutMs: number
+   #isWriting = false
+-  constructor({ id, awaitWriteResponse = true, serial: serialOverride }: SCServoConstructorParam) {
++  constructor({ id, awaitWriteResponse = true, responseTimeoutMs = COMMAND_TIMEOUT_MS, serial: serialOverride }: SCServoConstructorParam) {
+     this.#id = id
+     this.#waitSlot = new SingleWaitSlot<Uint8Array>(Timer.set, Timer.clear)
+     this.#offset = 0
+     this.#awaitWriteResponse = awaitWriteResponse
++    this.#responseTimeoutMs = Math.max(120, Math.min(2000, responseTimeoutMs))
+     this.#onCommandRead = (values, _length) => {
+       this.#waitSlot.resolve(values)
+     }
+@@ -306,9 +309,9 @@ class SCServo {
+           deferNoResponseResult(onResult, onError)
+           return
+         }
+-        const waiting = this.#waitSlot.wait(COMMAND_TIMEOUT_MS, onResult, () => {
++        const waiting = this.#waitSlot.wait(this.#responseTimeoutMs, onResult, () => {
+           trace(`[scservo] timeout id=${this.#id} command=${command} address=${address}\n`)
+-          onError(new CommandTimeoutError('scservo', COMMAND_TIMEOUT_MS))
++          onError(new CommandTimeoutError('scservo', this.#responseTimeoutMs))
+         })
+         if (!waiting) {
+           onError(new Error(COMMAND_BUSY_ERROR))

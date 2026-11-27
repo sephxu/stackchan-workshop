@@ -1,0 +1,29 @@
+{
+  "name": "略懂鸮 Bot · 板载跟随",
+  "requires": {
+    "nativeHostModules": [
+      "face-detector"
+    ],
+    "camera": "320x240 RGB565LE",
+    "nativeMethods": [
+      "face-detector.begin",
+      "face-detector.poll",
+      "face-detector.copyPixels"
+    ],
+    "target": "M5StackChan CoreS3",
+    "servoResponseMs": 600,
+    "workshopHostExtensions": [
+      "input.imu.configure (short-shake sensitivity)"
+    ],
+    "network": false
+  },
+  "stackChanReferenceCommit": "b050a44592ab847f0f4c2ceb6eb350a02bcb609a",
+  "compilerHashes": {
+    "editor/mod-builder.mjs": "725d5f5db372bbfb90d71edda54e3c8b1986641791cd43829721049b4d0309b3",
+    "editor/vendor/tools.js": "3659f139b227df33f4c94838138fc0945c2ab4f5bdd7cf4f08554f122e8a8cdf",
+    "editor/vendor/tools.wasm": "4e0c4081cf736f9facb468304bc8b8213baebe6eed3ee25e4cb45ee34cdf0d29"
+  },
+  "xsArchive": "17.9.2",
+  "bytes": 42901,
+  "sha256": "5f83ee900555ade02207c038eec54a6594cfb3a222f625b20464ed0696219dc0"
+}

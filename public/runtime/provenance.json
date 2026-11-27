@@ -1,0 +1,11 @@
+{
+  "source": "https://github.com/stack-chan/stack-chan",
+  "tag": "v2.1.0",
+  "commit": "b050a44592ab847f0f4c2ceb6eb350a02bcb609a",
+  "runtimeSource": "https://stack-chan.github.io/stack-chan/web/simulator/",
+  "note": "Runtime binaries were downloaded from the official deployed site; hashes identify the tested snapshot, rather than asserting a source-reproducible v2.1.0 build.",
+  "hashes": {
+    "mc.js": "a673c4002f5ced12fc9b28c31cf5cd84f55f993268a68f763259c9d7b79bc83a",
+    "mc.wasm": "a51d01ab543c72e0df52ab137b7fa049856ff99647053830b3dc2a0e71124ee8"
+  }
+}

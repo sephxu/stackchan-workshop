@@ -1,0 +1,19 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f2f3f0"><title>DIY 说明 · Stack-chan 形象工坊</title><link rel="stylesheet" href="/src/style.css"></head>
+<body>
+  <header class="topbar"><a class="brand" href="./" aria-label="返回创作台"><svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="3" width="30" height="23" rx="7" fill="currentColor"></rect><path d="M11 12v5m12-5v5" stroke="#fff" stroke-width="3" stroke-linecap="round"></path><path d="M8 31h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg><strong>STACK-CHAN</strong><span>形象工坊</span></a><nav aria-label="主导航"><a href="./">创作台</a><a href="./diy.html" aria-current="page">DIY 说明</a></nav></header>
+  <main class="diy-page"><h1>把想法交给你的 Agent。</h1><div class="diy-layout">
+    <form class="diy-form" id="diy-form">
+      <div class="field-row"><div class="field"><label for="template">从哪个模板开始？</label><select id="template" name="template"><option value="grok">Grok Bot</option><option value="owl">略懂鸮</option></select></div><div class="field"><label for="environment">运行环境</label><select id="environment" name="environment"><option value="activity">活动设备</option><option value="other">其他 / 未确认设备</option></select></div></div><div class="field"><label for="idea">你想做什么角色？</label><textarea id="idea" name="idea" rows="4" maxlength="3000"></textarea></div>
+      <div class="field-row"><div class="field"><label for="deviceModel">设备型号</label><input id="deviceModel" name="deviceModel" maxlength="256"></div><div class="field"><label for="hostVersion">设备基础固件</label><input id="hostVersion" name="hostVersion" maxlength="128"></div></div>
+      <div class="check-row"><label for="fourStates"><input type="checkbox" id="fourStates" name="fourStates" checked>沿用四状态模板</label><label for="followGaze"><input type="checkbox" id="followGaze" name="followGaze" checked>鼠标 / 触屏跟随</label><label for="onboardFollow"><input type="checkbox" id="onboardFollow" name="onboardFollow">板载人脸跟随</label></div>
+      <div class="field"><label for="references">参考素材</label><input id="references" name="references" maxlength="2000" placeholder="图片、GIF 或源码的路径 / 链接，可留空"><p>本地图片请一并发给 Agent；复制说明不会附带文件。</p></div>
+      <details class="activity-limits"><summary>活动限制</summary><ul><li>活动设备 MOD ≤ 256 KiB，XS 17.9.2；只换 MOD，基础固件由主办方维护。</li><li>保留输入与动作调度，不改启动程序、校准、eFuse或舵机EEPROM。</li><li>板载跟随沿用已验证的小幅动作，不保存或上传影像，不接远程服务。</li><li>模拟器不验证真实传感器和电机；安装前检查固件与分区，实机结果单独记录。</li></ul></details><div class="diy-actions"><button type="button" id="copy-prompt" class="primary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V3H3v13h5"></path></svg><span id="copy-label">复制给我的 Agent</span></button><button type="button" id="toggle-prompt" class="text-button" aria-expanded="false" aria-controls="prompt-preview">查看任务说明</button></div>
+      <p id="copy-error" class="form-error" role="status" hidden>无法自动写入剪贴板，请复制下方选中的内容。</p><span id="copy-status" class="sr-only" aria-live="polite"></span>
+      <div id="prompt-preview" class="field prompt-preview" hidden><label for="agent-prompt">发给 Agent 的完整说明</label><textarea id="agent-prompt" readonly rows="18"></textarea></div>
+    </form>
+    <aside class="diy-aside"><section><h2>最后拿到什么</h2><ul class="deliverables"><li>可运行的 .xsa</li><li>源码、素材与构建方式</li><li>兼容信息与验收记录</li></ul></section><section><h2>先知道这些</h2><p>MOD 在兼容的社区基础固件上运行，不能直接装进任意出厂固件。</p><p>图片和 GIF 是包内素材。眼神跟随需要单独控制眼睛，不会由一张整图自动获得。</p><p>略懂鸮可复用板载跟随；Grok Bot默认是鼠标/触屏跟随。修改后的作品需重新验收。</p><p>先预览，再到活动设备安装。其他设备未知时先完成模拟器版。</p></section><section><h2>参考资料</h2><div id="source-list" class="source-list"></div></section></aside>
+  </div><footer>AI 摸鱼社区 · 11 月形象工作坊</footer></main>
+  <script type="module" src="/src/diy.js"></script>
+</body></html>

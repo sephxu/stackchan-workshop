@@ -1,0 +1,51 @@
+{
+  "format": "tech.stackchan.face",
+  "version": 1,
+  "kind": "shape",
+  "name": "困困鱼",
+  "emotion": "NEUTRAL",
+  "colors": {
+    "primary": "#234138",
+    "secondary": "#eff6e6"
+  },
+  "mouth": 0,
+  "canvas": {
+    "left": 40,
+    "top": 42,
+    "width": 240,
+    "height": 156
+  },
+  "shape": {
+    "eyes": {
+      "left": {
+        "x": 58,
+        "y": 51,
+        "shape": "roundRect",
+        "width": 26,
+        "height": 34,
+        "r": 12,
+        "eyelidWidth": 30,
+        "eyelidHeight": 38
+      },
+      "right": {
+        "x": 182,
+        "y": 54,
+        "shape": "roundRect",
+        "width": 26,
+        "height": 34,
+        "r": 12,
+        "eyelidWidth": 30,
+        "eyelidHeight": 38
+      }
+    },
+    "mouth": {
+      "visible": true,
+      "x": 120,
+      "y": 115,
+      "minWidth": 28,
+      "maxWidth": 52,
+      "minHeight": 5,
+      "maxHeight": 24
+    }
+  }
+}

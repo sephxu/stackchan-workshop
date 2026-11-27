@@ -1,0 +1,9 @@
+* text=auto
+*.bin binary
+*.wasm binary
+*.xsa binary
+*.zip binary
+# Preserve upstream generated code, license text and unified patch context.
+public/tools/** -whitespace
+vendor/** -whitespace
+firmware/**/*.patch -whitespace

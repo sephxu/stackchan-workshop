@@ -1,0 +1,14 @@
+{
+  "modules": {
+    "*": [
+      "./mod",
+      "../luedongxiao/owl-face",
+      "../luedongxiao/owl-art",
+      "./face-follow",
+      "./camera-follow",
+      "./tracking-preview",
+      "./gaze-controller",
+      "./workshop-state"
+    ]
+  }
+}

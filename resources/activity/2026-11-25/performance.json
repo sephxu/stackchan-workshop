@@ -1,0 +1,79 @@
+{
+  "inferenceResults": 960,
+  "inferenceMedianMs": 370.0,
+  "previewDrawWindows": [
+    {
+      "draws": 8,
+      "copies": 3,
+      "copyMaxMs": 46,
+      "elapsedMs": 1244,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 61,
+      "elapsedMs": 1194,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 60,
+      "elapsedMs": 1260,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 31,
+      "elapsedMs": 1256,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 55,
+      "elapsedMs": 1131,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 54,
+      "elapsedMs": 1216,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 58,
+      "elapsedMs": 1449,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 47,
+      "elapsedMs": 1164,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 30,
+      "elapsedMs": 1119,
+      "tag": "[owl-preview] "
+    },
+    {
+      "draws": 3,
+      "copies": 3,
+      "copyMaxMs": 56,
+      "elapsedMs": 1173,
+      "tag": "[owl-preview] "
+    }
+  ],
+  "motionAcks": 66,
+  "motionErrors": [],
+  "boundary": "Drawing callbacks are not LCD frame rate. Background inference need not be faster; input responsiveness is assessed separately by manual testing."
+}

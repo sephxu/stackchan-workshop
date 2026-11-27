@@ -1,0 +1,12 @@
+{
+  "modules": {
+    "*": [
+      "./mod",
+      "./blueberry-face",
+      "./grok-geometry",
+      "./gaze-controller",
+      "./workshop-state",
+      "./mod-metadata"
+    ]
+  }
+}

@@ -1,0 +1,27 @@
+import {readFileSync,writeFileSync,mkdirSync,cpSync} from 'node:fs';
+import {execFileSync} from 'node:child_process';
+import {resolve} from 'node:path';
+import {pathToFileURL} from 'node:url';
+import {createHash} from 'node:crypto';
+import {projectRoot,upstreamWeb} from './paths.mjs';
+const load=path=>import(pathToFileURL(resolve(upstreamWeb,path)).href);
+const {buildModArchive,xsArchiveVersion}=await load('editor/mod-builder.mjs');
+const {default:createTools}=await load('editor/vendor/tools.js');
+const output=resolve(projectRoot,'public/downloads/grok');mkdirSync(output,{recursive:true});
+const sources={'mod.js':'grok-mod.js','grok-face.js':'grok-face.js','grok-geometry.js':'grok-geometry.js','gaze-controller.js':'gaze-controller.js','workshop-state.js':'state-machine.js','mod-metadata.js':'mod-metadata.js'};
+const manifest={modules:{'*':Object.keys(sources).map(path=>'./'+path.replace(/\.js$/,''))}};
+const sourceFiles=Object.entries(sources).map(([path,file])=>({path,bytes:readFileSync(resolve(projectRoot,'template',file))}));
+const archive=await buildModArchive(createTools,{name:'aimoyu-grok',modJs:sourceFiles[0].bytes.toString(),manifest,files:sourceFiles.slice(1),onLog:console.log});
+for(const source of sourceFiles)writeFileSync(resolve(output,source.path),source.bytes);
+writeFileSync(resolve(output,'grok.xsa'),archive);
+writeFileSync(resolve(output,'manifest.json'),JSON.stringify(manifest,null,2)+'\n');
+writeFileSync(resolve(output,'build-info.json'),JSON.stringify({name:'Grok Bot 黑色圆团适配',revision:'2026-11-25-workshop-cleanup-and-optional-imu-config',xs:xsArchiveVersion(archive),bytes:archive.length,sha256:createHash('sha256').update(archive).digest('hex'),states:['idle','happy','disturbed','sleepy'],idleMs:15000,gaze:{input:'Browser pointer via simulated touch; device touch drag',smoothingMs:85,projection:'Spherical yaw/pitch and reference-calibrated roll',disturbedTargetScale:.16,faceRecognitionIncluded:false},nativeHostRebuildRequired:false,hardwareValidated:false,reference:'User-provided 304x304 GIF; https://x.ai/news/designing-grok-bot',note:'Vector reconstruction, not an official Grok firmware or Grok service integration. Current cleanup/optional IMU configuration revision requires physical acceptance; no onboard face detection.'},null,2)+'\n');
+cpSync(resolve(projectRoot,'template/grok-README.md'),resolve(output,'README.md'));
+cpSync(resolve(projectRoot,'template/grok-build.mjs'),resolve(output,'build.mjs'));
+cpSync(resolve(projectRoot,'mods/xuenuo/upstream.mjs'),resolve(output,'upstream.mjs'));
+writeFileSync(resolve(output,'package.json'),JSON.stringify({type:'module',private:true})+'\n');
+cpSync(resolve(projectRoot,'public/runtime/provenance.json'),resolve(output,'provenance.json'));
+cpSync(resolve(projectRoot,'public/runtime/LICENSE'),resolve(output,'UPSTREAM-LICENSE'));
+execFileSync('python3',['-c',
+  'from pathlib import Path; import zipfile,sys; p=Path(sys.argv[1]); z=zipfile.ZipFile(p/"grok-template.zip","w",zipfile.ZIP_DEFLATED); [z.write(f,f.name) for f in sorted(p.iterdir()) if f.is_file() and f.suffix!=".zip"]; z.close()',output]);
+console.log('Built Grok MOD:',archive.length,'bytes, XS',xsArchiveVersion(archive).join('.'));

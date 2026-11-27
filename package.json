@@ -1,0 +1,37 @@
+{
+  "name": "stackchan-workshop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build:grok": "node scripts/build-grok.mjs",
+    "build": "node scripts/prepare-workshop.mjs && node scripts/verify-resources.mjs && vite build",
+    "dev": "vite --host 127.0.0.1 --port 4176 --strictPort",
+    "preview": "vite preview --host 127.0.0.1 --port 4176 --strictPort",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/studio-browser.mjs",
+    "test:editor": "node tests/editor-browser.mjs",
+    "test:grok": "node tests/grok-browser.mjs",
+    "test:gaze": "node tests/gaze-browser.mjs",
+    "test:studio": "node tests/studio-browser.mjs",
+    "test:characters": "node tests/character-browser.mjs",
+    "test:workshop": "node tests/workshop-browser.mjs",
+    "build:owl": "node mods/luedongxiao-tracking/build.mjs .local/owl-rebuild/owl.xsa"
+  },
+  "dependencies": {
+    "three": "0.185.1"
+  },
+  "devDependencies": {
+    "vite": "8.2.4",
+    "playwright-core": "1.62.1"
+  },
+  "description": "Stack-chan character workshop with official WASM preview and portable DIY templates",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/sephxu/stackchan-workshop.git"
+  },
+  "engines": {
+    "node": ">=24"
+  }
+}

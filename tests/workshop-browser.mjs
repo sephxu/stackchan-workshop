@@ -1,0 +1,93 @@
+const baseUrl=process.env.STACKCHAN_DEMO_URL || 'http://127.0.0.1:4177/';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync, rmSync } from 'node:fs';
+import { upstreamWeb, workspaceRoot } from '../scripts/paths.mjs';
+import { ACTIVITY } from '../src/workshop-config.js';
+const {chromium}=createRequire(resolve(upstreamWeb,'package.json'))('playwright-core');
+const out=resolve(workspaceRoot,process.env.STACKCHAN_TEST_OUTPUT||'outputs/2026-11-25-stackchan-workshop-ready');mkdirSync(out,{recursive:true});
+const header=Array.from(readFileSync(resolve(workspaceRoot,'resources/activity/2026-11-25/app-header.bin')).subarray(0,256));
+// Mock the serial boundary, while retaining the real official installer.
+const fixture=`export {installModToDevice} from './esptool-installer.mjs?official-fixture';
+export async function createEsptoolLoader(){
+  const calls=window.deviceCalls=[];let stored;const table=new Uint8Array(3072).fill(255),view=new DataView(table.buffer);
+  for(const [i,t,st,o,size,label] of [[0,0,0,65536,0xa00000,'factory'],[1,64,1,0xb00000,262144,'xs']]){const p=i*32;view.setUint16(p,0x50aa,true);view.setUint8(p+2,t);view.setUint8(p+3,st);view.setUint32(p+4,o,true);view.setUint32(p+8,size,true);table.fill(0,p+12,p+28);for(let j=0;j<label.length;j++)table[p+12+j]=label.charCodeAt(j);}
+  const delay=()=>new Promise(r=>setTimeout(r,150));
+  return {async main(){calls.push('connect');await delay();return 'ESP32-S3';},async readFlash(address,length){await delay();calls.push('read');if(address===32768)return table;if(address===65536){const h=Uint8Array.from(${JSON.stringify(header)});if(window.wrongHost)h[176]^=1;return h;}return stored.slice();},async writeFlash(opts){calls.push({write:opts.fileArray[0].address,eraseAll:opts.eraseAll});stored=Uint8Array.from(opts.fileArray[0].data,c=>c.charCodeAt(0));opts.reportProgress(0,1,2);await new Promise(resolve=>window.releaseDeviceWrite=resolve);opts.reportProgress(0,2,2);},async resetToRunApp(){calls.push('reset');await delay();},transport:{async disconnect(){calls.push('disconnect');}}};
+}`;
+const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
+const errors=[],checks=[];let page;
+try {
+  const context=await browser.newContext({viewport:{width:1360,height:1000},permissions:['clipboard-read','clipboard-write']});
+  page=await context.newPage();page.on('pageerror',e=>errors.push(e.message));
+  await page.addInitScript(()=>Object.defineProperty(navigator,'serial',{configurable:true,value:{requestPort:async()=>({})}}));
+  await page.route(url=>url.pathname.endsWith('/tools/editor/esptool-installer.mjs')&&!url.search,route=>route.fulfill({contentType:'text/javascript',body:fixture}));
+  const ready=()=>page.waitForFunction(()=>document.querySelector('#runtime-badge').dataset.status==='ready',undefined,{timeout:45000});
+  await page.goto(new URL('?character=grok',baseUrl).href);await ready();
+  const entry=page.getByRole('button',{name:'刷入设备',exact:true});
+  assert.ok(await entry.isVisible());assert.ok(await entry.isEnabled());
+  const entryBox=await entry.boundingBox(),headerBox=await page.locator('.preview-header').boundingBox();
+  assert.ok(entryBox.y>=headerBox.y&&entryBox.y+entryBox.height<=headerBox.y+headerBox.height);
+  assert.match(await page.locator('#gaze-toggle').innerText(),/鼠标跟随/);
+  await page.getByRole('link',{name:'略懂鸮',exact:true}).click();await ready();
+  assert.equal(await page.locator('#character-name').innerText(),'略懂鸮');assert.ok(await page.locator('#view-hd').isHidden());
+  assert.match(await page.locator('#tracking-status').innerText(),/需在活动设备/);
+  const hashes=[];
+  for(const [event,state] of [[null,'idle'],['pet','happy'],['shake','disturbed'],['sleep','sleepy']]) {
+    if(event)await page.locator('#event-'+event).click();
+    await page.waitForFunction(s=>document.querySelector('#current-state').dataset.state===s,state);
+    await page.waitForTimeout(200);
+    hashes.push(await page.locator('#screen').evaluate(async c=>Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',c.getContext('2d').getImageData(0,0,320,240).data))).join(',')));
+  }
+  assert.equal(new Set(hashes).size,4);checks.push('Accepted owl archive executes four distinct states in official WASM; onboard requirement is visible.');
+  const downloadPromise=page.waitForEvent('download');await page.locator('#download-source').click();assert.equal((await downloadPromise).suggestedFilename(),'owl-template.zip');
+  const modPromise=page.waitForEvent('download');await page.locator('#download-mod').click();const modDownload=await modPromise;
+  await modDownload.saveAs(resolve(out,'owl-download.xsa'));
+  assert.deepEqual(readFileSync(resolve(out,'owl-download.xsa')),readFileSync(resolve(workspaceRoot,'public/downloads/owl/owl.xsa')));
+  const vendor=await page.evaluate(async()=>{const m=await import(new URL('./tools/editor/vendor/esptool-js-0.5.7.bundle.mjs',document.baseURI).href);return {loader:typeof m.ESPLoader,transport:typeof m.Transport};});
+  assert.deepEqual(vendor,{loader:'function',transport:'function'});
+  await page.locator('#open-device').click();
+  await page.locator('#device-install').click();
+  await page.waitForFunction(()=>document.querySelector('#device-status').dataset.stage==='writing');
+  assert.ok(await page.locator('#device-close').isDisabled());await page.keyboard.press('Escape');assert.ok(await page.locator('#device-dialog').isVisible());
+  await page.evaluate(()=>window.releaseDeviceWrite());
+  await page.waitForFunction(()=>document.querySelector('#device-status').dataset.stage==='awaiting-screen');
+  assert.ok(await page.locator('#device-checks').isHidden());
+  const calls=await page.evaluate(()=>window.deviceCalls);assert.deepEqual(calls.find(x=>typeof x==='object'),{write:0xb00000,eraseAll:false});
+  assert.equal(calls.at(-1),'disconnect');
+  await page.locator('#device-confirm').click();assert.equal(await page.locator('#device-status').getAttribute('data-stage'),'ready');
+  assert.ok(await page.locator('#device-follow-check').isVisible());await page.screenshot({path:resolve(out,'device-ready.png'),fullPage:true});
+  checks.push('Mock serial + official installer: live partition, no full erase, readback, locked busy dialog, explicit screen confirmation and manual event checks.');
+  await page.locator('#device-close').click();await page.locator('#open-device').click();await page.evaluate(()=>window.wrongHost=true);
+  await page.locator('#device-install').click();await page.waitForFunction(()=>document.querySelector('#device-status').dataset.stage==='error');
+  assert.match(await page.locator('#device-status').innerText(),/活动固件/);assert.ok(!(await page.evaluate(()=>window.deviceCalls)).some(x=>typeof x==='object'));
+  assert.ok((await page.evaluate(()=>window.deviceCalls)).includes('reset'));await page.locator('#device-close').click();
+  checks.push('Same SDK with wrong Host fingerprint is rejected without write; existing app restart is attempted.');
+  await page.screenshot({path:resolve(out,'owl-desktop.png'),fullPage:true});
+  await page.getByRole('link',{name:'DIY 说明',exact:true}).click();
+  assert.ok(await page.locator('#deviceModel').getAttribute('readonly')!==null);
+  await page.locator('#template').selectOption('owl');assert.equal(await page.locator('#onboardFollow').isChecked(),true);
+  assert.match(await page.locator('#idea').inputValue(),/不对称/);
+  await page.locator('#copy-prompt').click();await page.waitForFunction(()=>document.querySelector('#copy-label').textContent==='已复制');
+  const prompt=await page.evaluate(()=>navigator.clipboard.readText());
+  for(const text of ['起点：略懂鸮','256 KiB','face-detector','水平±20°','bootloader','TouchPanel','不保存','实机待验收'])assert.ok(prompt.includes(text),text);
+  assert.doesNotMatch(prompt,/\/Users\/|127\.0\.0\.1|localhost/);
+  await page.locator('#idea').fill('我自己的角色');await page.locator('#template').selectOption('grok');assert.equal(await page.locator('#idea').inputValue(),'我自己的角色');
+  assert.equal(await page.locator('#onboardFollow').isChecked(),false);
+  await page.locator('#environment').selectOption('other');assert.equal(await page.locator('#deviceModel').inputValue(),'');
+  assert.equal(await page.locator('#deviceModel').getAttribute('readonly'),null);
+  await page.locator('#copy-prompt').click();const other=await page.evaluate(()=>navigator.clipboard.readText());assert.match(other,/具体主控未确认/);assert.ok(!other.includes('活动包体预算不超过256'));
+  await page.reload();assert.equal(await page.locator('#idea').inputValue(),'我自己的角色');assert.equal(await page.locator('#environment').inputValue(),'other');
+  await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);await page.screenshot({path:resolve(out,'diy-mobile.png'),fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  checks.push('DIY chooses template/environment, copies conditional constraints, preserves user idea/draft, and does not leak local paths or impose activity limits on unknown devices.');
+  await page.goto(new URL('?character=owl',baseUrl).href);await ready();await page.screenshot({path:resolve(out,'owl-mobile.png'),fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  await page.setViewportSize({width:320,height:740});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  const mobileEntry=await entry.boundingBox();assert.ok(mobileEntry.y+mobileEntry.height<740);
+  await page.locator('#open-device').click();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  assert.deepEqual(errors,[]);
+  writeFileSync(resolve(out,'browser-results.json'),JSON.stringify({status:'PASS',checks,errors,hardware:'No real serial or device writes; physical Mac mini acceptance remains pending.'},null,2));
+  rmSync(resolve(out,'failure.png'),{force:true});
+  console.log(JSON.stringify({status:'PASS',checks},null,2));
+} catch(error) {if(page)await page.screenshot({path:resolve(out,'failure.png'),fullPage:true}).catch(()=>{});console.error(error);process.exitCode=1;}
+finally {await browser.close();}

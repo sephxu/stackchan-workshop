@@ -1,0 +1,9 @@
+{
+  "date": "2026-11-28",
+  "standaloneBuild": "PASS",
+  "unitTests": 48,
+  "sourceArchiveRebuilds": "grok and owl byte-identical",
+  "workshopBrowser": "PASS",
+  "studioBrowser": "PASS",
+  "physicalDevice": "not accessed"
+}

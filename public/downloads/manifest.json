@@ -1,0 +1,12 @@
+{
+  "modules": {
+    "*": [
+      "./mod",
+      "./workshop-state",
+      "./kunkun-face",
+      "./kunkun-geometry",
+      "./gaze-controller",
+      "./mod-metadata"
+    ]
+  }
+}

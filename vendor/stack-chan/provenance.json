@@ -1,0 +1,19 @@
+{
+  "repository": "https://github.com/stack-chan/stack-chan",
+  "referenceCommit": "b050a44592ab847f0f4c2ceb6eb350a02bcb609a",
+  "files": {
+    "LICENSE": "5123845c54a384c407e364dcc45f7680ed12afe01cbc7a851a164d3370a35a04",
+    "web/package.json": "89c47db7851f89caec72da4f215ebc21cf1e294aeef3b45d2583562d846ab035",
+    "web/simulator/mod-storage.mjs": "52d1acc677226fd859979019ff0d158f8e9a445d25830c8f13cc2d7ef792e7cf",
+    "web/simulator/geometry.mjs": "7f9b357ec11b82fae1e45d5392e3f661ebadc8fc5b7a69f638f8c5a311f61a55",
+    "web/simulator/bridge.mjs": "f4a2a66baf6000d9c29597f570d9e23bf32057066aee47a136b35a10f00ba6c6",
+    "web/editor/esptool-installer.mjs": "e1f5c22c97b75278d0d5bfab911dc8a7c0f77bf0d14273342f9c614a1b2302e8",
+    "web/editor/mod-builder.mjs": "725d5f5db372bbfb90d71edda54e3c8b1986641791cd43829721049b4d0309b3",
+    "web/editor/vendor/esptool-js-0.5.7.bundle.mjs": "a2bc5bcbb3811e48781de165f2267f9c9c51e63fac7e8866765745e8a197cec0",
+    "web/editor/vendor/tools.js": "3659f139b227df33f4c94838138fc0945c2ab4f5bdd7cf4f08554f122e8a8cdf",
+    "web/editor/vendor/tools.wasm": "4e0c4081cf736f9facb468304bc8b8213baebe6eed3ee25e4cb45ee34cdf0d29",
+    "web/editor/vendor/esptool-js-0.5.7.LICENSE": "1c25f29242785d63e9adb0be7fdc137551dfbbc0756b622fcd26d9cd7de3a4f3",
+    "web/src/services/simulator/firmware-readiness.mjs": "c7e16804944adc34a576954a51948914c1fa571124dbf755d67de04ed06a3a21",
+    "web/src/services/simulator/simulator-engine.mjs": "9a156b0604b8bae8f6e563d9db0dc49acd26fe5e740359a0cd68a91a35947f92"
+  }
+}

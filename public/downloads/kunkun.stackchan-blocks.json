@@ -1,0 +1,1484 @@
+{
+  "format": "tech.stackchan.visual-project",
+  "version": 1,
+  "id": "aimoyu-kunkun-workshop-v1",
+  "name": "困困鱼 四状态活动模板",
+  "target": "m5stackchan-cores3",
+  "workspace": {
+    "blocks": {
+      "languageVersion": 0,
+      "blocks": [
+        {
+          "type": "stackchan_on_start",
+          "id": "ws-45",
+          "x": 30,
+          "y": 30,
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-37",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-36",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-39",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-38",
+                          "fields": {
+                            "TEXT": "idle"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-41",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-40",
+                              "fields": {
+                                "NUM": 0
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-42",
+                            "fields": {
+                              "EMOTION": "NEUTRAL"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-43",
+                                "fields": {
+                                  "VALUE": 0.1
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-44",
+                                    "fields": {
+                                      "PITCH": 0,
+                                      "YAW": 0,
+                                      "TIME": 0.4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_button",
+          "id": "ws-55",
+          "x": 500,
+          "y": 30,
+          "fields": {
+            "BUTTON": "a",
+            "EDGE": "press"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-47",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-46",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-49",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-48",
+                          "fields": {
+                            "TEXT": "happy"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-51",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-50",
+                              "fields": {
+                                "NUM": 3
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-52",
+                            "fields": {
+                              "EMOTION": "HAPPY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-53",
+                                "fields": {
+                                  "VALUE": 0.5
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-54",
+                                    "fields": {
+                                      "PITCH": -4,
+                                      "YAW": 7,
+                                      "TIME": 0.4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_button",
+          "id": "ws-65",
+          "x": 970,
+          "y": 30,
+          "fields": {
+            "BUTTON": "b",
+            "EDGE": "press"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-57",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-56",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-59",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-58",
+                          "fields": {
+                            "TEXT": "disturbed"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-61",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-60",
+                              "fields": {
+                                "NUM": 3
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-62",
+                            "fields": {
+                              "EMOTION": "ANGRY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-63",
+                                "fields": {
+                                  "VALUE": 0.2
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-64",
+                                    "fields": {
+                                      "PITCH": -2,
+                                      "YAW": -10,
+                                      "TIME": 0.4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_button",
+          "id": "ws-75",
+          "x": 1440,
+          "y": 30,
+          "fields": {
+            "BUTTON": "c",
+            "EDGE": "press"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-67",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-66",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-69",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-68",
+                          "fields": {
+                            "TEXT": "sleepy"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-71",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-70",
+                              "fields": {
+                                "NUM": 0
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-72",
+                            "fields": {
+                              "EMOTION": "SLEEPY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-73",
+                                "fields": {
+                                  "VALUE": 0
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-74",
+                                    "fields": {
+                                      "PITCH": 5,
+                                      "YAW": 0,
+                                      "TIME": 0.4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_head_touch",
+          "id": "ws-85",
+          "x": 30,
+          "y": 730,
+          "fields": {
+            "GESTURE": "press"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-77",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-76",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-79",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-78",
+                          "fields": {
+                            "TEXT": "happy"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-81",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-80",
+                              "fields": {
+                                "NUM": 3
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-82",
+                            "fields": {
+                              "EMOTION": "HAPPY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-83",
+                                "fields": {
+                                  "VALUE": 0.5
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-84",
+                                    "fields": {
+                                      "PITCH": -4,
+                                      "YAW": 7,
+                                      "TIME": 0.4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_imu",
+          "id": "ws-95",
+          "x": 500,
+          "y": 730,
+          "fields": {
+            "MOTION": "shake"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-87",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-86",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-89",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-88",
+                          "fields": {
+                            "TEXT": "disturbed"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-91",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-90",
+                              "fields": {
+                                "NUM": 3
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-92",
+                            "fields": {
+                              "EMOTION": "ANGRY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-93",
+                                "fields": {
+                                  "VALUE": 0.2
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-94",
+                                    "fields": {
+                                      "PITCH": -2,
+                                      "YAW": -10,
+                                      "TIME": 0.4
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_drawer_button",
+          "id": "ws-106",
+          "x": 970,
+          "y": 730,
+          "fields": {
+            "LABEL": "摸头 · 开心"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-97",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-96",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-99",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-98",
+                          "fields": {
+                            "TEXT": "happy"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-101",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-100",
+                              "fields": {
+                                "NUM": 3
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-102",
+                            "fields": {
+                              "EMOTION": "HAPPY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-103",
+                                "fields": {
+                                  "VALUE": 0.5
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-104",
+                                    "fields": {
+                                      "PITCH": -4,
+                                      "YAW": 7,
+                                      "TIME": 0.4
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "stackchan_show_face",
+                                        "id": "ws-105"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_drawer_button",
+          "id": "ws-117",
+          "x": 1440,
+          "y": 730,
+          "fields": {
+            "LABEL": "被打扰"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-108",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-107",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-110",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-109",
+                          "fields": {
+                            "TEXT": "disturbed"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-112",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-111",
+                              "fields": {
+                                "NUM": 3
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-113",
+                            "fields": {
+                              "EMOTION": "ANGRY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-114",
+                                "fields": {
+                                  "VALUE": 0.2
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-115",
+                                    "fields": {
+                                      "PITCH": -2,
+                                      "YAW": -10,
+                                      "TIME": 0.4
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "stackchan_show_face",
+                                        "id": "ws-116"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_drawer_button",
+          "id": "ws-128",
+          "x": 30,
+          "y": 1430,
+          "fields": {
+            "LABEL": "犯困"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-119",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-118",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-121",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-120",
+                          "fields": {
+                            "TEXT": "sleepy"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-123",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-122",
+                              "fields": {
+                                "NUM": 0
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-124",
+                            "fields": {
+                              "EMOTION": "SLEEPY"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-125",
+                                "fields": {
+                                  "VALUE": 0
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-126",
+                                    "fields": {
+                                      "PITCH": 5,
+                                      "YAW": 0,
+                                      "TIME": 0.4
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "stackchan_show_face",
+                                        "id": "ws-127"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_on_drawer_button",
+          "id": "ws-139",
+          "x": 500,
+          "y": 1430,
+          "fields": {
+            "LABEL": "回到待机"
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "variables_set",
+                "id": "ws-130",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "VALUE": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-129",
+                      "fields": {
+                        "NUM": 0
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "variables_set",
+                    "id": "ws-132",
+                    "fields": {
+                      "VAR": {
+                        "id": "workshop-state-variable"
+                      }
+                    },
+                    "inputs": {
+                      "VALUE": {
+                        "block": {
+                          "type": "text",
+                          "id": "ws-131",
+                          "fields": {
+                            "TEXT": "idle"
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "variables_set",
+                        "id": "ws-134",
+                        "fields": {
+                          "VAR": {
+                            "id": "workshop-reaction-variable"
+                          }
+                        },
+                        "inputs": {
+                          "VALUE": {
+                            "block": {
+                              "type": "math_number",
+                              "id": "ws-133",
+                              "fields": {
+                                "NUM": 0
+                              }
+                            }
+                          }
+                        },
+                        "next": {
+                          "block": {
+                            "type": "stackchan_set_emotion",
+                            "id": "ws-135",
+                            "fields": {
+                              "EMOTION": "NEUTRAL"
+                            },
+                            "next": {
+                              "block": {
+                                "type": "stackchan_set_mouth",
+                                "id": "ws-136",
+                                "fields": {
+                                  "VALUE": 0.1
+                                },
+                                "next": {
+                                  "block": {
+                                    "type": "stackchan_set_pose",
+                                    "id": "ws-137",
+                                    "fields": {
+                                      "PITCH": 0,
+                                      "YAW": 0,
+                                      "TIME": 0.4
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "stackchan_show_face",
+                                        "id": "ws-138"
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "type": "stackchan_every",
+          "id": "ws-35",
+          "x": 970,
+          "y": 1430,
+          "fields": {
+            "SECONDS": 1
+          },
+          "inputs": {
+            "DO": {
+              "block": {
+                "type": "math_change",
+                "id": "ws-2",
+                "fields": {
+                  "VAR": {
+                    "id": "workshop-quiet-variable"
+                  }
+                },
+                "inputs": {
+                  "DELTA": {
+                    "block": {
+                      "type": "math_number",
+                      "id": "ws-1",
+                      "fields": {
+                        "NUM": 1
+                      }
+                    }
+                  }
+                },
+                "next": {
+                  "block": {
+                    "type": "controls_if",
+                    "id": "ws-19",
+                    "inputs": {
+                      "IF0": {
+                        "block": {
+                          "type": "logic_compare",
+                          "id": "ws-5",
+                          "fields": {
+                            "OP": "GT"
+                          },
+                          "inputs": {
+                            "A": {
+                              "block": {
+                                "type": "variables_get",
+                                "id": "ws-3",
+                                "fields": {
+                                  "VAR": {
+                                    "id": "workshop-reaction-variable"
+                                  }
+                                }
+                              }
+                            },
+                            "B": {
+                              "block": {
+                                "type": "math_number",
+                                "id": "ws-4",
+                                "fields": {
+                                  "NUM": 0
+                                }
+                              }
+                            }
+                          }
+                        }
+                      },
+                      "DO0": {
+                        "block": {
+                          "type": "math_change",
+                          "id": "ws-7",
+                          "fields": {
+                            "VAR": {
+                              "id": "workshop-reaction-variable"
+                            }
+                          },
+                          "inputs": {
+                            "DELTA": {
+                              "block": {
+                                "type": "math_number",
+                                "id": "ws-6",
+                                "fields": {
+                                  "NUM": -1
+                                }
+                              }
+                            }
+                          },
+                          "next": {
+                            "block": {
+                              "type": "controls_if",
+                              "id": "ws-18",
+                              "inputs": {
+                                "IF0": {
+                                  "block": {
+                                    "type": "logic_compare",
+                                    "id": "ws-10",
+                                    "fields": {
+                                      "OP": "EQ"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ws-8",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "workshop-reaction-variable"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "math_number",
+                                          "id": "ws-9",
+                                          "fields": {
+                                            "NUM": 0
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "DO0": {
+                                  "block": {
+                                    "type": "variables_set",
+                                    "id": "ws-12",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "workshop-state-variable"
+                                      }
+                                    },
+                                    "inputs": {
+                                      "VALUE": {
+                                        "block": {
+                                          "type": "text",
+                                          "id": "ws-11",
+                                          "fields": {
+                                            "TEXT": "idle"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "variables_set",
+                                        "id": "ws-14",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "workshop-reaction-variable"
+                                          }
+                                        },
+                                        "inputs": {
+                                          "VALUE": {
+                                            "block": {
+                                              "type": "math_number",
+                                              "id": "ws-13",
+                                              "fields": {
+                                                "NUM": 0
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "stackchan_set_emotion",
+                                            "id": "ws-15",
+                                            "fields": {
+                                              "EMOTION": "NEUTRAL"
+                                            },
+                                            "next": {
+                                              "block": {
+                                                "type": "stackchan_set_mouth",
+                                                "id": "ws-16",
+                                                "fields": {
+                                                  "VALUE": 0.1
+                                                },
+                                                "next": {
+                                                  "block": {
+                                                    "type": "stackchan_set_pose",
+                                                    "id": "ws-17",
+                                                    "fields": {
+                                                      "PITCH": 0,
+                                                      "YAW": 0,
+                                                      "TIME": 0.4
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    },
+                    "next": {
+                      "block": {
+                        "type": "controls_if",
+                        "id": "ws-34",
+                        "inputs": {
+                          "IF0": {
+                            "block": {
+                              "type": "logic_compare",
+                              "id": "ws-22",
+                              "fields": {
+                                "OP": "GTE"
+                              },
+                              "inputs": {
+                                "A": {
+                                  "block": {
+                                    "type": "variables_get",
+                                    "id": "ws-20",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "workshop-quiet-variable"
+                                      }
+                                    }
+                                  }
+                                },
+                                "B": {
+                                  "block": {
+                                    "type": "math_number",
+                                    "id": "ws-21",
+                                    "fields": {
+                                      "NUM": 15
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          },
+                          "DO0": {
+                            "block": {
+                              "type": "controls_if",
+                              "id": "ws-33",
+                              "inputs": {
+                                "IF0": {
+                                  "block": {
+                                    "type": "logic_compare",
+                                    "id": "ws-25",
+                                    "fields": {
+                                      "OP": "NEQ"
+                                    },
+                                    "inputs": {
+                                      "A": {
+                                        "block": {
+                                          "type": "variables_get",
+                                          "id": "ws-23",
+                                          "fields": {
+                                            "VAR": {
+                                              "id": "workshop-state-variable"
+                                            }
+                                          }
+                                        }
+                                      },
+                                      "B": {
+                                        "block": {
+                                          "type": "text",
+                                          "id": "ws-24",
+                                          "fields": {
+                                            "TEXT": "sleepy"
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                },
+                                "DO0": {
+                                  "block": {
+                                    "type": "variables_set",
+                                    "id": "ws-27",
+                                    "fields": {
+                                      "VAR": {
+                                        "id": "workshop-state-variable"
+                                      }
+                                    },
+                                    "inputs": {
+                                      "VALUE": {
+                                        "block": {
+                                          "type": "text",
+                                          "id": "ws-26",
+                                          "fields": {
+                                            "TEXT": "sleepy"
+                                          }
+                                        }
+                                      }
+                                    },
+                                    "next": {
+                                      "block": {
+                                        "type": "variables_set",
+                                        "id": "ws-29",
+                                        "fields": {
+                                          "VAR": {
+                                            "id": "workshop-reaction-variable"
+                                          }
+                                        },
+                                        "inputs": {
+                                          "VALUE": {
+                                            "block": {
+                                              "type": "math_number",
+                                              "id": "ws-28",
+                                              "fields": {
+                                                "NUM": 0
+                                              }
+                                            }
+                                          }
+                                        },
+                                        "next": {
+                                          "block": {
+                                            "type": "stackchan_set_emotion",
+                                            "id": "ws-30",
+                                            "fields": {
+                                              "EMOTION": "SLEEPY"
+                                            },
+                                            "next": {
+                                              "block": {
+                                                "type": "stackchan_set_mouth",
+                                                "id": "ws-31",
+                                                "fields": {
+                                                  "VALUE": 0
+                                                },
+                                                "next": {
+                                                  "block": {
+                                                    "type": "stackchan_set_pose",
+                                                    "id": "ws-32",
+                                                    "fields": {
+                                                      "PITCH": 5,
+                                                      "YAW": 0,
+                                                      "TIME": 0.4
+                                                    }
+                                                  }
+                                                }
+                                              }
+                                            }
+                                          }
+                                        }
+                                      }
+                                    }
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "variables": [
+      {
+        "name": "状态",
+        "id": "workshop-state-variable"
+      },
+      {
+        "name": "无操作秒数",
+        "id": "workshop-quiet-variable"
+      },
+      {
+        "name": "反应剩余秒数",
+        "id": "workshop-reaction-variable"
+      }
+    ]
+  },
+  "assets": [
+    {
+      "path": "assets/困困鱼.stackchan-face.json",
+      "mediaType": "application/vnd.stackchan.face+json",
+      "encoding": "utf8",
+      "data": "{\n  \"format\": \"tech.stackchan.face\",\n  \"version\": 1,\n  \"kind\": \"shape\",\n  \"name\": \"困困鱼\",\n  \"emotion\": \"NEUTRAL\",\n  \"colors\": {\n    \"primary\": \"#234138\",\n    \"secondary\": \"#eff6e6\"\n  },\n  \"mouth\": 0,\n  \"canvas\": {\n    \"left\": 40,\n    \"top\": 42,\n    \"width\": 240,\n    \"height\": 156\n  },\n  \"shape\": {\n    \"eyes\": {\n      \"left\": {\n        \"x\": 58,\n        \"y\": 51,\n        \"shape\": \"roundRect\",\n        \"width\": 26,\n        \"height\": 34,\n        \"r\": 12,\n        \"eyelidWidth\": 30,\n        \"eyelidHeight\": 38\n      },\n      \"right\": {\n        \"x\": 182,\n        \"y\": 54,\n        \"shape\": \"roundRect\",\n        \"width\": 26,\n        \"height\": 34,\n        \"r\": 12,\n        \"eyelidWidth\": 30,\n        \"eyelidHeight\": 38\n      }\n    },\n    \"mouth\": {\n      \"visible\": true,\n      \"x\": 120,\n      \"y\": 115,\n      \"minWidth\": 28,\n      \"maxWidth\": 52,\n      \"minHeight\": 5,\n      \"maxHeight\": 24\n    }\n  }\n}\n"
+    }
+  ],
+  "settings": {
+    "educationalProfile": true,
+    "embedAssets": true,
+    "faceAsset": "assets/困困鱼.stackchan-face.json"
+  },
+  "createdAt": "2026-11-25T13:40:56.469Z",
+  "updatedAt": "2026-11-25T13:40:56.469Z"
+}

@@ -1,0 +1,57 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { upstreamWeb, workspaceRoot } from '../scripts/paths.mjs';
+import { installActivityMod } from '../src/device-install.js';
+import { ACTIVITY } from '../src/workshop-config.js';
+const { installModToDevice } = await import(pathToFileURL(resolve(upstreamWeb,'editor/esptool-installer.mjs')));
+const profile = JSON.parse(readFileSync(new URL('../public/downloads/activity/profile.json',import.meta.url)));
+const archive = new Uint8Array(readFileSync(new URL('../public/downloads/owl/owl.xsa',import.meta.url)));
+const originalHeader = new Uint8Array(readFileSync(resolve(workspaceRoot,'resources/activity/2026-11-25/app-header.bin')).subarray(0,256));
+
+function fake({ header=originalHeader, size=262144, chip='ESP32-S3', corrupt=false, failWrite=false }={}) {
+  const calls=[],stages=[],table=new Uint8Array(3072).fill(255),view=new DataView(table.buffer);
+  for(const [i,type,subtype,offset,length,label] of [[0,0,0,0x10000,0xa00000,'factory'],[1,0x40,1,0xb00000,size,'xs']]) {
+    const p=i*32;view.setUint16(p,0x50aa,true);view.setUint8(p+2,type);view.setUint8(p+3,subtype);view.setUint32(p+4,offset,true);view.setUint32(p+8,length,true);
+    table.fill(0,p+12,p+28);for(let j=0;j<label.length;j++)table[p+12+j]=label.charCodeAt(j);
+  }
+  let written;
+  const loader={async main(){calls.push(['connect']);return chip;},async readFlash(address,length){
+    calls.push(['read',address,length]);if(address===0x8000)return table;if(address===0x10000)return header;
+    const bytes=written.slice();if(corrupt)bytes[20]^=1;return bytes;
+  },async writeFlash(options){calls.push(['write',options]);if(failWrite)throw new Error('USB disconnected');written=Uint8Array.from(options.fileArray[0].data,c=>c.charCodeAt(0));},
+  async resetToRunApp(){calls.push(['reset']);},transport:{async disconnect(){calls.push(['disconnect']);}}};
+  return {calls,stages,run(bytes=archive){return installActivityMod({archive:bytes,profile,port:{},loaderFactory:async()=>loader,installer:installModToDevice,onStage:s=>stages.push(s)});}};
+}
+test('official installer writes only live xs partition, verifies and waits for screen confirmation',async()=>{
+  const f=fake(),result=await f.run();assert.equal(result.verified,true);
+  const write=f.calls.find(x=>x[0]==='write')[1];assert.equal(write.fileArray[0].address,0xb00000);assert.equal(write.eraseAll,false);
+  assert.deepEqual(f.stages.filter((x,i,a)=>x!==a[i-1]),['connecting','checking','writing','verifying','restarting','awaiting-screen']);
+  assert.equal(f.calls.at(-1)[0],'disconnect');assert.ok(!f.stages.includes('ready'));
+});
+test('same SDK/Host API with a different Host build does not imply native module availability',async()=>{
+  const header=originalHeader.slice();header[0xb0]^=1;const f=fake({header});
+  await assert.rejects(f.run(),/活动固件/);assert.equal(f.calls.filter(x=>x[0]==='write').length,0);
+  assert.ok(f.calls.some(x=>x[0]==='reset'));assert.equal(f.calls.at(-1)[0],'disconnect');
+});
+test('actual partition smaller than the preview file blocks writing',async()=>{
+  const f=fake({size:archive.length-1});await assert.rejects(f.run());assert.ok(!f.calls.some(x=>x[0]==='write'));
+  assert.equal(f.calls.at(-1)[0],'disconnect');
+});
+test('another chip is rejected before any MOD write',async()=>{
+  const f=fake({chip:'ESP32'});await assert.rejects(f.run(),/ESP32-S3/);assert.ok(!f.calls.some(x=>x[0]==='write'));
+});
+test('a preview-compatible XS archive is not automatically an activity-compatible archive',async()=>{
+  const bytes=archive.slice();bytes[17]=7;const f=fake();await assert.rejects(f.run(bytes),/XS 17.9.2/);
+  assert.ok(!f.calls.some(x=>x[0]==='write'));
+});
+test('readback corruption never produces an installed or ready state',async()=>{
+  const f=fake({corrupt:true});await assert.rejects(f.run());assert.ok(!f.stages.includes('awaiting-screen'));
+  assert.ok(f.calls.some(x=>x[0]==='reset'));assert.equal(f.calls.at(-1)[0],'disconnect');
+});
+test('write failure releases the port and attempts restart without reporting success',async()=>{
+  const f=fake({failWrite:true});await assert.rejects(f.run(),/USB disconnected/);
+  assert.ok(!f.stages.includes('awaiting-screen'));assert.ok(f.calls.some(x=>x[0]==='reset'));assert.equal(f.calls.at(-1)[0],'disconnect');
+});

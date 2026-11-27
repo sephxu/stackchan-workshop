@@ -1,0 +1,43 @@
+diff --git a/firmware/host/modules/input/imu.ts b/firmware/host/modules/input/imu.ts
+index f58cc97..87c8b91 100644
+--- a/firmware/host/modules/input/imu.ts
++++ b/firmware/host/modules/input/imu.ts
+@@ -26,17 +26,38 @@ export default class IMU {
+   #timer: Timer | undefined
+   #recognizer: MotionRecognizer
+   #interval: number
++  #options: IMUOptions
+   #lastSample: IMUSample = {}
+   #sampleErrorReported = false
+   onEvent?: (event: IMUInputEvent) => void
+ 
+   constructor(IMUConstructor: IMUConstructor, options: IMUOptions = {}) {
++    this.#options = { ...options }
+     this.#recognizer = new MotionRecognizer(options)
+     this.#driver = new IMUConstructor({})
+     this.#interval = options.interval ?? 100
+     this.#driver.configure?.({ order: 'zxy' })
+   }
+ 
++  // Workshop extension: MODs can tune gesture recognition without opening a
++  // second I2C driver or changing the default policy for other MODs.
++  configure(options: IMUOptions): IMUOptions {
++    const previous = { ...this.#options }
++    const next = { ...options }
++    const interval = next.interval ?? 100
++    if (!Number.isFinite(interval) || interval < 20 || interval > 1000)
++      throw new RangeError('IMU interval must be 20..1000ms')
++    const recognizer = new MotionRecognizer(next)
++    const wasRunning = this.#timer !== undefined
++    this.stop()
++    this.#options = next
++    this.#interval = interval
++    this.#recognizer = recognizer
++    if (wasRunning) this.start()
++    trace(`[IMU] configure interval=${interval}ms consecutive=${next.consecutiveSamples ?? 10}\n`)
++    return previous
++  }
++
+   #sample(): IMUSample {
+     this.#lastSample = this.#driver.sample()
+     return copySample(this.#lastSample)

@@ -1,0 +1,24 @@
+{
+  "name": "困困鱼 · 薄荷鱼",
+  "revision": "2026-11-23-mint-fish",
+  "xs": [
+    17,
+    9,
+    2
+  ],
+  "bytes": 18692,
+  "states": [
+    "idle",
+    "happy",
+    "disturbed",
+    "sleepy"
+  ],
+  "idleMs": 15000,
+  "renderer": "Piu/Outline native vectors, shared with HD preview",
+  "motion": {
+    "yawMaxRadians": 0.1,
+    "pitchMaxRadians": 0.05
+  },
+  "legacyBlocklyAppearance": "simplified face, not the new fish silhouette",
+  "hardwareValidated": false
+}

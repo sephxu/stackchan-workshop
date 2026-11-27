@@ -1,0 +1,20 @@
+diff --git a/firmware/host/modules/audio/platforms/m5stackchan-cores3/sdkconfig/sdkconfig.defaults b/firmware/host/modules/audio/platforms/m5stackchan-cores3/sdkconfig/sdkconfig.defaults
+index 0a31529..f30860b 100644
+--- a/firmware/host/modules/audio/platforms/m5stackchan-cores3/sdkconfig/sdkconfig.defaults
++++ b/firmware/host/modules/audio/platforms/m5stackchan-cores3/sdkconfig/sdkconfig.defaults
+@@ -1,5 +1,5 @@
+-CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+-CONFIG_ESP_CONSOLE_UART=y
++CONFIG_ESP_CONSOLE_UART_DEFAULT=n
++CONFIG_ESP_CONSOLE_UART=n
+ CONFIG_ESP_CONSOLE_UART_NUM=0
+ CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+ 
+@@ -58,3 +58,7 @@ CONFIG_AUDIO_ENCODER_PCM_SUPPORT=n
+ CONFIG_AUDIO_ENCODER_SBC_SUPPORT=n
+ CONFIG_AUDIO_ENCODER_LC3_SUPPORT=n
+ CONFIG_AUDIO_ENCODER_G722_SUPPORT=n
++
++# Expose bootloader/panic diagnostics over the connected native USB port.
++CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
++CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
