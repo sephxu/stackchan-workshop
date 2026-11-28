@@ -14,7 +14,7 @@ async function fileHereOr(path, fallback) {
 }
 
 const { compiler, referenceCommit, sha256 } = await import(
-  await fileHereOr('./upstream.mjs', '../xuenuo/upstream.mjs')
+  await fileHereOr('./upstream.mjs', '../../scripts/upstream.mjs')
 );
 const { builder, tools, hashes } = await compiler();
 const output = resolve(process.argv[2] ?? fileURLToPath(new URL('./略懂鸮.xsa', import.meta.url)));
@@ -22,8 +22,8 @@ const manifest = JSON.parse(await readFile(new URL('./manifest.json', import.met
 const [entry, ...modules] = manifest.modules['*'];
 if (entry !== './mod') throw new Error('Expected ./mod as the first module');
 const shared = {
-  './gaze-controller': '../../template/gaze-controller.js',
-  './workshop-state': '../../template/state-machine.js',
+  './gaze-controller': '../shared/gaze-controller.js',
+  './workshop-state': '../shared/state-machine.js',
 };
 const files = await Promise.all(modules.map(async module => ({
   path: module.slice(2) + '.js',

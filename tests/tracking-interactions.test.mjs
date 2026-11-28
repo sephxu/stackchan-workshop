@@ -2,8 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
-import { createStateMachine } from '../template/state-machine.js';
-import { createGazeController } from '../template/gaze-controller.js';
+import { createStateMachine } from '../mods/shared/state-machine.js';
+import { createGazeController } from '../mods/shared/gaze-controller.js';
 
 function launch() {
   const Time = { ticks: 0 }, timers = new Map(), states = [];

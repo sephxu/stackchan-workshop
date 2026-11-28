@@ -30,11 +30,11 @@ export function mountDeviceInstall({ getRecord }) {
     $('device-checks').hidden = true;
     for (const check of $('device-checks').querySelectorAll('input')) check.checked = false;
     $('device-follow-check').hidden = !TEMPLATES[current.character]?.onboard;
-    $('device-info').textContent = `${ACTIVITY.device} · XS ${ACTIVITY.xs} · MOD ≤ 256 KiB`;
+    $('device-info').textContent = `ESP32-S3 · SDK ${ACTIVITY.sdk} / Host API ${ACTIVITY.hostApi} · XS ${ACTIVITY.xs}`;
     $('device-log').textContent = '';
     $('device-install').textContent = '连接并刷入';
     setBusy(false);
-    stage(navigator.serial ? '等待连接活动设备。仅刷入当前 MOD，刷写期间设备暂不可交互。' : '请在桌面 Chrome / Edge 中连接活动设备。');
+    stage(navigator.serial ? '等待连接兼容的 Stack-chan 设备。仅刷入当前 MOD，刷写期间设备暂不可交互。' : '请在桌面 Chrome / Edge 中连接设备。');
     $('device-progress').hidden = true;
     $('device-dialog').showModal();
   });
@@ -44,9 +44,6 @@ export function mountDeviceInstall({ getRecord }) {
     if (busy || !snapshot || !navigator.serial) return;
     if (snapshot.character === 'custom' && !$('device-review').checked) {
       stage('请先核对自定义 MOD 的依赖与动作范围。'); return;
-    }
-    if (snapshot.record.bytes.length > ACTIVITY.modBudget) {
-      stage('超过活动设备 256 KiB 的 MOD 预算；浏览器预览上限不代表设备容量。'); return;
     }
     setBusy(true); installed = false;
     $('device-confirm').hidden = true; $('device-checks').hidden = true;
@@ -63,8 +60,12 @@ export function mountDeviceInstall({ getRecord }) {
       await installActivityMod({ archive: snapshot.record.bytes, profile, port,
         loaderFactory: tools.createEsptoolLoader, installer: tools.installModToDevice,
         onStage: stage,
-        onDevice({ partition, firmware }) {
-          $('device-info').textContent = `${ACTIVITY.device} · ${firmware.version} · xs ${(partition.size/1024).toFixed(0)} KiB · ${profile.nativeModules.join(', ')}`;
+        onDevice({ partition, firmware, accepted }) {
+          const hostNote = accepted.extendedHost
+            ? profile.nativeModules.join(', ')
+            : '通用兼容 Host（无原生跟随扩展）';
+          $('device-info').textContent = `${firmware.version} · xs ${(partition.size/1024).toFixed(0)} KiB · ${hostNote}`;
+          $('device-follow-check').hidden = !(TEMPLATES[snapshot.character]?.onboard && accepted.extendedHost);
         },
         onLog(line) { $('device-log').textContent = ($('device-log').textContent + line + '\n').split('\n').slice(-50).join('\n'); },
         onPrompt(message) { $('device-log').textContent += message + '\n'; },

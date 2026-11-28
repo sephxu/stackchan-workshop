@@ -4,7 +4,7 @@
 
 ## 导入
 
-在 [Stack-chan 形象工坊](http://127.0.0.1:4177/)选择「上传 MOD」，选中 `略懂鸮.xsa` 后点「运行 MOD」。也可导入[官方模拟器](https://stack-chan.github.io/stack-chan/web/simulator/)。
+在 [Stack-chan 形象工坊](http://127.0.0.1:4176/)选择「上传 MOD」，选中 `略懂鸮.xsa` 后点「运行 MOD」。也可导入[官方模拟器](https://stack-chan.github.io/stack-chan/web/simulator/)。
 
 | 操作 | 效果 |
 | --- | --- |

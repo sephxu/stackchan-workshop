@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f2f3f0">
+  <title>外观外壳 · Stack-chan 形象工坊</title>
+  <link rel="stylesheet" href="/src/style.css">
+</head>
+<body>
+  <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+    <symbol id="arrow" viewBox="0 0 24 24"><path d="M5 12h14m-6-6 6 6-6 6"></path></symbol>
+    <symbol id="upload" viewBox="0 0 24 24"><path d="M12 16V4m-5 5 5-5 5 5M4 16v5h16v-5"></path></symbol>
+    <symbol id="download" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M5 17v4h14v-4"></path></symbol>
+  </svg>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="Stack-chan 形象工坊首页">
+      <svg width="34" height="34" viewBox="0 0 34 34" aria-hidden="true"><rect x="2" y="3" width="30" height="23" rx="7" fill="currentColor"></rect><path d="M11 12v5m12-5v5" stroke="#fff" stroke-width="3" stroke-linecap="round"></path><path d="M8 31h18" stroke="currentColor" stroke-width="3" stroke-linecap="round"></path></svg>
+      <strong>STACK-CHAN</strong><span>形象工坊</span>
+    </a>
+    <nav aria-label="主导航">
+      <a href="./">创作台</a>
+      <a href="./shell.html" aria-current="page">外观外壳</a>
+      <a href="./diy.html">DIY 说明</a>
+    </nav>
+  </header>
+
+  <main class="studio shell-studio">
+    <section class="intro">
+      <h1>给小家伙，换身新装。</h1>
+      <div class="role-actions">
+        <nav class="character-switch" id="preset-switch" aria-label="切换外壳预设">
+          <button type="button" data-preset="cat-slipon" class="active" aria-pressed="true">猫耳套壳</button>
+          <button type="button" data-preset="owl-crest" aria-pressed="false">略懂鸮羽冠</button>
+          <button type="button" data-preset="mecha-replace" aria-pressed="false">机甲替换壳</button>
+          <button type="button" data-preset="capsule-replace" aria-pressed="false">圆润替换壳</button>
+          <button type="button" data-preset="uploaded" id="uploaded-preset" aria-pressed="false" hidden>已上传模型</button>
+        </nav>
+        <label class="upload-button shell-upload-label" for="shell-file-input">
+          <svg class="icon" aria-hidden="true"><use href="#upload"></use></svg>
+          <span>导入 STL / 3MF</span>
+          <input type="file" id="shell-file-input" accept=".stl,.3mf" class="sr-only">
+        </label>
+      </div>
+    </section>
+
+    <section class="workbench shell-workbench" aria-label="外壳设计工作台">
+      <div class="preview-column">
+        <section class="preview-panel" aria-label="外壳三维预览">
+          <div class="preview-header">
+            <div class="preview-name">
+              <strong id="shell-title">猫耳套壳</strong>
+              <span id="shell-status-badge" class="runtime-badge" data-status="ready"><i></i><span id="shell-status-text">校验通过</span></span>
+            </div>
+            <div class="view-tabs" aria-label="预览视角">
+              <button type="button" id="stage-assembled" class="active" aria-pressed="true">装配预览</button>
+              <button type="button" id="stage-xray" aria-pressed="false">干涉透视</button>
+            </div>
+          </div>
+          <div class="stage shell-stage" id="shell-stage">
+            <canvas id="shell-viewport" aria-label="Stack-chan 外壳三维预览"></canvas>
+            <div class="shell-hud" id="shell-hud" aria-live="polite">
+              <span id="hud-dims">58.8 × 73.5 × 63.9 mm</span>
+              <span id="hud-weight">约 26.7 g</span>
+            </div>
+          </div>
+          <div class="preview-footer">
+            <span class="shell-spec-note" id="shell-spec-note">M5Stack K151 基准 · 54.0 × 70.5 × 61.5 mm</span>
+            <div class="footer-actions">
+              <button type="button" id="shell-clear-upload" hidden>移除导入</button>
+              <button type="button" id="shell-reset-camera">重置视角 ↺</button>
+            </div>
+          </div>
+        </section>
+
+        <section class="shell-checks-panel" aria-label="结构与模型校验">
+          <div class="shell-checks-head">
+            <h2>结构与模型校验</h2>
+            <span>导出后直接导入拓竹 Bambu Studio 切片打印</span>
+          </div>
+          <ul class="shell-check-list" id="shell-check-list"></ul>
+        </section>
+      </div>
+
+      <aside class="control-panel shell-controls">
+        <form id="shell-form" class="shell-form">
+          <div class="field">
+            <label for="shell-mode">结构模式</label>
+            <select id="shell-mode" name="mode">
+              <option value="slip-on">套壳外观（套在原装外壳外）</option>
+              <option value="replacement">兼容替换外壳（替代 MainBody）</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="shell-accessory">头饰造型</label>
+            <select id="shell-accessory" name="accessory">
+              <option value="cat-ears">猫耳</option>
+              <option value="owl-crest">略懂鸮羽冠</option>
+              <option value="mecha-fins">机甲侧鳍</option>
+              <option value="round-ears">圆润双耳</option>
+              <option value="none">简约无饰</option>
+            </select>
+          </div>
+          <div class="range-grid">
+            <div class="field">
+              <label for="shell-wall">壁厚 <output id="out-wall">2.0 mm</output></label>
+              <input type="range" id="shell-wall" min="1.6" max="3.2" step="0.2" value="2.0">
+            </div>
+            <div class="field">
+              <label for="shell-clearance">配合间隙 <output id="out-clearance">0.40 mm</output></label>
+              <input type="range" id="shell-clearance" min="0.2" max="0.65" step="0.05" value="0.4">
+            </div>
+            <div class="field">
+              <label for="shell-acc-height">头饰高度 <output id="out-acc-height">15.5 mm</output></label>
+              <input type="range" id="shell-acc-height" min="8" max="24" step="0.5" value="15.5">
+            </div>
+          </div>
+          <div class="swatch-row" role="group" aria-label="外观预览色">
+            <button type="button" class="swatch active" data-color="#f4f2ec" style="background:#f4f2ec" aria-label="哑光白"></button>
+            <button type="button" class="swatch" data-color="#d8e0c8" style="background:#d8e0c8" aria-label="鼠尾草绿"></button>
+            <button type="button" class="swatch" data-color="#ddf65c" style="background:#ddf65c" aria-label="工坊黄绿"></button>
+            <button type="button" class="swatch" data-color="#343942" style="background:#343942" aria-label="炭黑机甲"></button>
+            <button type="button" class="swatch" data-color="#e5dcd1" style="background:#e5dcd1" aria-label="暖沙色"></button>
+          </div>
+          <div class="shell-toggles">
+            <label><input type="checkbox" id="opt-top-touch" checked>顶部 32mm 触控开窗</label>
+            <label><input type="checkbox" id="opt-side-io" checked>侧面接口与扬声避让</label>
+            <label><input type="checkbox" id="opt-back-grove" checked>背面 Grove / USB-C 避让</label>
+            <label><input type="checkbox" id="opt-lego-pins" checked>两侧 LEGO 孔定位销</label>
+            <label><input type="checkbox" id="opt-visor-brim">额前眉檐</label>
+          </div>
+          <p id="shell-upload-error" class="form-error" role="alert" hidden></p>
+        </form>
+      </aside>
+    </section>
+
+    <section class="takeaway" id="takeaway">
+      <h2>带走你的外壳模型。</h2>
+      <div class="download-actions">
+        <a id="open-in-studio" class="source-link" href="./?view=3d&shell=cat-slipon">在创作台 3D 联动预览</a>
+        <button type="button" id="download-stl" class="secondary">下载 .stl</button>
+        <button type="button" id="download-3mf" class="primary download">导出 .3mf<svg class="icon" aria-hidden="true"><use href="#download"></use></svg></button>
+      </div>
+    </section>
+
+    <section class="shell-agent-section" id="agent-diy" aria-label="交给 Agent DIY 外壳">
+      <div class="shell-agent-head">
+        <h2>把外观想法交给你的 Agent。</h2>
+      </div>
+      <div class="diy-layout">
+        <form class="diy-form" id="shell-diy-form">
+          <div class="field">
+            <label for="shell-idea">你想给 Stack-chan 做什么外观？</label>
+            <textarea id="shell-idea" rows="3" maxlength="3000"></textarea>
+          </div>
+          <div class="field">
+            <label for="shell-refs">参考图或外部结构链接（可选）</label>
+            <input id="shell-refs" maxlength="2000" placeholder="如：复古 CRT 外壳参考图、自定义 STL 链接">
+          </div>
+          <div class="diy-actions">
+            <button type="button" id="copy-shell-prompt" class="primary">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V3H3v13h5"></path></svg>
+              <span id="copy-shell-label">复制外观任务给 Agent</span>
+            </button>
+            <button type="button" id="toggle-shell-prompt" class="text-button" aria-expanded="false" aria-controls="shell-prompt-preview">查看任务说明</button>
+          </div>
+          <p id="copy-shell-error" class="form-error" role="status" hidden>无法自动写入剪贴板，请复制下方选中的内容。</p>
+          <span id="copy-shell-status" class="sr-only" aria-live="polite"></span>
+          <div id="shell-prompt-preview" class="field prompt-preview" hidden>
+            <label for="shell-agent-prompt">发给 Agent 的外壳 DIY 说明</label>
+            <textarea id="shell-agent-prompt" readonly rows="16"></textarea>
+          </div>
+        </form>
+        <aside class="diy-aside">
+          <section>
+            <h2>最后拿到什么</h2>
+            <ul class="deliverables">
+              <li>标准毫米 .3mf（可导入拓竹打印）</li>
+              <li>通用二进制 .stl 模型文件</li>
+              <li>可复现建模脚本与结构校验报告</li>
+            </ul>
+          </section>
+          <section>
+            <h2>官方结构参考</h2>
+            <div id="shell-source-list" class="source-list"></div>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <footer>AI 摸鱼社区 · 11 月形象工作坊</footer>
+  </main>
+
+  <script type="module" src="/src/shell-page.js"></script>
+</body>
+</html>

@@ -23,7 +23,7 @@ function fake({ header=originalHeader, size=262144, chip='ESP32-S3', corrupt=fal
     const bytes=written.slice();if(corrupt)bytes[20]^=1;return bytes;
   },async writeFlash(options){calls.push(['write',options]);if(failWrite)throw new Error('USB disconnected');written=Uint8Array.from(options.fileArray[0].data,c=>c.charCodeAt(0));},
   async resetToRunApp(){calls.push(['reset']);},transport:{async disconnect(){calls.push(['disconnect']);}}};
-  return {calls,stages,run(bytes=archive){return installActivityMod({archive:bytes,profile,port:{},loaderFactory:async()=>loader,installer:installModToDevice,onStage:s=>stages.push(s)});}};
+  return {calls,stages,loader,run(bytes=archive){return installActivityMod({archive:bytes,profile,port:{},loaderFactory:async()=>loader,installer:installModToDevice,onStage:s=>stages.push(s)});}};
 }
 test('official installer writes only live xs partition, verifies and waits for screen confirmation',async()=>{
   const f=fake(),result=await f.run();assert.equal(result.verified,true);
@@ -31,10 +31,23 @@ test('official installer writes only live xs partition, verifies and waits for s
   assert.deepEqual(f.stages.filter((x,i,a)=>x!==a[i-1]),['connecting','checking','writing','verifying','restarting','awaiting-screen']);
   assert.equal(f.calls.at(-1)[0],'disconnect');assert.ok(!f.stages.includes('ready'));
 });
-test('same SDK/Host API with a different Host build does not imply native module availability',async()=>{
-  const header=originalHeader.slice();header[0xb0]^=1;const f=fake({header});
-  await assert.rejects(f.run(),/活动固件/);assert.equal(f.calls.filter(x=>x[0]==='write').length,0);
-  assert.ok(f.calls.some(x=>x[0]==='reset'));assert.equal(f.calls.at(-1)[0],'disconnect');
+test('same SDK/Host API with a different Host build still installs with a non-blocking compatibility notice',async()=>{
+  const header=originalHeader.slice();header[0xb0]^=1;
+  const devices=[],prompts=[];
+  const f=fake({header});
+  const result=await installActivityMod({
+    archive,profile,port:{},
+    loaderFactory:async()=>f.loader,
+    installer:installModToDevice,
+    onStage:s=>f.stages.push(s),
+    onDevice:d=>devices.push(d),
+    onPrompt:m=>prompts.push(m),
+  });
+  assert.equal(result.verified,true);
+  assert.equal(f.calls.filter(x=>x[0]==='write').length,1);
+  assert.equal(devices[0].accepted.extendedHost,false);
+  assert.ok(prompts.some(m=>m.includes('通用兼容 Host')));
+  assert.equal(f.calls.at(-1)[0],'disconnect');
 });
 test('actual partition smaller than the preview file blocks writing',async()=>{
   const f=fake({size:archive.length-1});await assert.rejects(f.run());assert.ok(!f.calls.some(x=>x[0]==='write'));

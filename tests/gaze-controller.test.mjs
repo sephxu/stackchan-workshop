@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {createGazeController} from '../template/gaze-controller.js';
-import {grokFrame,eyeContour} from '../template/grok-geometry.js';
+import {createGazeController} from '../mods/shared/gaze-controller.js';
+import {grokFrame,eyeContour} from '../mods/grok/grok-geometry.js';
 
 test('gaze follows gradually, clamps targets and smoothly returns to center',()=>{
   const gaze=createGazeController();gaze.setTarget(8,-9);

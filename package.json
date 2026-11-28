@@ -16,6 +16,9 @@
     "test:studio": "node tests/studio-browser.mjs",
     "test:characters": "node tests/character-browser.mjs",
     "test:workshop": "node tests/workshop-browser.mjs",
+    "test:shell": "node tests/shell-browser.mjs",
+    "build:shells": "node scripts/build-shell.mjs --all-presets",
+    "validate:shell": "node scripts/validate-shell.mjs",
     "build:owl": "node mods/luedongxiao-tracking/build.mjs .local/owl-rebuild/owl.xsa"
   },
   "dependencies": {

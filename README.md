@@ -1,8 +1,8 @@
 # Stack-chan 形象工坊
 
-[DIY 说明](docs/diy.md) · [模板下载](https://github.com/sephxu/stackchan-workshop/releases/tag/templates-2026.11.25)
+[DIY 说明](docs/diy.md) · [外观外壳 DIY](docs/shell-diy.md) · [模板下载](https://github.com/sephxu/stackchan-workshop/releases/tag/templates-2026.11.25)
 
-为 Stack-chan 设计形象、表情与本地交互。浏览器实际运行官方 WebAssembly Host 和编译后的 MOD，支持预览、上传、下载和生成可直接交给开发 Agent 的 DIY 任务。
+为 Stack-chan 设计形象、表情、本地交互与 3D 打印外观外壳。浏览器实际运行官方 WebAssembly Host 和编译后的 MOD，支持预览、上传、下载和生成可直接交给开发 Agent 的 DIY 任务；同时提供基于 M5Stack K151 官方尺寸的外观外壳工坊（套壳外观与兼容替换外壳），支持工作台 3D 联动预览、结构校验与拓竹 `.3mf` / `.stl` 导出。
 
 默认模板为 **Grok Bot** 与 **略懂鸮**；困困鱼和蓝莓作为补充示例。Grok Bot 提供高清设计、320×240 设备画面及三维预览；略懂鸮使用原生设备画面，配套扩展 Host 可进行板载人脸位置跟随。鼠标跟随、板载检测与实体头部动作分开验收。
 
@@ -37,8 +37,8 @@ DIY 提示词包含完整下载 URL、固定版本、SHA-256 和原始文件备�
 | 路径 | 内容 |
 | --- | --- |
 | `src/` | 工作台、上传、安装、DIY 提示词 |
-| `template/` | Grok、困困鱼和蓝莓形象与共享交互 |
-| `mods/luedongxiao-tracking/` | 略懂鸮板载跟随 MOD |
+| `mods/` | 所有角色 MOD 与共享交互（`shared/`、`grok/`、`luedongxiao/`、`luedongxiao-tracking/`、`kunkun/`、`blueberry/`） |
+| `scripts/` | 网站准备、资源哈希校验与上游编译器复用（`upstream.mjs`） |
 | `firmware/face-tracking/` | 可选原生 Host 扩展与补丁 |
 | `resources/templates/` | 固定版本模板、校验值 |
 | `resources/activity/` | 脱敏的活动 Host 标识与验证元数据 |
@@ -47,7 +47,7 @@ DIY 提示词包含完整下载 URL、固定版本、SHA-256 和原始文件备�
 
 `npm run build:grok` 重建 Grok，`npm run build:owl` 在 `.local/owl-rebuild/` 生成略懂鸮候选，不能直接覆盖旧模板版本。修改角色后必须运行真实 WASM，并另行标明实机未验收项；发布新模板时新增版本目录、下载链接和哈希。默认网站构建会检查已发布模板与当前下载资源一致。
 
-浏览器检查需要本机 Chrome：静态服务使用 `npm run preview -- --port 4177`，另开终端执行 `npm run test:workshop` 或 `npm run test:studio`。
+浏览器检查需要本机 Chrome：静态服务使用 `npm run preview -- --port 4177`，另开终端执行 `npm run test:workshop`、`npm run test:studio` 或 `npm run test:shell`。
 
 ## 设备与限制
 

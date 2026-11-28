@@ -43,17 +43,19 @@ async function fetchPinned(base, prefix, paths, cache) {
 export async function compiler() {
   // The standalone workshop vendors this exact compiler; source ZIPs still
   // fall back to the original pinned download when used outside the checkout.
-  const vendored = new URL('../../vendor/stack-chan/web/', import.meta.url);
-  const available = await Promise.all(Object.entries(compilerPaths).map(async ([path,digest]) => {
-    const bytes = await readFile(new URL(path,vendored)).catch(()=>undefined);
+  const vendored = new URL('../vendor/stack-chan/web/', import.meta.url);
+  const available = await Promise.all(Object.entries(compilerPaths).map(async ([path, digest]) => {
+    const bytes = await readFile(new URL(path, vendored)).catch(() => undefined);
     return bytes && sha256(bytes) === digest;
   }));
-  if (available.every(Boolean)) return {
-    builder: await import(new URL('editor/mod-builder.mjs',vendored)),
-    tools: (await import(new URL('editor/vendor/tools.js',vendored))).default,
-    hashes: compilerPaths,
-  };
-  const cache = new URL('./.xuenuo-cache/', import.meta.url);
+  if (available.every(Boolean)) {
+    return {
+      builder: await import(new URL('editor/mod-builder.mjs', vendored)),
+      tools: (await import(new URL('editor/vendor/tools.js', vendored))).default,
+      hashes: compilerPaths,
+    };
+  }
+  const cache = new URL('./.upstream-cache/', import.meta.url);
   await fetchPinned(source, 'web/', compilerPaths, cache);
   return {
     builder: await import(new URL('editor/mod-builder.mjs', cache)),
@@ -63,7 +65,7 @@ export async function compiler() {
 }
 
 export async function preparePreview() {
-  const cache = new URL('./preview/.xuenuo-cache/', import.meta.url);
+  const cache = new URL('./preview/.upstream-cache/', import.meta.url);
   await Promise.all([
     fetchPinned(pages, 'web/', runtimePaths, cache),
     fetchPinned(source, 'web/', {

@@ -1,0 +1,135 @@
+const baseUrl = process.env.STACKCHAN_DEMO_URL || 'http://127.0.0.1:4177/';
+import assert from 'node:assert/strict';
+import { createRequire } from 'node:module';
+import { resolve } from 'node:path';
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { upstreamWeb, workspaceRoot } from '../scripts/paths.mjs';
+import { parse3MF, parseSTL } from '../src/shell-codec.js';
+import { validateShellGeometry } from '../src/shell-validator.js';
+
+const { chromium } = createRequire(resolve(upstreamWeb, 'package.json'))('playwright-core');
+const out = resolve(workspaceRoot, process.env.STACKCHAN_SHELL_OUTPUT || '.local/shell-browser-verify');
+mkdirSync(out, { recursive: true });
+
+const browser = await chromium.launch({
+  channel: 'chrome',
+  headless: true,
+  args: ['--use-angle=swiftshader', '--enable-unsafe-swiftshader'],
+});
+
+const errors = [];
+const checks = [];
+let page;
+
+async function canvasDigest(locator) {
+  return locator.evaluate(async c => {
+    const dataUrl = c.toDataURL('image/png');
+    const buf = new TextEncoder().encode(dataUrl);
+    const hash = await crypto.subtle.digest('SHA-256', buf);
+    return {
+      len: dataUrl.length,
+      hash: Array.from(new Uint8Array(hash)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join(''),
+    };
+  });
+}
+
+try {
+  const context = await browser.newContext({
+    viewport: { width: 1360, height: 1000 },
+    permissions: ['clipboard-read', 'clipboard-write'],
+  });
+  page = await context.newPage();
+  page.on('pageerror', e => errors.push(e.message));
+
+  await page.goto(new URL('shell.html', baseUrl).href);
+  await page.waitForSelector('#shell-viewport');
+  await page.waitForTimeout(600);
+
+  assert.equal(await page.locator('#shell-title').innerText(), '猫耳套壳');
+  assert.equal(await page.locator('#shell-status-text').innerText(), '校验通过');
+  const dAssembled = await canvasDigest(page.locator('#shell-viewport'));
+  assert.ok(dAssembled.len > 4000, '3D viewport must render non-blank WebGL frame');
+
+  // Switch preset & X-Ray view
+  await page.locator('[data-preset="owl-crest"]').click();
+  await page.locator('#stage-xray').click();
+  await page.waitForTimeout(450);
+  const dXray = await canvasDigest(page.locator('#shell-viewport'));
+  assert.notEqual(dXray.hash, dAssembled.hash, 'X-Ray preset view must change rendered 3D scene');
+  await page.screenshot({ path: resolve(out, 'shell-owl-xray.png'), fullPage: true });
+  checks.push('Shell workshop renders live WebGL 3D scenes across assembled and X-Ray views.');
+
+  // Export .3mf and .stl and verify downloaded binaries
+  const dl3mfPromise = page.waitForEvent('download');
+  await page.locator('#download-3mf').click();
+  const dl3mf = await dl3mfPromise;
+  const saved3mf = resolve(out, dl3mf.suggestedFilename());
+  await dl3mf.saveAs(saved3mf);
+  const parsed3mf = await parse3MF(readFileSync(saved3mf));
+  const report3mf = validateShellGeometry(parsed3mf, { mode: 'slip-on' });
+  assert.equal(report3mf.status, 'pass');
+  parsed3mf.dispose();
+
+  const dlStlPromise = page.waitForEvent('download');
+  await page.locator('#download-stl').click();
+  const dlStl = await dlStlPromise;
+  const savedStl = resolve(out, dlStl.suggestedFilename());
+  await dlStl.saveAs(savedStl);
+  const parsedStl = parseSTL(readFileSync(savedStl));
+  const reportStl = validateShellGeometry(parsedStl, { mode: 'slip-on' });
+  assert.equal(reportStl.status, 'pass');
+  parsedStl.dispose();
+  checks.push('Exported .3mf and .stl files pass round-trip parsing and K151 structural validation.');
+
+  // Re-upload exported .3mf to verify external model preview & validation
+  await page.locator('#shell-file-input').setInputFiles(saved3mf);
+  await page.waitForTimeout(400);
+  assert.equal(await page.locator('#shell-title').innerText(), dl3mf.suggestedFilename());
+  assert.equal(await page.locator('#shell-status-text').innerText(), '校验通过');
+  await page.locator('#shell-clear-upload').click();
+  await page.waitForTimeout(250);
+  assert.equal(await page.locator('#shell-title').innerText(), '猫耳套壳');
+  checks.push('Uploading external .3mf/.stl loads into 3D viewport and runs real-time structural validation.');
+
+  // Copy Agent DIY prompt and verify contents
+  await page.locator('#copy-shell-prompt').click();
+  await page.waitForFunction(() => document.querySelector('#copy-shell-label').textContent === '已复制');
+  const promptText = await page.evaluate(() => navigator.clipboard.readText());
+  for (const kw of ['https://docs.m5stack.com/zh_CN/StackChan', 'Model_Size.pdf', 'validate-shell.mjs', '宽 54 × 高 70.5 × 深 61.5']) {
+    assert.ok(promptText.includes(kw), `Agent prompt missing ${kw}`);
+  }
+  assert.doesNotMatch(promptText, /\/Users\/|127\.0\.0\.1|localhost/);
+  checks.push('Shell Agent DIY prompt copies cleanly with official K151 specs, validation CLI and zero local path leaks.');
+
+  // Mobile responsive check
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.waitForTimeout(300);
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'shell.html mobile horizontal overflow');
+  await page.setViewportSize({ width: 1360, height: 1000 });
+
+  // Jump to main studio 3D view with shell overlay attached to live WASM Stack-chan
+  await page.locator('[data-preset="owl-crest"]').click();
+  await page.locator('#open-in-studio').click();
+  await page.waitForFunction(() => document.querySelector('#runtime-badge')?.dataset.status === 'ready', undefined, { timeout: 45000 });
+  await page.waitForTimeout(600);
+  assert.equal(await page.locator('#view-3d').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#studio-shell-select').inputValue(), 'owl-crest');
+  assert.ok(await page.locator('#shell-3d-bar').isVisible());
+  await page.screenshot({ path: resolve(out, 'studio-3d-with-shell.png'), fullPage: true });
+  checks.push('Main studio 3D simulator mounts DIY shell directly onto live WASM Stack-chan head.');
+
+  assert.deepEqual(errors, []);
+  writeFileSync(resolve(out, 'shell-browser-results.json'), JSON.stringify({
+    status: 'PASS',
+    checks,
+    errors,
+    boundary: 'Software 3D geometry, standard 3MF/STL export and live WASM 3D preview verified; slicing & printing are handled in Bambu Studio.',
+  }, null, 2));
+  console.log(JSON.stringify({ status: 'PASS', checks }, null, 2));
+} catch (err) {
+  if (page) await page.screenshot({ path: resolve(out, 'failure.png'), fullPage: true }).catch(() => {});
+  console.error(err);
+  process.exitCode = 1;
+} finally {
+  await browser.close();
+}

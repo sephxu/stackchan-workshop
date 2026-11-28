@@ -35,4 +35,4 @@ node --test tests/face-follow.test.mjs
 
 编译器使用固定版本官方工具；原版绘制资源直接引用，不重复维护。生成文件默认不自动写入设备。构建输出记录 XS 版本、SHA-256 与大小。设备刷写按实际分区表、Host 描述与 XS 兼容范围校验。
 
-本次后台版实测与未测项见[后台视觉记录](../../docs/device-validation.md)；[上一版设备跟随记录](../../docs/device-validation.md)保留为回退依据。
+本次后台版及此前版本的实测与未测项均见[设备验证边界](../../docs/device-validation.md)。

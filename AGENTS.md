@@ -2,7 +2,7 @@
 
 默认中文沟通，代码/API/日志保留原文。UI 避免多余副标签和说明，让布局表达关系。
 
-- `src/` 网站，`template/` 共享角色实现，`mods/` 略懂鸮及原生跟随应用，`firmware/` 可选 Host 扩展源码。
+- `src/` 网站，`mods/` 角色 MOD 实现与共享交互（`mods/shared/`），`firmware/` 可选 Host 扩展源码。
 - `public/` 是已验证的运行时、官方工具和当前网页下载资源；`vendor/` 是保留许可证的上游模块。升级依赖须更新来源、校验值并重新运行真实模拟器。
 - `resources/templates/<version>/` 是固定模板快照。不得覆盖旧版本；改变模板需新版本、SHA-256、下载 URL 和 DIY 提示词同步更新。
 - 默认 `npm run build` 不重编译 MOD。只在明确修改角色后执行对应 MOD 构建，再实际运行与验收。

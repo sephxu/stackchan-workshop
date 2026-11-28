@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {kunkunFrame} from '../template/kunkun-geometry.js';
+import {kunkunFrame} from '../mods/kunkun/kunkun-geometry.js';
 test('fish silhouette, fins and expression are authored for all four states',()=>{
   const frames=['idle','happy','disturbed','sleepy'].map(state=>kunkunFrame(state,750,750));
   const ids=frames[0].layers.map(layer=>layer.id);

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { createStateMachine } from '../template/state-machine.js';
+import { createStateMachine } from '../mods/shared/state-machine.js';
 
 test('four states react to events and return without stale deadlines', () => {
   const machine = createStateMachine({idleMs:15000});

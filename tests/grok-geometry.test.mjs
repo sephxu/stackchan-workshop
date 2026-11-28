@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import {grokFrame,eyeContour,BODY_CONTOUR} from '../template/grok-geometry.js';
+import {grokFrame,eyeContour,BODY_CONTOUR} from '../mods/grok/grok-geometry.js';
 
 test('Grok avatar has two eyes without a mouth and distinct four-state expressions',()=>{
   const frames=['idle','happy','disturbed','sleepy'].map(state=>grokFrame(state,750,750));

@@ -8,7 +8,7 @@
 
 ## 继续制作
 
-在原活动项目修改 `template/kunkun-geometry.js` 的轮廓与表情、`template/mod.js` 的输入与动作、`template/state-machine.js` 的计时，运行 `npm run build:template` 后再构建和启动网站。包内模块可交给支持源码工程的兼容工具编译。网页高清预览使用同一几何；真实设备画面仍为 320×240。
+在原活动项目修改 `mods/kunkun/kunkun-geometry.js` 的轮廓与表情、`mods/kunkun/mod.js` 的输入与动作、`mods/shared/state-machine.js` 的计时，重新构建并启动网站。包内模块可交给支持源码工程的兼容工具编译。网页高清预览使用同一几何；真实设备画面仍为 320×240。
 
 鼠标跟随通过模拟器触摸事件输入，实机触摸拖动可提供方向；不包含摄像头跟人。为兼容本次部署版 Host，新版鱼形不额外增加抽屉按钮，使用屏幕点击、A/B/C 与可用的顶部触摸和 IMU。旧积木工程另行保留为简化脸教学版本，不能生成新版鱼形。
 
