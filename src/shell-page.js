@@ -10,6 +10,7 @@ import {
 import {
   exportBambu3MF,
   exportBinarySTL,
+  orientGeometryForPrint,
   parse3MFParts,
   parseSTL,
 } from './shell-codec.js';
@@ -28,12 +29,13 @@ const $ = id => document.getElementById(id);
 
 const state = {
   config: normalizeShellConfig({ preset: 'cat-slipon' }),
-  viewMode: 'assembled', // 'assembled' | 'exploded' | 'xray'
+  viewMode: 'assembled', // 'assembled' | 'exploded' | 'xray' | 'plate'
+  activePlate: 1, // 1 | 2
   printMode: 'multicolor', // 'multicolor' | 'monochrome'
   uploaded: null, // { name, parts, validationGeometry }
   currentAssembly: null,
   currentReport: null,
-  blenderAsset: null, // { mode, fileName, raw3mfBytes, headValidation }
+  blenderAsset: null,
   renderSeq: 0,
 };
 
@@ -41,7 +43,7 @@ const canvas = $('shell-viewport');
 const scene = new THREE.Scene();
 scene.background = new THREE.Color(0xf3f4f0);
 
-const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 1200);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 1600);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -51,21 +53,21 @@ const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
 controls.minDistance = 75;
-controls.maxDistance = 420;
+controls.maxDistance = 520;
 
 // Soft studio three-point lighting for crisp industrial product form
 scene.add(new THREE.HemisphereLight(0xfffdf8, 0x7b8390, 1.55));
 const keyLight = new THREE.DirectionalLight(0xfffcf5, 2.2);
-keyLight.position.set(-90, 120, 140);
+keyLight.position.set(-90, 140, 140);
 scene.add(keyLight);
 const fillLight = new THREE.DirectionalLight(0xdbe8ff, 1.15);
-fillLight.position.set(110, 50, 90);
+fillLight.position.set(110, 60, 90);
 scene.add(fillLight);
 const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
-rimLight.position.set(20, 90, -120);
+rimLight.position.set(20, 100, -120);
 scene.add(rimLight);
 
-// Subtle ground contact disc for grounded studio presentation
+// Subtle ground contact disc (hidden in plate view where the 180x180 build plate is shown)
 const ground = new THREE.Mesh(
   new THREE.CircleGeometry(78, 48),
   new THREE.MeshBasicMaterial({ color: 0xe3e5de, transparent: true, opacity: 0.7 }),
@@ -77,9 +79,11 @@ scene.add(ground);
 const contentGroup = new THREE.Group();
 scene.add(contentGroup);
 
-// Default front-left 3/4 view frames the entire head, twin antennas, left side IO & mecha boots with clean margin
 function resetCamera() {
-  if (state.viewMode === 'exploded') {
+  if (state.viewMode === 'plate') {
+    camera.position.set(-18, 215, 220);
+    controls.target.set(0, 8, 6);
+  } else if (state.viewMode === 'exploded') {
     camera.position.set(-156, 76, 238);
     controls.target.set(0, -4, 0);
   } else {
@@ -133,6 +137,11 @@ function clearGroup(group) {
 function disposeAssembly(assembly) {
   if (!assembly) return;
   assembly.parts?.forEach(p => p.geometry?.dispose());
+  if (assembly.plateParts) {
+    for (const list of Object.values(assembly.plateParts)) {
+      list?.forEach(p => p.geometry?.dispose());
+    }
+  }
   assembly.headGeometry?.dispose();
   assembly.geometry?.dispose();
 }
@@ -170,14 +179,24 @@ function syncFormFromConfig() {
     btn.setAttribute('aria-pressed', String(active));
   }
 
+  for (const btn of document.querySelectorAll('#plate-switcher button')) {
+    const active = Number(btn.dataset.plate) === state.activePlate;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+
   for (const sw of document.querySelectorAll('.swatch')) {
     sw.classList.toggle('active', sw.dataset.color.toLowerCase() === cfg.color.toLowerCase());
   }
 
+  const exo = isBlenderExo01Active();
+  const isTwoPlateMulti = exo && state.printMode === 'multicolor';
+  $('download-plate1').hidden = !isTwoPlateMulti;
+  $('download-plate2').hidden = !isTwoPlateMulti;
   const dlLabel = $('download-3mf-label');
   if (dlLabel) {
-    if (isBlenderExo01Active()) {
-      dlLabel.textContent = state.printMode === 'monochrome' ? '导出单色 .3mf' : '导出多色 .3mf';
+    if (exo) {
+      dlLabel.textContent = state.printMode === 'monochrome' ? '导出单色一盘 .3mf' : '导出多色 .3mf';
     } else {
       dlLabel.textContent = '导出 .3mf';
     }
@@ -237,6 +256,133 @@ function renderReport(report) {
   }
 }
 
+function renderPrintPlan(asset) {
+  const panel = $('shell-print-plan');
+  const list = $('shell-print-list');
+  if (!asset?.platesMeta?.length) {
+    panel.hidden = true;
+    list.replaceChildren();
+    return;
+  }
+
+  panel.hidden = false;
+  const isSinglePlate = asset.platesMeta.length === 1;
+  const activePlateInfo = isSinglePlate
+    ? asset.platesMeta[0]
+    : (asset.platesMeta.find(p => p.id === state.activePlate) || asset.platesMeta[0]);
+  const ps = asset.printSettings || {};
+  $('print-plan-title').textContent = (state.viewMode === 'plate' || isSinglePlate)
+    ? activePlateInfo.name
+    : '拓竹分盘与支撑方案（2 盘 · 180×180）';
+  const colorMeta = state.printMode === 'monochrome'
+    ? (asset.hasEmbeddedBambuProfile ? '单色一盘 · 内置 Bambu 切片参数与逐件支撑' : '单色 PLA · 一盘 6 件')
+    : '3 色 AMS（暖沙 / 枪灰 / 荧光黄绿）';
+  $('print-plan-meta').textContent = `${ps.layerHeightMm || 0.2} mm 层高 · ${ps.wallLoops || 3} 层壁厚 · ${ps.infill || '15% Gyroid'} · ${colorMeta}`;
+
+  list.replaceChildren();
+  const targetPlates = (state.viewMode === 'plate' || isSinglePlate) ? [activePlateInfo] : asset.platesMeta;
+  for (const plate of targetPlates) {
+    for (const modName of plate.modules) {
+      const m = asset.moduleMeta?.[modName];
+      if (!m) continue;
+      const li = document.createElement('li');
+      li.className = `check-item ${m.support?.enable ? 'status-warn' : 'status-pass'}`;
+      const strong = document.createElement('strong');
+      strong.textContent = isSinglePlate
+        ? `${m.label}（${m.orientationLabel}）`
+        : `P${plate.id} · ${m.label}（${m.orientationLabel}）`;
+      const tag = document.createElement('span');
+      tag.className = `plan-tag${m.support?.enable ? ' support' : ''}`;
+      tag.textContent = m.support?.enable ? '树状支撑' : '免支撑';
+      strong.append(tag);
+
+      const span = document.createElement('span');
+      const sz = m.sizeMm ? `${m.sizeMm[0]}×${m.sizeMm[1]}×${m.sizeMm[2]} mm` : '';
+      const supText = m.support?.label || (m.support?.enable ? '树状支撑（仅热床 30°）' : '免支撑');
+      const brimText = m.brim?.label || '无需 Brim';
+      span.textContent = `${sz} · ${supText} · ${brimText}。${m.note || ''}`;
+      li.append(strong, span);
+      list.append(li);
+    }
+  }
+}
+
+function buildPrintBedGroup({ bedSizeMm = [180, 180], plateModules = [], showPrimeTower = false }) {
+  const [bedW, bedD] = bedSizeMm;
+  const bedGrp = new THREE.Group();
+
+  // Textured dark-slate PEI build plate top sitting exactly at Y = 0
+  const plateMesh = new THREE.Mesh(
+    new THREE.BoxGeometry(bedW, 2.4, bedD),
+    new THREE.MeshStandardMaterial({ color: 0x262a30, roughness: 0.78, metalness: 0.12 }),
+  );
+  plateMesh.position.set(0, -1.25, 0);
+  bedGrp.add(plateMesh);
+
+  // Subtle 10mm Bambu bed grid
+  const grid = new THREE.GridHelper(bedW, Math.round(bedW / 10), 0x4b525e, 0x363b44);
+  grid.position.y = 0.04;
+  bedGrp.add(grid);
+
+  // Front build-plate edge indicator bar (+Z = front)
+  const frontBar = new THREE.Mesh(
+    new THREE.BoxGeometry(bedW * 0.42, 0.2, 2.2),
+    new THREE.MeshBasicMaterial({ color: 0xc6f836 }),
+  );
+  frontBar.position.set(0, 0.08, bedD / 2 - 2.2);
+  bedGrp.add(frontBar);
+
+  // Support-zone & brim footprints under each module on this plate
+  const seen = new Set();
+  for (const mod of plateModules) {
+    if (!mod || seen.has(mod.moduleName)) continue;
+    seen.add(mod.moduleName);
+    const [bx, by] = mod.bedPos || [bedW / 2, bedD / 2];
+    const [sx, sy] = mod.sizeMm || [30, 30];
+    // Bed Three.js mapping: x = bx - bedW/2, z = -(by - bedD/2) because rotateX(-PI/2) maps +Y -> -Z!
+    const px = bx - bedW / 2;
+    const pz = -(by - bedD / 2);
+
+    if (mod.brim?.width > 0) {
+      const brimPad = new THREE.Mesh(
+        new THREE.PlaneGeometry(sx + mod.brim.width * 2, sy + mod.brim.width * 2),
+        new THREE.MeshBasicMaterial({ color: 0x9aa4b2, transparent: true, opacity: 0.16, depthWrite: false }),
+      );
+      brimPad.rotation.x = -Math.PI / 2;
+      brimPad.position.set(px, 0.08, pz);
+      bedGrp.add(brimPad);
+    }
+
+    if (mod.support?.enable) {
+      const supPad = new THREE.Mesh(
+        new THREE.PlaneGeometry(sx * 0.84, sy * 0.84),
+        new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.24, depthWrite: false }),
+      );
+      supPad.rotation.x = -Math.PI / 2;
+      supPad.position.set(px, 0.11, pz);
+      bedGrp.add(supPad);
+    }
+  }
+
+  // Optional AMS Prime Tower footprint at rear-right corner (150, 150) -> x=+60, z=-60
+  if (showPrimeTower) {
+    const tower = new THREE.Mesh(
+      new THREE.BoxGeometry(35, 18, 35),
+      new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.16, depthWrite: false }),
+    );
+    tower.position.set(bedW / 2 - 26, 9, -(bedD / 2 - 26));
+    bedGrp.add(tower);
+    const towerEdges = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.BoxGeometry(35, 18, 35)),
+      new THREE.LineBasicMaterial({ color: 0xc6f836, transparent: true, opacity: 0.45 }),
+    );
+    towerEdges.position.copy(tower.position);
+    bedGrp.add(towerEdges);
+  }
+
+  return bedGrp;
+}
+
 function makePartMaterial(part, xray, mono) {
   if (mono) {
     return new THREE.MeshStandardMaterial({
@@ -261,12 +407,18 @@ function makePartMaterial(part, xray, mono) {
   });
 }
 
-function mountSceneParts({ parts, report, title, specNote }) {
+function mountSceneParts({ parts, plateParts, report, title, specNote }) {
   clearGroup(contentGroup);
   $('shell-title').textContent = title;
   $('shell-spec-note').textContent = specNote;
   $('uploaded-preset').hidden = !state.uploaded;
   $('shell-clear-upload').hidden = !state.uploaded;
+
+  const isPlateView = state.viewMode === 'plate';
+  const hasPlateLayout = Boolean(plateParts && plateParts[1]?.length);
+  const hasTwoPlates = Boolean(plateParts && plateParts[1]?.length && plateParts[2]?.length);
+  $('plate-switcher').hidden = !(isPlateView && hasTwoPlates);
+  ground.visible = !isPlateView;
 
   for (const btn of document.querySelectorAll('#preset-switch button')) {
     const active = state.uploaded
@@ -278,31 +430,67 @@ function mountSceneParts({ parts, report, title, specNote }) {
 
   state.currentReport = report;
   renderReport(report);
-
-  const refGroup = buildReferenceK151Group({ showKeepOut: state.viewMode === 'xray' });
-  contentGroup.add(refGroup);
+  renderPrintPlan(state.blenderAsset);
 
   const isXray = state.viewMode === 'xray';
   const isExploded = state.viewMode === 'exploded';
   const isMono = state.printMode === 'monochrome';
 
-  for (const part of parts) {
-    const displayGeo = part.geometry.clone();
-    const mat = makePartMaterial(part, isXray, isMono);
-    const mesh = new THREE.Mesh(displayGeo, mat);
-    if (isExploded && Array.isArray(part.explode)) {
-      mesh.position.set(part.explode[0], part.explode[1], part.explode[2]);
+  if (isPlateView) {
+    let activeList;
+    if (hasPlateLayout) {
+      activeList = (hasTwoPlates ? plateParts[state.activePlate] : plateParts[1]) || plateParts[1];
+    } else {
+      // Lay parametric or uploaded single-plate shell flat on 180x180 bed at Z=0
+      activeList = parts.map(p => {
+        const g = orientGeometryForPrint(p.geometry, { orientation: 'back-down' });
+        g.rotateX(-Math.PI / 2);
+        g.computeVertexNormals();
+        return { ...p, geometry: g, bedPos: [90, 90], sizeMm: [60, 60, 40], support: { enable: false }, brim: { width: 0 } };
+      });
     }
-    contentGroup.add(mesh);
 
-    // Subtle edge highlight in xray mode or monochrome single-filament preview so sculpted facets read crisply
-    if (isXray || isMono || parts.length === 1) {
-      const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(displayGeo, 30),
-        new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: isXray ? 0.16 : isMono ? 0.1 : 0.08 }),
-      );
-      edges.position.copy(mesh.position);
-      contentGroup.add(edges);
+    const bedGrp = buildPrintBedGroup({
+      bedSizeMm: state.blenderAsset?.bedSizeMm || [180, 180],
+      plateModules: activeList,
+      showPrimeTower: hasTwoPlates && state.printMode === 'multicolor',
+    });
+    contentGroup.add(bedGrp);
+
+    for (const part of activeList) {
+      const displayGeo = hasPlateLayout ? part.geometry.clone() : part.geometry;
+      const mat = makePartMaterial(part, false, isMono);
+      const mesh = new THREE.Mesh(displayGeo, mat);
+      contentGroup.add(mesh);
+      if (isMono || activeList.length === 1) {
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(displayGeo, 30),
+          new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: 0.1 }),
+        );
+        contentGroup.add(edges);
+      }
+    }
+  } else {
+    const refGroup = buildReferenceK151Group({ showKeepOut: isXray });
+    contentGroup.add(refGroup);
+
+    for (const part of parts) {
+      const displayGeo = part.geometry.clone();
+      const mat = makePartMaterial(part, isXray, isMono);
+      const mesh = new THREE.Mesh(displayGeo, mat);
+      if (isExploded && Array.isArray(part.explode)) {
+        mesh.position.set(part.explode[0], part.explode[1], part.explode[2]);
+      }
+      contentGroup.add(mesh);
+
+      if (isXray || isMono || parts.length === 1) {
+        const edges = new THREE.LineSegments(
+          new THREE.EdgesGeometry(displayGeo, 30),
+          new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: isXray ? 0.16 : isMono ? 0.1 : 0.08 }),
+        );
+        edges.position.copy(mesh.position);
+        contentGroup.add(edges);
+      }
     }
   }
 
@@ -335,7 +523,7 @@ async function rebuildScene() {
       parts: clonedParts,
       report,
       title: state.uploaded.name,
-      specNote: '已导入外部模型 · 可切换多色/单色视图与干涉透视检查',
+      specNote: '已导入外部模型 · 可切换多色/单色视图、干涉透视与摆盘检查',
     });
     return;
   }
@@ -345,20 +533,23 @@ async function rebuildScene() {
       const loaded = await loadBlenderExo01(state.printMode);
       if (seq !== state.renderSeq) {
         loaded.parts.forEach(p => p.geometry.dispose());
+        Object.values(loaded.plateParts).forEach(list => list.forEach(p => p.geometry.dispose()));
         return;
       }
-      state.blenderAsset = {
-        mode: loaded.mode,
-        fileName: loaded.fileName,
-        raw3mfBytes: loaded.raw3mfBytes,
-        headValidation: loaded.headValidation,
-      };
-      state.currentAssembly = { parts: loaded.parts };
-      const note = state.printMode === 'monochrome'
-        ? 'Blender 实模 · 单色 6 件分体打印 · 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插'
-        : 'Blender 实模 · 3 色 18 件（AMS/分色打印）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插';
+      state.blenderAsset = loaded;
+      state.currentAssembly = { parts: loaded.parts, plateParts: loaded.plateParts };
+      const plateInfo = loaded.platesMeta?.length === 1
+        ? loaded.platesMeta[0]
+        : loaded.platesMeta?.find(p => p.id === state.activePlate);
+      const hasSup = plateInfo?.id === 1;
+      const note = state.viewMode === 'plate' && plateInfo
+        ? `${plateInfo.name} · ${plateInfo.supportSummary}${hasSup ? '（橙色底框标示树状支撑区域）' : ''}`
+        : state.printMode === 'monochrome'
+          ? 'Blender 实模 · 单色一盘 6 件（内置逐件支撑与打印参数）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插'
+          : 'Blender 实模 · 3 色 18 件分 2 盘（AMS/分色）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插';
       mountSceneParts({
         parts: loaded.parts,
+        plateParts: loaded.plateParts,
         report: loaded.headValidation,
         title: SHELL_PRESETS['exo-01'].name,
         specNote: note,
@@ -366,7 +557,6 @@ async function rebuildScene() {
       return;
     } catch {
       if (seq !== state.renderSeq) return;
-      // Graceful fallback to parametric EXO-01 if asset fetch is unavailable
     }
   }
 
@@ -386,7 +576,7 @@ async function rebuildScene() {
 
 function setViewMode(mode) {
   state.viewMode = mode;
-  for (const id of ['assembled', 'exploded', 'xray']) {
+  for (const id of ['assembled', 'exploded', 'xray', 'plate']) {
     const btn = $('stage-' + id);
     if (!btn) continue;
     const active = id === mode;
@@ -397,8 +587,18 @@ function setViewMode(mode) {
   rebuildScene();
 }
 
-for (const id of ['assembled', 'exploded', 'xray']) {
+for (const id of ['assembled', 'exploded', 'xray', 'plate']) {
   $('stage-' + id)?.addEventListener('click', () => setViewMode(id));
+}
+
+for (const btn of document.querySelectorAll('#plate-switcher button')) {
+  btn.addEventListener('click', () => {
+    const next = Number(btn.dataset.plate) === 2 ? 2 : 1;
+    if (next === state.activePlate) return;
+    state.activePlate = next;
+    syncFormFromConfig();
+    rebuildScene();
+  });
 }
 
 for (const btn of document.querySelectorAll('#print-mode-switch button')) {
@@ -457,7 +657,6 @@ $('shell-form').addEventListener('change', onFormInput);
 for (const sw of document.querySelectorAll('.swatch')) {
   sw.addEventListener('click', () => {
     state.config.color = sw.dataset.color;
-    // When clicking a filament swatch on multi-color EXO-01, immediately switch to monochrome preview in that filament color
     if (isBlenderExo01Active() && state.printMode === 'multicolor') {
       state.printMode = 'monochrome';
     }
@@ -483,7 +682,6 @@ $('shell-file-input').addEventListener('change', async event => {
       throw new Error('仅支持 .stl 或 .3mf 三维模型文件。');
     }
 
-    // Center uploaded parts cleanly together in the preview viewport
     const box = new THREE.Box3();
     for (const p of rawParts) {
       p.geometry.computeBoundingBox();
@@ -500,7 +698,10 @@ $('shell-file-input').addEventListener('change', async event => {
     const headOnly = rawParts.filter(p => !/boot/i.test(p.name));
     const valSource = headOnly.length > 0 ? headOnly : rawParts;
     const validationGeometry = mergeGeometries(valSource.map(p => p.geometry));
-    rawParts.forEach(p => p.geometry.dispose());
+    rawParts.forEach(p => {
+      p.geometry.dispose();
+      p.localGeometry?.dispose();
+    });
 
     disposeUploaded(state.uploaded);
     state.uploaded = { name: file.name, parts: centeredParts, validationGeometry };
@@ -538,6 +739,16 @@ function currentBaseFilename() {
   const suffix = state.printMode === 'monochrome' ? '-monochrome' : '';
   return `stackchan-k151-${state.config.preset}${suffix}`;
 }
+
+$('download-plate1').addEventListener('click', () => {
+  const pf = state.blenderAsset?.plateFiles?.[1];
+  if (pf?.bytes) triggerDownload(pf.bytes, pf.fileName, 'model/3mf');
+});
+
+$('download-plate2').addEventListener('click', () => {
+  const pf = state.blenderAsset?.plateFiles?.[2];
+  if (pf?.bytes) triggerDownload(pf.bytes, pf.fileName, 'model/3mf');
+});
 
 $('download-stl').addEventListener('click', async () => {
   if (state.blenderAsset) {
@@ -631,6 +842,18 @@ if (urlPreset && SHELL_PRESETS[urlPreset]) {
 const urlColorMode = searchParams.get('colorMode');
 if (urlColorMode === 'monochrome' || urlColorMode === 'multicolor') {
   state.printMode = urlColorMode;
+}
+const urlView = searchParams.get('view');
+if (urlView === 'plate' || urlView === 'exploded' || urlView === 'xray') {
+  state.viewMode = urlView;
+  for (const id of ['assembled', 'exploded', 'xray', 'plate']) {
+    const btn = $('stage-' + id);
+    if (!btn) continue;
+    const active = id === state.viewMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+  resetCamera();
 }
 
 syncFormFromConfig();

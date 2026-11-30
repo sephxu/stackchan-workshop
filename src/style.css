@@ -53,6 +53,12 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:27px
 .swatch-row{display:flex;align-items:center;gap:10px;padding:4px 0}
 .print-mode-tabs{display:grid;grid-template-columns:1fr 1fr;width:100%}
 .print-mode-tabs button{width:100%;justify-content:center}
+.plate-switcher{position:absolute;top:14px;left:14px;display:inline-flex;gap:4px;padding:4px;border-radius:10px;background:rgba(255,255,255,.92);border:1px solid #d9dcd3;box-shadow:0 4px 14px rgba(18,22,16,.08);z-index:2}
+.plate-switcher[hidden]{display:none}
+.plate-switcher button{min-height:30px;padding:4px 11px;border:0;border-radius:7px;background:transparent;color:var(--muted);font-size:12px;font-weight:500}
+.plate-switcher button.active{background:var(--ink);color:#fff}
+.plan-tag{display:inline-block;margin-left:6px;padding:1px 6px;border-radius:999px;font-size:11px;font-weight:500;background:#eef3e2;color:#355112}
+.plan-tag.support{background:#fff0e5;color:#9a3c00}
 .swatch{width:28px;height:28px;min-height:28px;border-radius:50%;border:2px solid #cdd1c6;padding:0}
 .swatch.active{border-color:var(--ink);box-shadow:0 0 0 2px var(--accent)}
 .shell-toggles{display:flex;flex-direction:column;gap:4px;border-top:1px solid #e6e8e1;padding-top:12px}

@@ -90,6 +90,10 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
     '5~85°',
     'Bambu Studio',
     'validate-shell.mjs',
+    '11.8 / 19.8 / 27.8',
+    '(±16.0, ±24.0)',
+    '非流形边 = 0',
+    '180×180 mm',
     '极简复古电视套壳',
   ]) {
     assert.ok(prompt.includes(needle), `missing "${needle}" in prompt`);
@@ -97,30 +101,68 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
   assert.doesNotMatch(prompt, /\/Users\/|127\.0\.0\.1|localhost/);
 });
 
-test('Blender EXO-01 multicolor & monochrome 3MF assets parse with exact parts, colors, and verified K151 LEGO clearance', async () => {
+test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-on-bed layout and verified K151 LEGO clearance', async () => {
   const dir = resolve(process.cwd(), 'public/downloads/shells');
+  const p1MultiBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-plate1-head-multicolor.3mf'));
+  const p2MultiBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-plate2-boots-multicolor.3mf'));
   const multiBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-multicolor.3mf'));
   const monoBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-monochrome.3mf'));
 
+  // Must be pure standard 3MF 1.2 with zero private BambuStudio headers
+  const p1Text = new TextDecoder().decode(p1MultiBytes);
+  assert.ok(p1Text.includes('unit="millimeter"'));
+  assert.ok(!p1Text.includes('BambuStudio:3mfVersion'), 'plate 3MF must stay pure standard 3MF 1.2');
+
+  const p1Parts = await parse3MFParts(p1MultiBytes);
+  const p2Parts = await parse3MFParts(p2MultiBytes);
+  assert.equal(p1Parts.length, 12, 'Plate 1 multicolor should have 12 colored sub-parts across 4 head modules');
+  assert.equal(p2Parts.length, 6, 'Plate 2 multicolor should have 6 colored sub-parts across 2 boot modules');
+  assert.equal(new Set(p1Parts.map(p => p.moduleName)).size, 4);
+  assert.equal(new Set(p2Parts.map(p => p.moduleName)).size, 2);
+
+  // Every module on Plate 1 & Plate 2 must sit inside 180x180 bed and rest on Z=0
+  for (const list of [p1Parts, p2Parts]) {
+    const bb = new THREE.Box3();
+    for (const p of list) {
+      p.geometry.computeBoundingBox();
+      bb.union(p.geometry.boundingBox);
+    }
+    assert.ok(bb.min.x >= 0 && bb.max.x <= 180, `bed X out of 180mm: ${bb.min.x}..${bb.max.x}`);
+    assert.ok(bb.min.y >= 0 && bb.max.y <= 180, `bed Y out of 180mm: ${bb.min.y}..${bb.max.y}`);
+    assert.ok(Math.abs(bb.min.z) < 0.05, `plate parts must rest on Z=0, got ${bb.min.z}`);
+  }
+
   const multiParts = await parse3MFParts(multiBytes);
-  assert.equal(multiParts.length, 18, 'multicolor 3MF should preserve 18 modular colored objects');
+  assert.equal(multiParts.length, 18, 'full multicolor 3MF should preserve 18 modular colored objects');
   const uniqueColors = new Set(multiParts.map(p => p.color));
   assert.deepEqual([...uniqueColors].sort(), ['#2B2F36', '#C6F836', '#DDD4C5']);
 
   const monoParts = await parse3MFParts(monoBytes);
-  assert.equal(monoParts.length, 6, 'monochrome 3MF should preserve 6 printable modular assemblies');
+  assert.equal(monoParts.length, 6, 'monochrome 3MF should preserve 6 printable modular assemblies on 1 plate');
   assert.equal(new Set(monoParts.map(p => p.color)).size, 1);
+  // All 6 monochrome parts must sit on ONE 180x180 plate at Z=0 with embedded per-object support settings!
+  const monoBb = new THREE.Box3();
+  for (const p of monoParts) {
+    p.geometry.computeBoundingBox();
+    monoBb.union(p.geometry.boundingBox);
+    assert.equal(p.plate, 1);
+    if (/Helmet|Armor/.test(p.moduleName)) assert.equal(p.enableSupport, true, `${p.moduleName} should enable tree support`);
+    if (/FrontChin|Boot/.test(p.moduleName)) assert.equal(p.enableSupport, false, `${p.moduleName} should be support-free`);
+  }
+  assert.ok(monoBb.min.x >= 0 && monoBb.max.x <= 180, `mono 1-plate X out of 180mm: ${monoBb.min.x}..${monoBb.max.x}`);
+  assert.ok(monoBb.min.y >= 0 && monoBb.max.y <= 180, `mono 1-plate Y out of 180mm: ${monoBb.min.y}..${monoBb.max.y}`);
+  assert.ok(Math.abs(monoBb.min.z) < 0.05, `mono 1-plate parts must rest on Z=0, got ${monoBb.min.z}`);
 
   const meta = JSON.parse(readFileSync(resolve(dir, 'exo01-blender-meta.json'), 'utf8'));
-  const [ox, oy, oz] = meta.previewOffsetThree;
-  const headGeos = multiParts
-    .filter(p => !/boot/i.test(p.name))
-    .map(p => {
-      const g = p.geometry.clone();
-      g.rotateX(-Math.PI / 2);
-      g.translate(ox, oy, oz);
-      return g;
-    });
+  const headGeos = p1Parts.map(p => {
+    const modInfo = meta.moduleMeta[p.moduleName];
+    const [cx, cy, minZ] = modInfo.printOriginBlender;
+    const g = p.localGeometry.clone();
+    g.translate(cx, cy, minZ);
+    if (modInfo.rotXRad) g.rotateX(-modInfo.rotXRad);
+    g.rotateX(-Math.PI / 2);
+    return g;
+  });
   const headMerged = mergeGeometries(headGeos);
   const report = validateShellGeometry(headMerged, { orientation: 'back-down', checkSideIoGeometry: true });
   assert.equal(report.status, 'pass');
@@ -128,8 +170,9 @@ test('Blender EXO-01 multicolor & monochrome 3MF assets parse with exact parts, 
 
   headGeos.forEach(g => g.dispose());
   headMerged.dispose();
-  multiParts.forEach(p => p.geometry.dispose());
-  monoParts.forEach(p => p.geometry.dispose());
+  for (const list of [p1Parts, p2Parts, multiParts, monoParts]) {
+    list.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
+  }
 
   // Verified official StackChan-MainBody.stl & StackChan-Base.stl LEGO hole specs
   assert.deepEqual(K151_SPECS.legoHolesMm.fromBackList, [11.8, 19.8, 27.8]);

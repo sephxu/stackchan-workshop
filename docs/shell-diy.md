@@ -1,38 +1,52 @@
 # 外观套壳 DIY 方案（原生壳叠加）
 
-参考 M5Stack 官方 [StackChan (K151) 文档](https://docs.m5stack.com/zh_CN/StackChan)、[Model_Size.pdf](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/Model_Size.pdf) 与 [M5_Hardware K151 Structures](https://github.com/m5stack/M5_Hardware/tree/master/Products/K151_StackChan/Structures) 官方 STL，当前聚焦于**免拆机在 K151 原生外壳上叠加外观套壳**，产出标准毫米 `.3mf` / `.stl` 并在工作台 3D 实时预览；实际排盘、支撑与切片交由拓竹 Bambu Studio 完成。
+参考 M5Stack 官方 [StackChan (K151) 文档](https://docs.m5stack.com/zh_CN/StackChan)、[Model_Size.pdf](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/Model_Size.pdf) 与 [M5_Hardware K151 Structures](https://github.com/m5stack/M5_Hardware/tree/master/Products/K151_StackChan/Structures) 官方 STL，聚焦**免拆机在 K151 原生外壳上叠加模块化外观套壳**，支持多色/单色双版本输出、工作台 3D 实时装配/爆炸/透视/打印摆盘预览，以及开箱即切片的拓竹 Bambu Studio `.3mf` 交付。
 
-## 官方实测尺寸基准（M5Stack K151）
+## 官方 STL 实测尺寸基准（M5Stack K151）
 
 | 部件 | 尺寸（mm） | 说明 |
 | --- | --- | --- |
 | 整机外形 | `54.0 × 70.5 × 61.5` | 含 CoreS3 前面板与底座，总重 187.2 g |
 | 头部整体 | `54.0 × 54.0 × 61.5` | 前段 CoreS3 深 14.8 mm + 后段 MainBody 深 46.7 mm，圆角约 R4 |
 | 顶部 3 区触控板 | 宽 `32.0`（居中，两侧各 11 mm） | 建议完全开窗，或顶壁 ≤ 1.4 mm |
-| 两侧 LEGO 兼容孔 | 3 孔 / 侧，Φ4.8 mm | 距顶边 10.0 mm，距后边 16.9 mm，孔距 8.0 mm |
+| 机身两侧 LEGO 兼容孔 | 3 孔 / 侧（共 6 孔），内径 `Φ4.80` / 沉孔 `Φ6.10` / 深 `4.4` | 实测 `StackChan-MainBody.stl`：距顶边 `10.00 mm`，距机身背面 `11.80 / 19.80 / 27.80 mm`（孔距 `8.00 mm`） |
+| 底座四角 LEGO 通孔 | 4 孔竖向贯通，内径 `Φ4.85` × 深 `8.0` | 实测 `StackChan-Base.stl` 与 `StackChan-BaseCover.stl`：相对底座中心 `(±16.00, ±24.00) mm`（`32 × 48 mm`），底盖四角避让、上下贯通 |
 
-## 关键避让结构（前段退让 + 后段定位）
+## 关键避让与单向免胶装配原则
 
 - **屏幕左侧（正对屏幕时，CoreS3 前段 15 mm）**：大通道全退让，完整避开电源键、USB-C 接口（含插头胶壳空间）与侧边 PIN / 扩展口。
 - **屏幕右侧（正对屏幕时，CoreS3 前段 15 mm）**：同步退让 M5 扬声器声孔。
 - **正面与顶面**：完整留出 2.0 寸 IPS 屏、下方 GC0308 摄像头/传感器以及顶部 32 mm 三区触控板。
-- **背面与底部**：背面下沿避让双 Grove 与底座 USB-C；底部中心敞开避让 Y 轴 5~85° 舵机摆动包络。
-- **固定与重量**：后段通过单边 `0.40 mm` 配合间隙 + 两侧 LEGO 孔定位销（Φ4.65 mm）+ 前上/下挡沿固定；套壳预估重量建议 ≤ 45 g。
+- **敞开后背与底部**：后背敞开以减轻重量、避免 Y 轴舵机 5~85° 俯仰干涉，并保留背面双 Grove 与底座 USB-C。
+- **单向零干涉装配（以 `EXO-01` 为范例）**：
+  1. **头盔（垂直 `-Z` 套入）**：不设会卡机身的横向内插销，后侧裙边开 `Φ5.05 mm` 过孔对齐机身第 3 孔。
+  2. **左右侧甲（水平 `±X` 插入）**：带 3 枚弹性分叉乐高插销（`Φ4.65 mm` + `1.1 mm` 开口槽 + `0.50 mm` 导向倒角），第 3 销穿过头盔过孔进入机身，实现三向串锁。
+  3. **前下巴 U 框（从正面 `+Y` 扣入）**：左右脸颊甲经摄像头下方超薄下巴梁一体连通，避免细长侧边悬臂与左侧 IO 干涉。
+  4. **左右脚甲（底座垂直 `-Z` 压入）**：平底免支撑打印，底面向上生长 4 枚竖向乐高分叉插销直插官方底座 4 孔。
+- **重量预算**：头部套壳预估重量建议 `≤ 45 g`（硬警告线 `60 g`）。
+
+## 水密网格、分盘摆盘与支撑规范
+
+- **实体水密**：在 Blender 中导出可打印分体前，对所有重叠子部件执行 `MANIFOLD` 布尔并集与退化边清理，确保每件在切片软件中为 **0 非流形边、0 反向面片、0 浮空小块（`islands = 1`）**。
+- **单色一盘 `.3mf`**：全套 6 件排布在同一张 `180×180 mm` 热床（兼容 A1 mini 及以上所有拓竹机型，件间净距 `≥ 12 mm`），内嵌 `0.20 mm` 层高、3 层壁厚、`15% Gyroid` 填充及逐件支撑/Brim 覆盖（头盔树状仅热床、左右侧甲有机树状支撑、前下巴与双脚甲免支撑）。
+- **多色两盘 `.3mf`（AMS）**：头部 4 件（第 1 盘）与低矮免支撑双脚 2 件（第 2 盘）分离以大幅降低换料废料，采用标准 3MF 1.2 `<components>` 将分色子件绑定在所属零件内，避免排盘打散。
 
 ## Agent 工作流与 CLI
 
 ```bash
-# 生成单个或全部套壳预设的 .stl + .3mf + 结构校验报告
+# 1. Blender 实体建模生成 EXO-01（18 件多色 + 6 件水密单色 + 预览渲染）
+/Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/blender/build_exo01_blender.py
+
+# 2. 打包单色一盘（含逐件支撑/打印配置）与多色双盘 .3mf + .stl，并同步到 public/downloads/shells/
+node scripts/pack-blender-3mf.mjs
+
+# 3. 生成参数化套壳预设 .stl + .3mf + 结构校验报告
 node scripts/build-shell.mjs --preset cat-slipon --out-dir outputs/shells
-node scripts/build-shell.mjs --all-presets --out-dir outputs/shells
 
-# 将 Blender / OpenSCAD / CadQuery 产出的自定义 STL 封装为标准 .3mf（毫米单位、归零贴底）
-node scripts/build-shell.mjs --input my-shell.stl --out-dir outputs/shells
-
-# 自动检验任意 .stl / .3mf 的网格完整性、毫米尺寸、K151 包络与预估重量
-node scripts/validate-shell.mjs outputs/shells/stackchan-k151-cat-slipon.3mf
+# 4. 自动检验任意 .stl / .3mf 的网格完整性、毫米尺寸、K151 包络与预估重量
+node scripts/validate-shell.mjs public/downloads/shells/stackchan-k151-exo01-monochrome.3mf
 ```
 
 ## 验收边界
 
-工作台 3D 预览与 `validate-shell.mjs` 负责几何完整性、毫米尺寸、K151 包络、屏幕侧边接口避让检测与重量估算；实际打印参数、公差松紧、顶部电容触控灵敏度与真机舵机行程须以实体打印后试装为准。
+工作台 3D 预览、`validate-shell.mjs` 与 Blender 流形诊断负责几何完整性、水密校验、毫米尺寸、K151 包络、屏幕侧边接口避让检测与摆盘可视化；实际打印耗材收缩率、乐高插销插拔松紧、顶部电容触控灵敏度与真机舵机行程须以实体打印后在真机试装为准。

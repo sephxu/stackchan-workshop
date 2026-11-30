@@ -388,6 +388,123 @@ ${buildItems.join('\n')}
   ]);
 }
 
+// Export a pure standard 3MF 1.2 Core single-plate (or grouped multi-module) file:
+// - Standard <basematerials> + <components> keeps multi-color sub-parts locked inside each module
+// - Exact bed placement via <build><item transform="1 0 0 0 1 0 0 0 1 tx ty 0"/> (Z=0 flat on bed)
+// - Zero vendor-private XML extensions -> 100% safe across Bambu Studio, OrcaSlicer, PrusaSlicer, Blender
+export function exportStandardPlate3MF({
+  title = 'StackChan-K151-EXO01-Plate',
+  description = 'M5Stack K151 StackChan EXO-01 Print-Ready Plate (mm)',
+  filaments = [{ name: 'PLA_Matte', color: '#E5E1D8' }],
+  modules = [],
+} = {}) {
+  const fmt = n => (Math.abs(n) < 1e-6 ? '0' : Number(n.toFixed(4)).toString());
+  const baseMaterialsXml = filaments
+    .map((f, i) => `      <base name="${escapeXml(f.name || `Material-${i + 1}`)}" displaycolor="${normalizeHexColor(f.color)}FF" />`)
+    .join('\n');
+
+  const colorToPIndex = new Map();
+  filaments.forEach((f, idx) => colorToPIndex.set(normalizeHexColor(f.color), idx));
+
+  const meshObjectsXml = [];
+  const assemblyObjectsXml = [];
+  const buildItemsXml = [];
+  let nextSubId = 2;
+  let nextAsmId = 100;
+
+  for (const mod of modules) {
+    const subParts = (mod.subParts || []).filter(sp => sp?.geometry);
+    if (!subParts.length) continue;
+
+    const [bx, by] = mod.bedPos || [90, 90];
+    if (subParts.length === 1) {
+      // Single-color module: emit direct mesh object + build item
+      const sp = subParts[0];
+      const objId = nextSubId++;
+      const pIndex = colorToPIndex.get(normalizeHexColor(sp.color, filaments[0]?.color)) ?? 0;
+      const g = sp.geometry.index ? sp.geometry.toNonIndexed() : sp.geometry;
+      const { vertXml, triXml } = encodeMeshXml(g);
+      meshObjectsXml.push(`    <object id="${objId}" name="${escapeXml(mod.name)}" type="model" pid="1" pindex="${pIndex}">
+      <mesh>
+        <vertices>
+${vertXml}
+        </vertices>
+        <triangles>
+${triXml}
+        </triangles>
+      </mesh>
+    </object>`);
+      buildItemsXml.push(`    <item objectid="${objId}" transform="1 0 0 0 1 0 0 0 1 ${fmt(bx)} ${fmt(by)} 0" />`);
+      continue;
+    }
+
+    // Multi-color module: sub-meshes grouped under one standard 3MF <components> assembly so colors stay locked together
+    const compRefs = [];
+    for (const sp of subParts) {
+      const subId = nextSubId++;
+      const pIndex = colorToPIndex.get(normalizeHexColor(sp.color, filaments[0]?.color)) ?? 0;
+      const g = sp.geometry.index ? sp.geometry.toNonIndexed() : sp.geometry;
+      const { vertXml, triXml } = encodeMeshXml(g);
+      meshObjectsXml.push(`    <object id="${subId}" name="${escapeXml(sp.name || `${mod.name}_${subId}`)}" type="model" pid="1" pindex="${pIndex}">
+      <mesh>
+        <vertices>
+${vertXml}
+        </vertices>
+        <triangles>
+${triXml}
+        </triangles>
+      </mesh>
+    </object>`);
+      compRefs.push(`        <component objectid="${subId}" />`);
+    }
+
+    const asmId = nextAsmId++;
+    assemblyObjectsXml.push(`    <object id="${asmId}" name="${escapeXml(mod.name)}" type="model">
+      <components>
+${compRefs.join('\n')}
+      </components>
+    </object>`);
+    buildItemsXml.push(`    <item objectid="${asmId}" transform="1 0 0 0 1 0 0 0 1 ${fmt(bx)} ${fmt(by)} 0" />`);
+  }
+
+  const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+  <metadata name="Title">${escapeXml(title)}</metadata>
+  <metadata name="Designer">Stack-chan Workshop</metadata>
+  <metadata name="Description">${escapeXml(description)}</metadata>
+  <resources>
+    <basematerials id="1">
+${baseMaterialsXml}
+    </basematerials>
+${meshObjectsXml.join('\n')}
+${assemblyObjectsXml.join('\n')}
+  </resources>
+  <build>
+${buildItemsXml.join('\n')}
+  </build>
+</model>
+`;
+
+  const contentTypesXml = `<?xml version="1.0" encoding="UTF-8"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml" />
+  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
+</Types>
+`;
+
+  const relsXml = `<?xml version="1.0" encoding="UTF-8"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Target="/3D/3dmodel.model" Id="rel-1" Type="http://schemas.microsoft.com/3dmanufacturing/2013/01/3dmodel" />
+</Relationships>
+`;
+
+  return buildZipStore([
+    { name: '[Content_Types].xml', data: contentTypesXml },
+    { name: '_rels/.rels', data: relsXml },
+    { name: '3D/3dmodel.model', data: modelXml },
+  ]);
+}
+
 async function inflateRawBytes(compressed) {
   if (typeof DecompressionStream !== 'undefined') {
     const ds = new DecompressionStream('deflate-raw');
@@ -401,7 +518,7 @@ async function inflateRawBytes(compressed) {
   return new Uint8Array(inflateRawSync(compressed));
 }
 
-async function extract3MFModelXml(input) {
+async function read3MFZipEntries(input) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -416,7 +533,7 @@ async function extract3MFModelXml(input) {
 
   const entryCount = view.getUint16(eocdOffset + 10, true);
   let cdOffset = view.getUint32(eocdOffset + 16, true);
-  let modelBytes = null;
+  const entries = new Map();
 
   for (let i = 0; i < entryCount; i++) {
     if (view.getUint32(cdOffset, true) !== 0x02014b50) break;
@@ -429,20 +546,19 @@ async function extract3MFModelXml(input) {
     const name = decoder.decode(bytes.subarray(cdOffset + 46, cdOffset + 46 + nameLen));
     cdOffset += 46 + nameLen + extraLen + commentLen;
 
-    if (/\.model$/i.test(name)) {
+    if (/\.(model|config)$/i.test(name)) {
       const localNameLen = view.getUint16(localHeaderOffset + 26, true);
       const localExtraLen = view.getUint16(localHeaderOffset + 28, true);
       const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
       const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
-      if (method === 0) modelBytes = rawSlice;
-      else if (method === 8) modelBytes = await inflateRawBytes(rawSlice);
+      let raw;
+      if (method === 0) raw = rawSlice;
+      else if (method === 8) raw = await inflateRawBytes(rawSlice);
       else throw new Error(`3MF 压缩方式不支持（method=${method}）。`);
-      break;
+      entries.set(name.replace(/^\/+/, ''), decoder.decode(raw));
     }
   }
-
-  if (!modelBytes) throw new Error('3MF 包中未找到 3D .model 网格文件。');
-  return decoder.decode(modelBytes);
+  return entries;
 }
 
 function parseMeshBlockPositions(block) {
@@ -464,14 +580,30 @@ function parseMeshBlockPositions(block) {
   return positions;
 }
 
-// Parse standard .3mf preserving each named <object> and its <basematerials> color.
+function apply3MFTransform(geometry, transformStr) {
+  if (!transformStr) return;
+  const nums = transformStr.trim().split(/\s+/).map(Number);
+  if (nums.length !== 12 || !nums.every(Number.isFinite)) return;
+  // 3MF 3x4 row-vector affine matrix [m00 m01 m02 m10 m11 m12 m20 m21 m22 tx ty tz]
+  const m = new THREE.Matrix4().set(
+    nums[0], nums[3], nums[6], nums[9],
+    nums[1], nums[4], nums[7], nums[10],
+    nums[2], nums[5], nums[8], nums[11],
+    0, 0, 0, 1,
+  );
+  geometry.applyMatrix4(m);
+}
+
+// Parse standard .3mf OR Bambu Studio multi-plate .3mf preserving named parts, plates, and colors.
 export async function parse3MFParts(input) {
-  const xml = await extract3MFModelXml(input);
+  const entries = await read3MFZipEntries(input);
+  const mainXml = entries.get('3D/3dmodel.model') || [...entries.entries()].find(([k]) => /\.model$/i.test(k))?.[1];
+  if (!mainXml) throw new Error('3MF 包中未找到 3D .model 网格文件。');
 
   const materials = [];
   const baseRegex = /<base\s+([^>]+)\/?>/g;
   let bm;
-  while ((bm = baseRegex.exec(xml)) !== null) {
+  while ((bm = baseRegex.exec(mainXml)) !== null) {
     const attrs = bm[1];
     const nameMatch = attrs.match(/\bname="([^"]*)"/);
     const colorMatch = attrs.match(/\bdisplaycolor="(#[0-9a-fA-F]{6})[0-9a-fA-F]{0,2}"/);
@@ -481,59 +613,241 @@ export async function parse3MFParts(input) {
     });
   }
 
-  const parts = [];
+  // Optional Bambu Studio project_settings.config filament colors & model_settings.config plate/extruder mapping
+  let filamentColors = [];
+  const projStr = entries.get('Metadata/project_settings.config');
+  if (projStr) {
+    try {
+      const proj = JSON.parse(projStr);
+      if (Array.isArray(proj.filament_colour)) {
+        filamentColors = proj.filament_colour.map(c => normalizeHexColor(c));
+      }
+    } catch { /* ignore */ }
+  }
+
+  const objPlateMap = new Map();
+  const objSettingsMap = new Map();
+  const partExtruderMap = new Map();
+  const settingsXml = entries.get('Metadata/model_settings.config');
+  if (settingsXml) {
+    const plateRegex = /<plate>([\s\S]*?)<\/plate>/g;
+    let pm;
+    while ((pm = plateRegex.exec(settingsXml)) !== null) {
+      const body = pm[1];
+      const pidMatch = body.match(/key="plater_id"\s+value="(\d+)"/);
+      const plateNum = pidMatch ? Number(pidMatch[1]) : 1;
+      const instRegex = /<model_instance>([\s\S]*?)<\/model_instance>/g;
+      let im;
+      while ((im = instRegex.exec(body)) !== null) {
+        const oidMatch = im[1].match(/key="object_id"\s+value="([^"]+)"/);
+        if (oidMatch) objPlateMap.set(oidMatch[1], plateNum);
+      }
+    }
+
+    const sObjRegex = /<object\s+id="([^"]+)">([\s\S]*?)<\/object>/g;
+    let sm;
+    while ((sm = sObjRegex.exec(settingsXml)) !== null) {
+      const oid = sm[1];
+      const body = sm[2];
+      const supMatch = body.match(/key="enable_support"\s+value="([^"]+)"/);
+      const nameMatch = body.match(/key="name"\s+value="([^"]+)"/);
+      objSettingsMap.set(oid, {
+        name: nameMatch?.[1] || '',
+        enableSupport: supMatch?.[1] === '1',
+      });
+      const pRegex = /<part\s+id="([^"]+)"[^>]*>([\s\S]*?)<\/part>/g;
+      let prm;
+      while ((prm = pRegex.exec(body)) !== null) {
+        const exMatch = prm[2].match(/key="extruder"\s+value="(\d+)"/);
+        if (exMatch) partExtruderMap.set(`${oid}:${prm[1]}`, Number(exMatch[1]));
+      }
+    }
+  }
+
+  // Parse build items (order & transform per objectid)
+  const buildItems = [];
+  const itemRegex = /<item\s+([^>]+)\/?>/g;
+  let itm;
+  while ((itm = itemRegex.exec(mainXml)) !== null) {
+    const oid = itm[1].match(/\bobjectid="([^"]+)"/)?.[1];
+    const xform = itm[1].match(/\btransform="([^"]+)"/)?.[1] || '';
+    if (oid) buildItems.push({ objectid: oid, transform: xform });
+  }
+
+  // Index all <object> blocks inside 3D/3dmodel.model first (supports standard 3MF 1.2 inline <components>!)
+  const mainObjects = new Map();
   const objRegex = /<object\s+([^>]*)>([\s\S]*?)<\/object>/g;
   let om;
-  while ((om = objRegex.exec(xml)) !== null) {
+  while ((om = objRegex.exec(mainXml)) !== null) {
     const attrs = om[1];
     const body = om[2];
-    const meshMatch = body.match(/<mesh>[\s\S]*?<\/mesh>/);
-    if (!meshMatch) continue;
-    const positions = parseMeshBlockPositions(meshMatch[0]);
-    if (positions.length < 9) continue;
-
-    const idMatch = attrs.match(/\bid="([^"]*)"/);
-    const nameMatch = attrs.match(/\bname="([^"]*)"/);
+    const id = attrs.match(/\bid="([^"]*)"/)?.[1];
+    if (!id) continue;
+    const name = attrs.match(/\bname="([^"]*)"/)?.[1] || objSettingsMap.get(id)?.name || `Part-${id}`;
     const pindexMatch = attrs.match(/\bpindex="(\d+)"/);
     const matIdx = pindexMatch ? Number(pindexMatch[1]) : 0;
-    const mat = materials[matIdx] || { name: 'Default', color: '#D8D1C5' };
+    const compMatches = [...body.matchAll(/<component\s+([^>]+)\/?>/g)];
+    const meshMatch = compMatches.length ? null : body.match(/<mesh>[\s\S]*?<\/mesh>/);
+    mainObjects.set(id, {
+      id,
+      name,
+      matIdx,
+      compMatches: compMatches.map(cm => cm[1]),
+      meshBlock: meshMatch ? meshMatch[0] : null,
+    });
+  }
 
-    const geometry = new THREE.BufferGeometry();
-    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+  // Helper to resolve external /3D/Objects/*.model objects
+  const externalModelCache = new Map();
+  function getExternalObject(pathKey, subId) {
+    const norm = pathKey.replace(/^\/+/, '');
+    if (!externalModelCache.has(norm)) {
+      const map = new Map();
+      const xml = entries.get(norm);
+      if (xml) {
+        const r = /<object\s+([^>]*)>([\s\S]*?)<\/object>/g;
+        let m;
+        while ((m = r.exec(xml)) !== null) {
+          const id = m[1].match(/\bid="([^"]*)"/)?.[1];
+          const name = m[1].match(/\bname="([^"]*)"/)?.[1];
+          const mesh = m[2].match(/<mesh>[\s\S]*?<\/mesh>/)?.[0];
+          if (id && mesh) map.set(id, { id, name: name || `Part-${id}`, positions: parseMeshBlockPositions(mesh) });
+        }
+      }
+      externalModelCache.set(norm, map);
+    }
+    return externalModelCache.get(norm).get(subId);
+  }
+
+  // Emit only top-level <build><item> entries when present (prevents double-counting <components> sub-meshes!)
+  const targets = buildItems.length > 0
+    ? buildItems
+    : [...mainObjects.keys()].map(id => ({ objectid: id, transform: '' }));
+
+  const parts = [];
+  for (const item of targets) {
+    const obj = mainObjects.get(item.objectid);
+    if (!obj) continue;
+    const plate = objPlateMap.get(obj.id) || 1;
+
+    if (obj.compMatches.length > 0) {
+      for (const cAttrs of obj.compMatches) {
+        const path = cAttrs.match(/p:path="([^"]+)"/)?.[1];
+        const subId = cAttrs.match(/\bobjectid="([^"]+)"/)?.[1];
+        const compTransform = cAttrs.match(/\btransform="([^"]+)"/)?.[1];
+        if (!subId) continue;
+
+        let subName;
+        let positions;
+        let mat;
+        let extruder;
+        if (path) {
+          const ext = getExternalObject(path, subId);
+          if (!ext || ext.positions.length < 9) continue;
+          subName = ext.name;
+          positions = ext.positions;
+          extruder = partExtruderMap.get(`${obj.id}:${subId}`) || 1;
+          mat = materials[extruder - 1] || { name: `Filament-${extruder}`, color: filamentColors[extruder - 1] || '#D8D1C5' };
+        } else {
+          const subObj = mainObjects.get(subId);
+          if (!subObj || !subObj.meshBlock) continue;
+          positions = parseMeshBlockPositions(subObj.meshBlock);
+          if (positions.length < 9) continue;
+          subName = subObj.name;
+          extruder = subObj.matIdx + 1;
+          mat = materials[subObj.matIdx] || { name: 'Default', color: '#D8D1C5' };
+        }
+
+        const localGeometry = new THREE.BufferGeometry();
+        localGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+        apply3MFTransform(localGeometry, compTransform);
+        localGeometry.computeVertexNormals();
+        localGeometry.computeBoundingBox();
+        localGeometry.computeBoundingSphere();
+
+        const geometry = localGeometry.clone();
+        apply3MFTransform(geometry, item.transform);
+        geometry.computeVertexNormals();
+        geometry.computeBoundingBox();
+        geometry.computeBoundingSphere();
+
+        parts.push({
+          id: `${obj.id}:${subId}`,
+          name: subName,
+          moduleName: obj.name,
+          plate,
+          extruder,
+          enableSupport: objSettingsMap.get(obj.id)?.enableSupport ?? false,
+          color: filamentColors[extruder - 1] || mat.color,
+          materialName: mat.name,
+          geometry,
+          localGeometry,
+        });
+      }
+      continue;
+    }
+
+    if (!obj.meshBlock) continue;
+    const positions = parseMeshBlockPositions(obj.meshBlock);
+    if (positions.length < 9) continue;
+    const mat = materials[obj.matIdx] || { name: 'Default', color: '#D8D1C5' };
+
+    const localGeometry = new THREE.BufferGeometry();
+    localGeometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+    localGeometry.computeVertexNormals();
+    localGeometry.computeBoundingBox();
+    localGeometry.computeBoundingSphere();
+
+    const geometry = localGeometry.clone();
+    apply3MFTransform(geometry, item.transform);
     geometry.computeVertexNormals();
     geometry.computeBoundingBox();
     geometry.computeBoundingSphere();
 
     parts.push({
-      id: idMatch ? idMatch[1] : String(parts.length + 1),
-      name: nameMatch ? nameMatch[1] : `Part-${parts.length + 1}`,
+      id: obj.id,
+      name: obj.name,
+      moduleName: obj.name,
+      plate,
+      extruder: obj.matIdx + 1,
+      enableSupport: objSettingsMap.get(obj.id)?.enableSupport ?? false,
       color: mat.color,
       materialName: mat.name,
       geometry,
+      localGeometry,
     });
   }
 
   if (parts.length === 0) {
     const geometry = await parse3MF(input);
-    return [{ id: '1', name: 'Model', color: materials[0]?.color || '#D8D1C5', materialName: materials[0]?.name || 'Default', geometry }];
+    return [{ id: '1', name: 'Model', moduleName: 'Model', plate: 1, extruder: 1, color: materials[0]?.color || '#D8D1C5', materialName: materials[0]?.name || 'Default', geometry }];
   }
   return parts;
 }
 
-// Parse standard .3mf (single or multi-object) into a merged THREE.BufferGeometry.
+// Parse standard or multi-plate .3mf into a merged THREE.BufferGeometry.
 export async function parse3MF(input) {
-  const xml = await extract3MFModelXml(input);
-  const positions = [];
-
-  // Parse each <mesh> block independently so multi-object 3MF vertex indices stay scoped to their mesh!
-  const meshBlocks = xml.match(/<mesh>[\s\S]*?<\/mesh>/g) || [xml];
-  for (const block of meshBlocks) {
-    positions.push(...parseMeshBlockPositions(block));
+  const parts = await parse3MFParts(input);
+  const chunks = [];
+  let totalLen = 0;
+  for (const p of parts) {
+    const pos = p.geometry.getAttribute('position');
+    if (pos) {
+      chunks.push(pos.array);
+      totalLen += pos.array.length;
+    }
+    p.geometry.dispose();
+    p.localGeometry?.dispose();
   }
-
-  if (positions.length < 9) throw new Error('3MF 模型中未解析到有效三角形。');
+  if (totalLen < 9) throw new Error('3MF 模型中未解析到有效三角形。');
+  const merged = new Float32Array(totalLen);
+  let off = 0;
+  for (const arr of chunks) {
+    merged.set(arr, off);
+    off += arr.length;
+  }
   const geometry = new THREE.BufferGeometry();
-  geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+  geometry.setAttribute('position', new THREE.BufferAttribute(merged, 3));
   geometry.computeVertexNormals();
   geometry.computeBoundingBox();
   geometry.computeBoundingSphere();

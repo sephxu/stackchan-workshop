@@ -70,14 +70,22 @@ try {
   assert.equal(new Set(exoMultiParts.map(p => p.color)).size, 3);
   exoMultiParts.forEach(p => p.geometry.dispose());
 
-  // Switch to monochrome version & verify visual change + monochrome export
+  // Switch to monochrome version & verify visual change + single-plate monochrome bed layout & export
   await page.locator('#mode-monochrome').click();
-  await page.waitForFunction(() => document.querySelector('#shell-spec-note')?.textContent.includes('单色 6 件'), undefined, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('#shell-spec-note')?.textContent.includes('单色一盘 6 件'), undefined, { timeout: 15000 });
   await page.waitForTimeout(450);
-  assert.equal(await page.locator('#download-3mf-label').innerText(), '导出单色 .3mf');
+  assert.equal(await page.locator('#download-3mf-label').innerText(), '导出单色一盘 .3mf');
   const dExoMono = await canvasDigest(page.locator('#shell-viewport'));
   assert.notEqual(dExoMono.hash, dExoMulti.hash, 'Switching EXO-01 to monochrome must update rendered 3D colors');
   await page.screenshot({ path: resolve(out, 'shell-exo01-monochrome.png'), fullPage: true });
+
+  // Preview monochrome single-plate 180x180 bed layout (all 6 parts on ONE plate!)
+  await page.locator('#stage-plate').click();
+  await page.waitForTimeout(450);
+  assert.equal(await page.locator('#plate-switcher').isVisible(), false, 'Monochrome single-plate mode hides 2-plate switcher');
+  await page.screenshot({ path: resolve(out, 'shell-exo01-mono-plate.png'), fullPage: true });
+  await page.locator('#stage-assembled').click();
+  await page.waitForTimeout(300);
 
   const dlExoMonoPromise = page.waitForEvent('download');
   await page.locator('#download-3mf').click();
@@ -86,15 +94,48 @@ try {
   await dlExoMono.saveAs(savedExoMono);
   const exoMonoParts = await parse3MFParts(readFileSync(savedExoMono));
   assert.equal(exoMonoParts.length, 6, 'Downloaded EXO-01 monochrome 3MF must have 6 printable assemblies');
-  exoMonoParts.forEach(p => p.geometry.dispose());
+  exoMonoParts.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
 
   // Switch back to multicolor & exploded view to verify 3-way side LEGO pins + FrontChin + 4 Base LEGO pins
   await page.locator('#mode-multicolor').click();
   await page.locator('#stage-exploded').click();
   await page.waitForTimeout(450);
   await page.screenshot({ path: resolve(out, 'shell-exo01-exploded.png'), fullPage: true });
+
+  // Switch to Print Plate layout view (Plate 1 Head 4 parts vs Plate 2 Boots 2 parts) & test per-plate downloads
+  await page.locator('#stage-plate').click();
+  await page.waitForSelector('#plate-switcher', { state: 'visible' });
+  await page.waitForTimeout(450);
+  assert.ok(await page.locator('#shell-print-plan').isVisible());
+  const dPlate1 = await canvasDigest(page.locator('#shell-viewport'));
+  await page.screenshot({ path: resolve(out, 'shell-exo01-plate1.png'), fullPage: true });
+
+  const dlP1Promise = page.waitForEvent('download');
+  await page.locator('#download-plate1').click();
+  const dlP1 = await dlP1Promise;
+  const savedP1 = resolve(out, dlP1.suggestedFilename());
+  await dlP1.saveAs(savedP1);
+  const p1Parts = await parse3MFParts(readFileSync(savedP1));
+  assert.equal(p1Parts.length, 12, 'Plate 1 multicolor 3MF must have 12 colored sub-parts across 4 head modules');
+  p1Parts.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
+
+  await page.locator('#plate-btn-2').click();
+  await page.waitForTimeout(450);
+  const dPlate2 = await canvasDigest(page.locator('#shell-viewport'));
+  assert.notEqual(dPlate2.hash, dPlate1.hash, 'Switching between Plate 1 and Plate 2 must update 3D build-plate preview');
+  await page.screenshot({ path: resolve(out, 'shell-exo01-plate2.png'), fullPage: true });
+
+  const dlP2Promise = page.waitForEvent('download');
+  await page.locator('#download-plate2').click();
+  const dlP2 = await dlP2Promise;
+  const savedP2 = resolve(out, dlP2.suggestedFilename());
+  await dlP2.saveAs(savedP2);
+  const p2Parts = await parse3MFParts(readFileSync(savedP2));
+  assert.equal(p2Parts.length, 6, 'Plate 2 multicolor 3MF must have 6 colored sub-parts across 2 boot modules');
+  p2Parts.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
+
   await page.locator('#stage-assembled').click();
-  checks.push('EXO-01 Blender model toggles smoothly between 3-color (18 parts) and monochrome (6 parts) previews & exports.');
+  checks.push('EXO-01 Blender model toggles smoothly between 3-color (18 parts), monochrome (6 parts), and 2-plate 180x180 print-bed layouts & exports.');
 
   // Switch preset & X-Ray view
   await page.locator('[data-preset="owl-crest"]').click();

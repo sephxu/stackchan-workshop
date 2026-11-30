@@ -57,10 +57,15 @@
               <button type="button" id="stage-assembled" class="active" aria-pressed="true">装配预览</button>
               <button type="button" id="stage-exploded" aria-pressed="false">爆炸拆解</button>
               <button type="button" id="stage-xray" aria-pressed="false">干涉透视</button>
+              <button type="button" id="stage-plate" aria-pressed="false">打印摆盘</button>
             </div>
           </div>
           <div class="stage shell-stage" id="shell-stage">
             <canvas id="shell-viewport" aria-label="Stack-chan 外壳三维预览"></canvas>
+            <div class="plate-switcher" id="plate-switcher" role="group" aria-label="切换打印盘" hidden>
+              <button type="button" id="plate-btn-1" data-plate="1" class="active" aria-pressed="true">第 1 盘 · 头部 4 件</button>
+              <button type="button" id="plate-btn-2" data-plate="2" aria-pressed="false">第 2 盘 · 双脚 2 件</button>
+            </div>
             <div class="shell-hud" id="shell-hud" aria-live="polite">
               <span id="hud-dims">58.8 × 74.5 × 63.9 mm</span>
               <span id="hud-weight">约 24.0 g</span>
@@ -73,6 +78,14 @@
               <button type="button" id="shell-reset-camera">重置视角 ↺</button>
             </div>
           </div>
+        </section>
+
+        <section class="shell-checks-panel" id="shell-print-plan" aria-label="分盘摆盘与支撑方案" hidden>
+          <div class="shell-checks-head">
+            <h2 id="print-plan-title">分盘与支撑方案</h2>
+            <span id="print-plan-meta">180×180 mm · 0.20 mm 层高 · 3 层壁厚 · 15% Gyroid</span>
+          </div>
+          <ul class="shell-check-list" id="shell-print-list"></ul>
         </section>
 
         <section class="shell-checks-panel" aria-label="结构与避让校验">
@@ -145,6 +158,8 @@
       <h2>带走你的套壳模型。</h2>
       <div class="download-actions">
         <a id="open-in-studio" class="source-link" href="./?view=3d&shell=cat-slipon">在创作台 3D 联动预览</a>
+        <button type="button" id="download-plate1" class="secondary" hidden>第 1 盘 .3mf</button>
+        <button type="button" id="download-plate2" class="secondary" hidden>第 2 盘 .3mf</button>
         <button type="button" id="download-stl" class="secondary">下载 .stl</button>
         <button type="button" id="download-3mf" class="primary download"><span id="download-3mf-label">导出 .3mf</span><svg class="icon" aria-hidden="true"><use href="#download"></use></svg></button>
       </div>
@@ -182,9 +197,9 @@
           <section>
             <h2>最后拿到什么</h2>
             <ul class="deliverables">
-              <li>标准毫米 .3mf（可导入拓竹打印）</li>
-              <li>通用二进制 .stl 模型文件</li>
-              <li>可复现建模脚本与避让校验报告</li>
+              <li>拓竹可打印 .3mf（单色一盘含支撑配置 / 多色分盘）</li>
+              <li>通用二进制 .stl 模型文件（已归零贴床）</li>
+              <li>可复现建模脚本与水密/避让校验报告</li>
             </ul>
           </section>
           <section>

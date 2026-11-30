@@ -221,6 +221,9 @@ async function applyShellOverlay() {
   if (isExoMulti || isExoMono) {
     try {
       const loaded = await loadBlenderExo01(isExoMono ? 'monochrome' : 'multicolor');
+      if (loaded.plateParts) {
+        Object.values(loaded.plateParts).forEach(list => list.forEach(p => p.geometry.dispose()));
+      }
       if (seq !== shellOverlaySeq || !engine?.scene?.headGroup) {
         loaded.parts.forEach(p => p.geometry.dispose());
         return;

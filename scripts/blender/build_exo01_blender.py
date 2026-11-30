@@ -236,18 +236,41 @@ def apply_transforms(obj):
     obj.rotation_euler = Euler((0, 0, 0), 'XYZ')
     obj.scale = Vector((1, 1, 1))
 
+def clean_manifold_mesh(obj):
+    apply_transforms(obj)
+    bm = bmesh.new()
+    bm.from_mesh(obj.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts[:], dist=0.0002)
+    bmesh.ops.dissolve_degenerate(bm, dist=0.0002, edges=bm.edges[:])
+    # Remove any loose verts or edges
+    loose_edges = [e for e in bm.edges if len(e.link_faces) == 0]
+    if loose_edges:
+        bmesh.ops.delete(bm, geom=loose_edges, context='EDGES')
+    loose_verts = [v for v in bm.verts if len(v.link_edges) == 0]
+    if loose_verts:
+        bmesh.ops.delete(bm, geom=loose_verts, context='VERTS')
+    bmesh.ops.triangulate(bm, faces=bm.faces[:])
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces[:])
+    bm.to_mesh(obj.data)
+    bm.free()
+    obj.data.update()
+    return obj
+
 def apply_boolean(target, cutter, op='DIFFERENCE', delete_cutter=False):
     mod = target.modifiers.new(name=f"Bool_{cutter.name}", type='BOOLEAN')
     mod.operation = op
-    try:
-        mod.solver = 'EXACT'
-    except Exception:
-        pass
+    for solver in ('MANIFOLD', 'EXACT'):
+        try:
+            mod.solver = solver
+            break
+        except Exception:
+            continue
     mod.object = cutter
     bpy.context.view_layer.objects.active = target
     bpy.ops.object.select_all(action='DESELECT')
     target.select_set(True)
     bpy.ops.object.modifier_apply(modifier=mod.name)
+    clean_manifold_mesh(target)
     if delete_cutter:
         bpy.data.objects.remove(cutter, do_unlink=True)
 
@@ -263,7 +286,7 @@ def join_objects(name, objs, mat):
     if not objs:
         return None
     for o in objs:
-        apply_transforms(o)
+        clean_manifold_mesh(o)
     if len(objs) == 1:
         obj = objs[0]
         obj.name = name
@@ -275,11 +298,30 @@ def join_objects(name, objs, mat):
         bpy.ops.object.join()
         obj = bpy.context.view_layer.objects.active
         obj.name = name
+    clean_manifold_mesh(obj)
     obj.data.materials.clear()
     obj.data.materials.append(mat)
     for p in obj.data.polygons:
         p.use_smooth = False
     return obj
+
+def boolean_union_solid(name, objs, mat):
+    """Fuse multiple overlapping solid sub-parts into ONE watertight, 0-non-manifold printable shell."""
+    objs = [o for o in objs if o is not None and len(o.data.polygons) > 0]
+    if not objs:
+        return None
+    base = objs[0]
+    base.name = name
+    clean_manifold_mesh(base)
+    for other in objs[1:]:
+        clean_manifold_mesh(other)
+        apply_boolean(base, other, 'UNION', delete_cutter=True)
+    clean_manifold_mesh(base)
+    base.data.materials.clear()
+    base.data.materials.append(mat)
+    for p in base.data.polygons:
+        p.use_smooth = False
+    return base
 
 def create_side_lego_pin(name, side, hole_y, mat, through_helmet_skirt=False):
     """
@@ -315,8 +357,8 @@ def create_base_lego_pin(name, pin_x, pin_y, mat):
     z_top = BASE_BOT_Z + 7.4
     pin_h = z_top - z_bot
     shaft = create_cylinder(name, 2.325, pin_h, segs=20, loc=(pin_x, pin_y, (z_bot + z_top) / 2.0), bevel=0.50, mat=mat)
-    # Root collar seating into bottom countersink of Base LEGO hole
-    collar = create_cylinder(f"{name}_Collar", 2.85, 1.5, segs=20, loc=(pin_x, pin_y, BASE_BOT_Z + 0.15), bevel=0.15, mat=mat)
+    # Root collar seating cleanly into BootSole and bottom countersink of Base LEGO hole
+    collar = create_cylinder(f"{name}_Collar", 2.78, 1.8, segs=20, loc=(pin_x, pin_y, BASE_BOT_Z - 0.05), bevel=0.15, mat=mat)
     apply_boolean(shaft, collar, 'UNION', delete_cutter=True)
     # Elastic compliance slot at top tip (3.6 mm deep, 1.1 mm wide)
     slot = create_box(f"{name}_Slot", (1.1, 6.0, 3.8), loc=(pin_x, pin_y, z_top - 1.6))
@@ -574,9 +616,9 @@ def build_side_armor(side):
     apply_boolean(pauldron, vent_bay_cut, 'DIFFERENCE', delete_cutter=True)
     sand.append(pauldron)
 
-    frame.append(create_box(f"ShoulderVentBack_{side}", (2.2, 10.8, 10.0), loc=(side * (HW + 11.4), py, 9.4), rot=(0, -side * 0.22, 0), mat=MAT_FRAME))
+    frame.append(create_box(f"ShoulderVentBack_{side}", (3.0, 11.4, 10.6), loc=(side * (HW + 11.6), py, 9.4), rot=(0, -side * 0.22, 0), mat=MAT_FRAME))
     for i in range(3):
-        sand.append(create_box(f"ShoulderSlat_{side}_{i}", (2.6, 11.0, 1.55), loc=(side * (HW + 13.2), py, 6.4 + i * 3.1), rot=(0, -side * 0.30, 0), bevel=0.25, segs=2, mat=MAT_SAND))
+        sand.append(create_box(f"ShoulderSlat_{side}_{i}", (3.4, 11.2, 1.55), loc=(side * (HW + 12.8), py, 6.4 + i * 3.1), rot=(0, -side * 0.30, 0), bevel=0.25, segs=2, mat=MAT_SAND))
 
     lime.append(create_box(f"ShoulderLime_{side}", (2.4, 13.5, 2.2), loc=(side * (HW + 12.2), py - 1.2, 1.2), rot=(0, -side * 0.16, -side * 0.08), bevel=0.3, segs=2, mat=MAT_LIME))
 
@@ -644,8 +686,8 @@ for side in (-1, 1):
 chin_bar = create_box("FrontChinBar", (HEAD_W + 2.8, 3.2, 3.6), loc=(0, FRONT_Y - 1.0, -25.6), bevel=0.55, segs=2, mat=MAT_SAND)
 chin_sand.append(chin_bar)
 
-# Gunmetal underside snap-lip hugging CoreS3 front chin chamfer (slides straight back +Y, 17mm clear of neck!)
-chin_lip = create_box("FrontChinSnapLip", (46.0, 6.4, 2.0), loc=(0, FRONT_Y + 2.2, -28.4), bevel=0.35, segs=2, mat=MAT_FRAME)
+# Gunmetal underside snap-lip overlapping cleanly (+0.8mm) with FrontChinBar so FrontChin fuses into 1 solid!
+chin_lip = create_box("FrontChinSnapLip", (46.0, 6.8, 2.8), loc=(0, FRONT_Y + 2.0, -28.0), bevel=0.35, segs=2, mat=MAT_FRAME)
 chin_frame.append(chin_lip)
 # Subtle central gunmetal accent plate under the camera ring
 chin_center_trim = create_box("FrontChinTrim", (16.0, 1.8, 2.6), loc=(0, FRONT_Y - 2.2, -25.8), bevel=0.3, segs=1, mat=MAT_FRAME)
@@ -668,8 +710,8 @@ def build_boot_half(side):
     bx = side * 16.4  # Twin boots spanning |X| = 2.4..30.4 (5.9mm solid outer wall around ±24.45mm base!)
     sole_bot_z = BASE_BOT_Z - 3.2  # 3.2 mm solid flat sole plate directly underneath K151 base!
 
-    # Heavy dark flat sole plate (Z = sole_bot_z .. BASE_BOT_Z -> 100% flat support-free print bed contact!)
-    sole = create_box(f"BootSole_{side}", (28.0, 68.4, 3.4), loc=(bx, BASE_CENTER_Y - 2.8, sole_bot_z + 1.7), bevel=0.55, segs=2, mat=MAT_FRAME)
+    # Heavy dark flat sole plate (Z = sole_bot_z .. BASE_BOT_Z + 0.35 -> clean overlap into BootHull, 0 coplanar faces!)
+    sole = create_box(f"BootSole_{side}", (28.0, 68.4, 3.55), loc=(bx, BASE_CENTER_Y - 2.8, sole_bot_z + 1.775), bevel=0.55, segs=2, mat=MAT_FRAME)
     frame.append(sole)
 
     # TWO integral upward (+Z) elastic LEGO Technic split-pins plugging directly into verified Base LEGO holes!
@@ -708,9 +750,9 @@ def build_boot_half(side):
     apply_boolean(boot_hull, cutter_base_usbc, 'DIFFERENCE')
     sand.append(boot_hull)
 
-    # Front upper toe-deck lime trim + glowing neon toe bumper bar (strictly forward of base!)
-    lime.append(create_box(f"BootShinLime_{side}", (7.6, 2.0, 1.5), loc=(bx, BASE_CENTER_Y - 27.2, BASE_BOT_Z + 9.8), bevel=0.25, segs=1, mat=MAT_LIME))
-    lime.append(create_box(f"BootToeLime_{side}", (13.4, 2.4, 2.4), loc=(bx, BASE_CENTER_Y - 36.4, sole_bot_z + 5.2), bevel=0.35, segs=2, mat=MAT_LIME))
+    # Front upper toe-deck lime trim (embedded solidly into front toe slope at Y=-27.8, NEVER floating inside base pocket!)
+    lime.append(create_box(f"BootShinLime_{side}", (7.6, 3.4, 2.2), loc=(bx, BASE_CENTER_Y - 31.0, BASE_BOT_Z + 7.4), rot=(0.24, 0, 0), bevel=0.25, segs=1, mat=MAT_LIME))
+    lime.append(create_box(f"BootToeLime_{side}", (13.4, 3.2, 2.4), loc=(bx, BASE_CENTER_Y - 35.9, sole_bot_z + 5.2), bevel=0.35, segs=2, mat=MAT_LIME))
 
     return sand, frame, lime
 
@@ -725,24 +767,24 @@ for c in cutters:
 #    Explode vectors match each part's EXACT real-world linear assembly axis!
 # ---------------------------------------------------------------------------
 multi_parts = [
-    ("EXO01_Helmet_Sand",      join_objects("EXO01_Helmet_Sand", helmet_sand_parts, MAT_SAND),       "head",  "#DDD4C5", (0, 0, 28)),
-    ("EXO01_Helmet_Frame",     join_objects("EXO01_Helmet_Frame", helmet_frame_parts, MAT_FRAME),    "head",  "#2B2F36", (0, 0, 28)),
-    ("EXO01_Helmet_Lime",      join_objects("EXO01_Helmet_Lime", helmet_lime_parts, MAT_LIME),       "head",  "#C6F836", (0, 0, 28)),
-    ("EXO01_LeftArmor_Sand",   join_objects("EXO01_LeftArmor_Sand", left_sand, MAT_SAND),            "head",  "#DDD4C5", (-26, 0, 0)),
-    ("EXO01_LeftArmor_Frame",  join_objects("EXO01_LeftArmor_Frame", left_frame, MAT_FRAME),         "head",  "#2B2F36", (-26, 0, 0)),
-    ("EXO01_LeftArmor_Lime",   join_objects("EXO01_LeftArmor_Lime", left_lime, MAT_LIME),            "head",  "#C6F836", (-26, 0, 0)),
-    ("EXO01_RightArmor_Sand",  join_objects("EXO01_RightArmor_Sand", right_sand, MAT_SAND),          "head",  "#DDD4C5", (26, 0, 0)),
-    ("EXO01_RightArmor_Frame", join_objects("EXO01_RightArmor_Frame", right_frame, MAT_FRAME),       "head",  "#2B2F36", (26, 0, 0)),
-    ("EXO01_RightArmor_Lime",  join_objects("EXO01_RightArmor_Lime", right_lime, MAT_LIME),          "head",  "#C6F836", (26, 0, 0)),
-    ("EXO01_FrontChin_Sand",   join_objects("EXO01_FrontChin_Sand", chin_sand, MAT_SAND),            "head",  "#DDD4C5", (0, -22, 0)),
-    ("EXO01_FrontChin_Frame",  join_objects("EXO01_FrontChin_Frame", chin_frame, MAT_FRAME),         "head",  "#2B2F36", (0, -22, 0)),
-    ("EXO01_FrontChin_Lime",   join_objects("EXO01_FrontChin_Lime", chin_lime, MAT_LIME),            "head",  "#C6F836", (0, -22, 0)),
-    ("EXO01_LeftBoot_Sand",    join_objects("EXO01_LeftBoot_Sand", boot_l_sand, MAT_SAND),           "boots", "#DDD4C5", (-4, 0, -24)),
-    ("EXO01_LeftBoot_Frame",   join_objects("EXO01_LeftBoot_Frame", boot_l_frame, MAT_FRAME),        "boots", "#2B2F36", (-4, 0, -24)),
-    ("EXO01_LeftBoot_Lime",    join_objects("EXO01_LeftBoot_Lime", boot_l_lime, MAT_LIME),           "boots", "#C6F836", (-4, 0, -24)),
-    ("EXO01_RightBoot_Sand",   join_objects("EXO01_RightBoot_Sand", boot_r_sand, MAT_SAND),          "boots", "#DDD4C5", (4, 0, -24)),
-    ("EXO01_RightBoot_Frame",  join_objects("EXO01_RightBoot_Frame", boot_r_frame, MAT_FRAME),       "boots", "#2B2F36", (4, 0, -24)),
-    ("EXO01_RightBoot_Lime",   join_objects("EXO01_RightBoot_Lime", boot_r_lime, MAT_LIME),          "boots", "#C6F836", (4, 0, -24)),
+    ("EXO01_Helmet_Sand",      boolean_union_solid("EXO01_Helmet_Sand", helmet_sand_parts, MAT_SAND),       "head",  "#DDD4C5", (0, 0, 28)),
+    ("EXO01_Helmet_Frame",     boolean_union_solid("EXO01_Helmet_Frame", helmet_frame_parts, MAT_FRAME),    "head",  "#2B2F36", (0, 0, 28)),
+    ("EXO01_Helmet_Lime",      boolean_union_solid("EXO01_Helmet_Lime", helmet_lime_parts, MAT_LIME),       "head",  "#C6F836", (0, 0, 28)),
+    ("EXO01_LeftArmor_Sand",   boolean_union_solid("EXO01_LeftArmor_Sand", left_sand, MAT_SAND),            "head",  "#DDD4C5", (-26, 0, 0)),
+    ("EXO01_LeftArmor_Frame",  boolean_union_solid("EXO01_LeftArmor_Frame", left_frame, MAT_FRAME),         "head",  "#2B2F36", (-26, 0, 0)),
+    ("EXO01_LeftArmor_Lime",   boolean_union_solid("EXO01_LeftArmor_Lime", left_lime, MAT_LIME),            "head",  "#C6F836", (-26, 0, 0)),
+    ("EXO01_RightArmor_Sand",  boolean_union_solid("EXO01_RightArmor_Sand", right_sand, MAT_SAND),          "head",  "#DDD4C5", (26, 0, 0)),
+    ("EXO01_RightArmor_Frame", boolean_union_solid("EXO01_RightArmor_Frame", right_frame, MAT_FRAME),       "head",  "#2B2F36", (26, 0, 0)),
+    ("EXO01_RightArmor_Lime",  boolean_union_solid("EXO01_RightArmor_Lime", right_lime, MAT_LIME),          "head",  "#C6F836", (26, 0, 0)),
+    ("EXO01_FrontChin_Sand",   boolean_union_solid("EXO01_FrontChin_Sand", chin_sand, MAT_SAND),            "head",  "#DDD4C5", (0, -22, 0)),
+    ("EXO01_FrontChin_Frame",  boolean_union_solid("EXO01_FrontChin_Frame", chin_frame, MAT_FRAME),         "head",  "#2B2F36", (0, -22, 0)),
+    ("EXO01_FrontChin_Lime",   boolean_union_solid("EXO01_FrontChin_Lime", chin_lime, MAT_LIME),            "head",  "#C6F836", (0, -22, 0)),
+    ("EXO01_LeftBoot_Sand",    boolean_union_solid("EXO01_LeftBoot_Sand", boot_l_sand, MAT_SAND),           "boots", "#DDD4C5", (-4, 0, -24)),
+    ("EXO01_LeftBoot_Frame",   boolean_union_solid("EXO01_LeftBoot_Frame", boot_l_frame, MAT_FRAME),        "boots", "#2B2F36", (-4, 0, -24)),
+    ("EXO01_LeftBoot_Lime",    boolean_union_solid("EXO01_LeftBoot_Lime", boot_l_lime, MAT_LIME),           "boots", "#C6F836", (-4, 0, -24)),
+    ("EXO01_RightBoot_Sand",   boolean_union_solid("EXO01_RightBoot_Sand", boot_r_sand, MAT_SAND),          "boots", "#DDD4C5", (4, 0, -24)),
+    ("EXO01_RightBoot_Frame",  boolean_union_solid("EXO01_RightBoot_Frame", boot_r_frame, MAT_FRAME),       "boots", "#2B2F36", (4, 0, -24)),
+    ("EXO01_RightBoot_Lime",   boolean_union_solid("EXO01_RightBoot_Lime", boot_r_lime, MAT_LIME),          "boots", "#C6F836", (4, 0, -24)),
 ]
 
 def export_stl(obj, filepath):
@@ -767,9 +809,9 @@ with open(os.path.join(OUT_DIR, "manifest-multicolor.json"), "w", encoding="utf-
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "stackchan-k151-exo01.blend"))
 
 # ---------------------------------------------------------------------------
-# 7. Build Monochrome Printable Version (6 single-filament modular assemblies!)
+# 7. Build Watertight Single-Shell Monochrome Printable Version (6 manifold solids!)
 # ---------------------------------------------------------------------------
-mono_groups = [
+mono_source_lists = [
     ("EXO01_Mono_Helmet",     "head",  (0, 0, 28),   ["EXO01_Helmet_Sand", "EXO01_Helmet_Frame", "EXO01_Helmet_Lime"]),
     ("EXO01_Mono_LeftArmor",  "head",  (-26, 0, 0),  ["EXO01_LeftArmor_Sand", "EXO01_LeftArmor_Frame", "EXO01_LeftArmor_Lime"]),
     ("EXO01_Mono_RightArmor", "head",  (26, 0, 0),   ["EXO01_RightArmor_Sand", "EXO01_RightArmor_Frame", "EXO01_RightArmor_Lime"]),
@@ -780,9 +822,9 @@ mono_groups = [
 part_lookup = {pname: obj for pname, obj, *_ in multi_parts if obj is not None}
 mono_manifest = []
 mono_objs = []
-for mname, group, explode, members in mono_groups:
+for mname, group, explode, members in mono_source_lists:
     clones = [duplicate_obj(part_lookup[m], f"_tmp_{m}") for m in members if m in part_lookup]
-    merged = join_objects(mname, clones, MAT_MONO)
+    merged = boolean_union_solid(mname, clones, MAT_MONO)
     export_stl(merged, os.path.join(PARTS_MONO_DIR, f"{mname}.stl"))
     mono_manifest.append({
         "name": mname, "file": f"{mname}.stl", "group": group,

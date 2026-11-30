@@ -1,29 +1,885 @@
 {
-  "generator": "Blender 5.4 DFM Hard-Surface Build",
-  "previewOffsetThree": [
-    0,
-    -46.7,
-    1.35
+  "generator": "Blender 5.4 DFM + Bambu Print-Ready 3MF",
+  "bedSizeMm": [
+    180,
+    180
   ],
+  "monoHasEmbeddedBambuProfile": true,
+  "printSettings": {
+    "layerHeightMm": 0.2,
+    "wallLoops": 3,
+    "infill": "15% 螺旋体 (Gyroid)",
+    "material": "PLA",
+    "filamentsMulti": [
+      {
+        "name": "Sand_Armor",
+        "label": "暖沙主甲",
+        "color": "#DDD4C5",
+        "type": "PLA"
+      },
+      {
+        "name": "Gunmetal_Frame",
+        "label": "枪灰骨架",
+        "color": "#2B2F36",
+        "type": "PLA"
+      },
+      {
+        "name": "Neon_Lime",
+        "label": "荧光黄绿点缀",
+        "color": "#C6F836",
+        "type": "PLA"
+      }
+    ]
+  },
+  "monoPlate": {
+    "id": 1,
+    "name": "单色一盘：EXO-01 全套 6 件（内置逐件支撑与打印参数）",
+    "shortName": "单色一盘 · 全套 6 件",
+    "supportSummary": "头盔与左右侧甲自动启用树状支撑（仅热床 30°）+ 5mm Brim；前下巴与双脚甲免支撑",
+    "modules": [
+      "EXO01_Mono_Helmet",
+      "EXO01_Mono_LeftArmor",
+      "EXO01_Mono_RightArmor",
+      "EXO01_Mono_FrontChin",
+      "EXO01_Mono_LeftBoot",
+      "EXO01_Mono_RightBoot"
+    ],
+    "file": "stackchan-k151-exo01-monochrome.3mf"
+  },
+  "plates": [
+    {
+      "id": 1,
+      "name": "第1盘：头部装甲（头盔+侧甲+前下巴）",
+      "shortName": "第 1 盘 · 头部 4 件",
+      "supportSummary": "头盔与左右侧甲开启树状支撑（仅热床 30°）+ 5mm Brim；前下巴免支撑",
+      "modules": [
+        "EXO01_Helmet",
+        "EXO01_LeftArmor",
+        "EXO01_RightArmor",
+        "EXO01_FrontChin"
+      ],
+      "files": {
+        "multicolor": "stackchan-k151-exo01-plate1-head-multicolor.3mf"
+      }
+    },
+    {
+      "id": 2,
+      "name": "第2盘：双脚装甲（免支撑）",
+      "shortName": "第 2 盘 · 双脚 2 件",
+      "supportSummary": "全程 0 支撑、0 Brim；平底贴床 4 枚竖向乐高插销直打",
+      "modules": [
+        "EXO01_LeftBoot",
+        "EXO01_RightBoot"
+      ],
+      "files": {
+        "multicolor": "stackchan-k151-exo01-plate2-boots-multicolor.3mf"
+      }
+    }
+  ],
+  "moduleMeta": {
+    "EXO01_Helmet": {
+      "key": "Helmet",
+      "label": "头盔",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        0,
+        28,
+        0
+      ],
+      "bedPos": [
+        90,
+        128
+      ],
+      "monoBedPos": [
+        90,
+        138
+      ],
+      "sizeMm": [
+        66.5,
+        34.1,
+        61.8
+      ],
+      "rotXRad": -1.5707963267948966,
+      "printOriginBlender": [
+        0,
+        29.9662,
+        -24.2
+      ],
+      "orientationLabel": "后背齐平面朝下",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": true,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · 仅热床 · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕"
+    },
+    "EXO01_Mono_Helmet": {
+      "key": "Helmet",
+      "label": "头盔",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        0,
+        28,
+        0
+      ],
+      "bedPos": [
+        90,
+        128
+      ],
+      "monoBedPos": [
+        90,
+        138
+      ],
+      "sizeMm": [
+        66.5,
+        34.1,
+        61.8
+      ],
+      "rotXRad": -1.5707963267948966,
+      "printOriginBlender": [
+        0,
+        29.9662,
+        -24.2
+      ],
+      "orientationLabel": "后背齐平面朝下",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": true,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · 仅热床 · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕"
+    },
+    "EXO01_Mono_Helmet.stl": {
+      "key": "Helmet",
+      "label": "头盔",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        0,
+        28,
+        0
+      ],
+      "bedPos": [
+        90,
+        128
+      ],
+      "monoBedPos": [
+        90,
+        138
+      ],
+      "sizeMm": [
+        66.5,
+        34.1,
+        61.8
+      ],
+      "rotXRad": -1.5707963267948966,
+      "printOriginBlender": [
+        0,
+        29.9662,
+        -24.2
+      ],
+      "orientationLabel": "后背齐平面朝下",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": true,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · 仅热床 · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕"
+    },
+    "EXO01_LeftArmor": {
+      "key": "LeftArmor",
+      "label": "左侧甲（肩甲+拳）",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        -26,
+        0,
+        0
+      ],
+      "bedPos": [
+        42,
+        62
+      ],
+      "monoBedPos": [
+        65,
+        44
+      ],
+      "sizeMm": [
+        19.2,
+        43.4,
+        30.3
+      ],
+      "rotXRad": 1.5707963267948966,
+      "printOriginBlender": [
+        -32.6209,
+        0.1059,
+        -6.55
+      ],
+      "orientationLabel": "后侧平躺（插销水平走线）",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": false,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · Organic · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+    },
+    "EXO01_Mono_LeftArmor": {
+      "key": "LeftArmor",
+      "label": "左侧甲（肩甲+拳）",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        -26,
+        0,
+        0
+      ],
+      "bedPos": [
+        42,
+        62
+      ],
+      "monoBedPos": [
+        65,
+        44
+      ],
+      "sizeMm": [
+        19.2,
+        43.4,
+        30.3
+      ],
+      "rotXRad": 1.5707963267948966,
+      "printOriginBlender": [
+        -32.6209,
+        0.1059,
+        -6.55
+      ],
+      "orientationLabel": "后侧平躺（插销水平走线）",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": false,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · Organic · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+    },
+    "EXO01_Mono_LeftArmor.stl": {
+      "key": "LeftArmor",
+      "label": "左侧甲（肩甲+拳）",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        -26,
+        0,
+        0
+      ],
+      "bedPos": [
+        42,
+        62
+      ],
+      "monoBedPos": [
+        65,
+        44
+      ],
+      "sizeMm": [
+        19.2,
+        43.4,
+        30.3
+      ],
+      "rotXRad": 1.5707963267948966,
+      "printOriginBlender": [
+        -32.6209,
+        0.1059,
+        -6.55
+      ],
+      "orientationLabel": "后侧平躺（插销水平走线）",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": false,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · Organic · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+    },
+    "EXO01_RightArmor": {
+      "key": "RightArmor",
+      "label": "右侧甲（肩甲+拳）",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        26,
+        0,
+        0
+      ],
+      "bedPos": [
+        138,
+        62
+      ],
+      "monoBedPos": [
+        115,
+        44
+      ],
+      "sizeMm": [
+        19.2,
+        43.4,
+        30.3
+      ],
+      "rotXRad": 1.5707963267948966,
+      "printOriginBlender": [
+        32.6209,
+        0.1059,
+        -6.55
+      ],
+      "orientationLabel": "后侧平躺（插销水平走线）",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": false,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · Organic · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+    },
+    "EXO01_Mono_RightArmor": {
+      "key": "RightArmor",
+      "label": "右侧甲（肩甲+拳）",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        26,
+        0,
+        0
+      ],
+      "bedPos": [
+        138,
+        62
+      ],
+      "monoBedPos": [
+        115,
+        44
+      ],
+      "sizeMm": [
+        19.2,
+        43.4,
+        30.3
+      ],
+      "rotXRad": 1.5707963267948966,
+      "printOriginBlender": [
+        32.6209,
+        0.1059,
+        -6.55
+      ],
+      "orientationLabel": "后侧平躺（插销水平走线）",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": false,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · Organic · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+    },
+    "EXO01_Mono_RightArmor.stl": {
+      "key": "RightArmor",
+      "label": "右侧甲（肩甲+拳）",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        26,
+        0,
+        0
+      ],
+      "bedPos": [
+        138,
+        62
+      ],
+      "monoBedPos": [
+        115,
+        44
+      ],
+      "sizeMm": [
+        19.2,
+        43.4,
+        30.3
+      ],
+      "rotXRad": 1.5707963267948966,
+      "printOriginBlender": [
+        32.6209,
+        0.1059,
+        -6.55
+      ],
+      "orientationLabel": "后侧平躺（插销水平走线）",
+      "support": {
+        "enable": true,
+        "type": "tree(auto)",
+        "style": "organic",
+        "buildPlateOnly": false,
+        "thresholdAngle": 30,
+        "topZDistance": 0.2,
+        "label": "树状支撑（自动 · Organic · 30°）"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+    },
+    "EXO01_FrontChin": {
+      "key": "FrontChin",
+      "label": "前下巴 U 框",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        0,
+        0,
+        22
+      ],
+      "bedPos": [
+        90,
+        52
+      ],
+      "monoBedPos": [
+        90,
+        86
+      ],
+      "sizeMm": [
+        57.1,
+        8.5,
+        25.9
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        0.1126,
+        -29.6,
+        -29.4
+      ],
+      "orientationLabel": "底卡沿正放贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起"
+    },
+    "EXO01_Mono_FrontChin": {
+      "key": "FrontChin",
+      "label": "前下巴 U 框",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        0,
+        0,
+        22
+      ],
+      "bedPos": [
+        90,
+        52
+      ],
+      "monoBedPos": [
+        90,
+        86
+      ],
+      "sizeMm": [
+        57.1,
+        8.5,
+        25.9
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        0.1126,
+        -29.6,
+        -29.4
+      ],
+      "orientationLabel": "底卡沿正放贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起"
+    },
+    "EXO01_Mono_FrontChin.stl": {
+      "key": "FrontChin",
+      "label": "前下巴 U 框",
+      "plate": 1,
+      "group": "head",
+      "explode": [
+        0,
+        0,
+        22
+      ],
+      "bedPos": [
+        90,
+        52
+      ],
+      "monoBedPos": [
+        90,
+        86
+      ],
+      "sizeMm": [
+        57.1,
+        8.5,
+        25.9
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        0.1126,
+        -29.6,
+        -29.4
+      ],
+      "orientationLabel": "底卡沿正放贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "outer_only",
+        "width": 5,
+        "label": "5 mm 外圈 Brim"
+      },
+      "note": "底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起"
+    },
+    "EXO01_LeftBoot": {
+      "key": "LeftBoot",
+      "label": "左脚甲",
+      "plate": 2,
+      "group": "boots",
+      "explode": [
+        -4,
+        -24,
+        0
+      ],
+      "bedPos": [
+        64,
+        90
+      ],
+      "monoBedPos": [
+        30,
+        108
+      ],
+      "sizeMm": [
+        28,
+        69.1,
+        14.4
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        -16.4,
+        0.35,
+        -46.7
+      ],
+      "orientationLabel": "鞋底全平贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "no_brim",
+        "width": 0,
+        "label": "无需 Brim"
+      },
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+    },
+    "EXO01_Mono_LeftBoot": {
+      "key": "LeftBoot",
+      "label": "左脚甲",
+      "plate": 2,
+      "group": "boots",
+      "explode": [
+        -4,
+        -24,
+        0
+      ],
+      "bedPos": [
+        64,
+        90
+      ],
+      "monoBedPos": [
+        30,
+        108
+      ],
+      "sizeMm": [
+        28,
+        69.1,
+        14.4
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        -16.4,
+        0.35,
+        -46.7
+      ],
+      "orientationLabel": "鞋底全平贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "no_brim",
+        "width": 0,
+        "label": "无需 Brim"
+      },
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+    },
+    "EXO01_Mono_LeftBoot.stl": {
+      "key": "LeftBoot",
+      "label": "左脚甲",
+      "plate": 2,
+      "group": "boots",
+      "explode": [
+        -4,
+        -24,
+        0
+      ],
+      "bedPos": [
+        64,
+        90
+      ],
+      "monoBedPos": [
+        30,
+        108
+      ],
+      "sizeMm": [
+        28,
+        69.1,
+        14.4
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        -16.4,
+        0.35,
+        -46.7
+      ],
+      "orientationLabel": "鞋底全平贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "no_brim",
+        "width": 0,
+        "label": "无需 Brim"
+      },
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+    },
+    "EXO01_RightBoot": {
+      "key": "RightBoot",
+      "label": "右脚甲",
+      "plate": 2,
+      "group": "boots",
+      "explode": [
+        4,
+        -24,
+        0
+      ],
+      "bedPos": [
+        116,
+        90
+      ],
+      "monoBedPos": [
+        150,
+        108
+      ],
+      "sizeMm": [
+        28,
+        69.1,
+        14.4
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        16.4,
+        0.35,
+        -46.7
+      ],
+      "orientationLabel": "鞋底全平贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "no_brim",
+        "width": 0,
+        "label": "无需 Brim"
+      },
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+    },
+    "EXO01_Mono_RightBoot": {
+      "key": "RightBoot",
+      "label": "右脚甲",
+      "plate": 2,
+      "group": "boots",
+      "explode": [
+        4,
+        -24,
+        0
+      ],
+      "bedPos": [
+        116,
+        90
+      ],
+      "monoBedPos": [
+        150,
+        108
+      ],
+      "sizeMm": [
+        28,
+        69.1,
+        14.4
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        16.4,
+        0.35,
+        -46.7
+      ],
+      "orientationLabel": "鞋底全平贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "no_brim",
+        "width": 0,
+        "label": "无需 Brim"
+      },
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+    },
+    "EXO01_Mono_RightBoot.stl": {
+      "key": "RightBoot",
+      "label": "右脚甲",
+      "plate": 2,
+      "group": "boots",
+      "explode": [
+        4,
+        -24,
+        0
+      ],
+      "bedPos": [
+        116,
+        90
+      ],
+      "monoBedPos": [
+        150,
+        108
+      ],
+      "sizeMm": [
+        28,
+        69.1,
+        14.4
+      ],
+      "rotXRad": 0,
+      "printOriginBlender": [
+        16.4,
+        0.35,
+        -46.7
+      ],
+      "orientationLabel": "鞋底全平贴床",
+      "support": {
+        "enable": false,
+        "label": "免支撑"
+      },
+      "brim": {
+        "type": "no_brim",
+        "width": 0,
+        "label": "无需 Brim"
+      },
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+    }
+  },
   "headValidation": {
     "status": "pass",
     "mode": "slip-on",
-    "triangleCount": 9612,
-    "degenerateTriangles": 3,
+    "triangleCount": 11706,
+    "degenerateTriangles": 1,
     "sideIoBlockedTris": 0,
     "boundsMm": {
       "x": 84.48,
       "y": 76.43,
       "z": 61.8
     },
-    "volumeCm3": 37.21,
-    "estimatedWeightG": 37.8,
+    "volumeCm3": 36.95,
+    "estimatedWeightG": 37.6,
     "checks": [
       {
         "id": "mesh",
         "status": "pass",
         "label": "网格完整性",
-        "detail": "9612 个有效三角形，无非法顶点或退化面。"
+        "detail": "11706 个有效三角形，无非法顶点或退化面。"
       },
       {
         "id": "units",
@@ -47,245 +903,35 @@
         "id": "weight",
         "status": "pass",
         "label": "舵机负载预估",
-        "detail": "预估约 37.8 g（37.21 cm³），符合舵机轻量建议（≤ 45 g）。"
+        "detail": "预估约 37.6 g（36.95 cm³），符合舵机轻量建议（≤ 45 g）。"
       }
     ]
   },
-  "partsMeta": {
-    "EXO01_Helmet_Sand": {
-      "group": "head",
-      "color": "#DDD4C5",
-      "explode": [
-        0,
-        28,
-        0
-      ]
-    },
-    "EXO01_Helmet_Frame": {
-      "group": "head",
-      "color": "#2B2F36",
-      "explode": [
-        0,
-        28,
-        0
-      ]
-    },
-    "EXO01_Helmet_Lime": {
-      "group": "head",
-      "color": "#C6F836",
-      "explode": [
-        0,
-        28,
-        0
-      ]
-    },
-    "EXO01_LeftArmor_Sand": {
-      "group": "head",
-      "color": "#DDD4C5",
-      "explode": [
-        -26,
-        0,
-        0
-      ]
-    },
-    "EXO01_LeftArmor_Frame": {
-      "group": "head",
-      "color": "#2B2F36",
-      "explode": [
-        -26,
-        0,
-        0
-      ]
-    },
-    "EXO01_LeftArmor_Lime": {
-      "group": "head",
-      "color": "#C6F836",
-      "explode": [
-        -26,
-        0,
-        0
-      ]
-    },
-    "EXO01_RightArmor_Sand": {
-      "group": "head",
-      "color": "#DDD4C5",
-      "explode": [
-        26,
-        0,
-        0
-      ]
-    },
-    "EXO01_RightArmor_Frame": {
-      "group": "head",
-      "color": "#2B2F36",
-      "explode": [
-        26,
-        0,
-        0
-      ]
-    },
-    "EXO01_RightArmor_Lime": {
-      "group": "head",
-      "color": "#C6F836",
-      "explode": [
-        26,
-        0,
-        0
-      ]
-    },
-    "EXO01_FrontChin_Sand": {
-      "group": "head",
-      "color": "#DDD4C5",
-      "explode": [
-        0,
-        0,
-        22
-      ]
-    },
-    "EXO01_FrontChin_Frame": {
-      "group": "head",
-      "color": "#2B2F36",
-      "explode": [
-        0,
-        0,
-        22
-      ]
-    },
-    "EXO01_FrontChin_Lime": {
-      "group": "head",
-      "color": "#C6F836",
-      "explode": [
-        0,
-        0,
-        22
-      ]
-    },
-    "EXO01_LeftBoot_Sand": {
-      "group": "boots",
-      "color": "#DDD4C5",
-      "explode": [
-        -4,
-        -24,
-        0
-      ]
-    },
-    "EXO01_LeftBoot_Frame": {
-      "group": "boots",
-      "color": "#2B2F36",
-      "explode": [
-        -4,
-        -24,
-        0
-      ]
-    },
-    "EXO01_LeftBoot_Lime": {
-      "group": "boots",
-      "color": "#C6F836",
-      "explode": [
-        -4,
-        -24,
-        0
-      ]
-    },
-    "EXO01_RightBoot_Sand": {
-      "group": "boots",
-      "color": "#DDD4C5",
-      "explode": [
-        4,
-        -24,
-        0
-      ]
-    },
-    "EXO01_RightBoot_Frame": {
-      "group": "boots",
-      "color": "#2B2F36",
-      "explode": [
-        4,
-        -24,
-        0
-      ]
-    },
-    "EXO01_RightBoot_Lime": {
-      "group": "boots",
-      "color": "#C6F836",
-      "explode": [
-        4,
-        -24,
-        0
-      ]
-    }
-  },
-  "monoPartsMeta": {
-    "EXO01_Mono_Helmet": {
-      "group": "head",
-      "color": "#E5E1D8",
-      "explode": [
-        0,
-        28,
-        0
-      ]
-    },
-    "EXO01_Mono_LeftArmor": {
-      "group": "head",
-      "color": "#E5E1D8",
-      "explode": [
-        -26,
-        0,
-        0
-      ]
-    },
-    "EXO01_Mono_RightArmor": {
-      "group": "head",
-      "color": "#E5E1D8",
-      "explode": [
-        26,
-        0,
-        0
-      ]
-    },
-    "EXO01_Mono_FrontChin": {
-      "group": "head",
-      "color": "#E5E1D8",
-      "explode": [
-        0,
-        0,
-        22
-      ]
-    },
-    "EXO01_Mono_LeftBoot": {
-      "group": "boots",
-      "color": "#E5E1D8",
-      "explode": [
-        -4,
-        -24,
-        0
-      ]
-    },
-    "EXO01_Mono_RightBoot": {
-      "group": "boots",
-      "color": "#E5E1D8",
-      "explode": [
-        4,
-        -24,
-        0
-      ]
-    }
-  },
   "files": {
+    "plate1Multi3mf": {
+      "file": "stackchan-k151-exo01-plate1-head-multicolor.3mf",
+      "bytes": 916091,
+      "sha256": "7149eeca4d5c476bdfb935d45198bbc1e5fae1139016d74ed1736263e1092072"
+    },
+    "plate2Multi3mf": {
+      "file": "stackchan-k151-exo01-plate2-boots-multicolor.3mf",
+      "bytes": 248805,
+      "sha256": "09c6da8b5310db4d82ed3e517c21b741e5befbbbe45ff2f4451574194f446f23"
+    },
     "multicolor3mf": {
       "file": "stackchan-k151-exo01-multicolor.3mf",
-      "bytes": 1028200,
-      "sha256": "32087a4b96df7f8a66bad79c35b3cb8950c3814622dc33ab7dc97a4903626d06"
+      "bytes": 1163201,
+      "sha256": "bfe21e4e3119bc87c8e56a4177d01ed034919bd8c7c3467e0ab4488d95f54ee0"
     },
     "monochrome3mf": {
       "file": "stackchan-k151-exo01-monochrome.3mf",
-      "bytes": 1039301,
-      "sha256": "646e4807dbb6fa9dc732a8eee76c9762d2ccc4644b3e9ab2a022aa0e98a87efa"
+      "bytes": 286790,
+      "sha256": "3af47615db7b87c9321442bbbde6f1b9d8957171781519ac6c190c70e0fb2547"
     },
     "monochromeStl": {
       "file": "stackchan-k151-exo01-monochrome.stl",
-      "bytes": 663484,
-      "sha256": "e9d63527b383d5386c125b99c7982d10fc70ec47cc524e56715ea06bd48ff3be"
+      "bytes": 894984,
+      "sha256": "c29b6b93a522daea039bb1010e1c1035c8734f31382a10cdae18bf2d6020b33e"
     }
   }
 }

@@ -1,113 +1,583 @@
 #!/usr/bin/env node
-// Pack Blender-exported multicolor (15 objects, 3 colors) & monochrome (5 printable assemblies) STL parts
-// into Bambu Studio-ready .3mf & .stl files, copy to public/downloads/shells/ for live workshop preview,
-// and run K151 structural & side-IO clearance validation.
+// Pack Blender-exported EXO-01 models into:
+//   1) Monochrome single-plate Bambu Studio project .3mf (all 6 parts on ONE 180x180 plate,
+//      built through Bambu Studio's native STL->3MF serializer when available and patched with
+//      full MakerWorld-grade global process settings + per-object support/brim overrides!)
+//   2) Multicolor 2-plate standard 3MF 1.2 files (Plate 1 Head 4 parts, Plate 2 Boots 2 parts, plus full set)
+//   3) Bed-laid monochrome .stl for universal slicers
 
-import { copyFileSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import { copyFileSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { exportBambu3MF, exportBinarySTL, parseSTL } from '../src/shell-codec.js';
+import * as THREE from 'three';
+import { exportStandardPlate3MF, exportBinarySTL, parseSTL } from '../src/shell-codec.js';
 import { mergeGeometries } from '../src/shell-geometry.js';
 import { validateShellGeometry } from '../src/shell-validator.js';
 
 const dir = resolve(process.cwd(), process.argv[2] || 'outputs/shells/exo01-blender');
 const outDir = resolve(process.cwd(), 'outputs/shells');
 const publicDir = resolve(process.cwd(), 'public/downloads/shells');
+const bedMonoDir = resolve(dir, 'bed-mono-single-plate');
 mkdirSync(outDir, { recursive: true });
 mkdirSync(publicDir, { recursive: true });
+mkdirSync(bedMonoDir, { recursive: true });
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-function loadManifestParts(manifestName, partsSubdir) {
-  const manifest = JSON.parse(readFileSync(resolve(dir, manifestName), 'utf8'));
-  const parts = [];
-  const headGeos = [];
-  for (const entry of manifest) {
-    const rawBytes = readFileSync(resolve(dir, partsSubdir, entry.file));
-    const geom = parseSTL(rawBytes);
-    // Blender Z-up (-Y front) -> Workshop Three.js Y-up (+Z front): rotateX(-PI/2)
-    geom.rotateX(-Math.PI / 2);
-    geom.computeVertexNormals();
-    geom.computeBoundingBox();
+const BED_SIZE_MM = [180, 180]; // Compatible with Bambu Lab A1 mini (180x180) and A1 / P1 / X1 (256x256)
 
-    // Map Blender explode vector [ex, ey, ez] via same rotateX(-PI/2): (x, y, z) -> (x, z, -y)
-    const [ex, ey, ez] = entry.explode || [0, 0, 0];
-    parts.push({
-      id: entry.name,
-      name: entry.name,
-      group: entry.group,
-      color: entry.color,
-      materialName: entry.name.split('_').at(-1),
-      explode: [ex, ez, -ey],
-      geometry: geom,
-    });
-    if (entry.group === 'head') headGeos.push(geom);
-  }
-  return { parts, headGeos };
+// Optimal print orientation, AMS 2-plate layout, Monochrome 1-plate layout (all 6 parts on 180x180, gap >= 12mm),
+// and per-object support/brim strategy verified by overhang analysis:
+const MODULE_PRINT_PLAN = [
+  {
+    key: 'Helmet',
+    label: '头盔',
+    plate: 1,
+    group: 'head',
+    explode: [0, 28, 0],
+    rotXRad: -Math.PI / 2, // Rear flat rim down (374 mm² bed contact, halves overhang, clean Ø5.05 mm LEGO skirt holes)
+    orientationLabel: '后背齐平面朝下',
+    bedPos: [90, 128],     // AMS Plate 1 position
+    monoBedPos: [90, 138], // Monochrome single-plate position (X: 56.8..123.3, Y: 121.0..155.1)
+    support: {
+      enable: true,
+      type: 'tree(auto)',
+      style: 'organic',
+      buildPlateOnly: true,
+      thresholdAngle: 30,
+      topZDistance: 0.2,
+      label: '树状支撑（自动 · 仅热床 · 30°）',
+    },
+    brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
+    note: '后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕',
+  },
+  {
+    key: 'LeftArmor',
+    label: '左侧甲（肩甲+拳）',
+    plate: 1,
+    group: 'head',
+    explode: [-26, 0, 0],
+    rotXRad: Math.PI / 2, // Side-back down so 3 LEGO split-pins print horizontally along XY (5x bending strength!)
+    orientationLabel: '后侧平躺（插销水平走线）',
+    bedPos: [42, 62],
+    monoBedPos: [65, 44], // X: 55.4..74.6, Y: 22.3..65.7 (gap >= 13.8mm to Boots & 16mm to FrontChin)
+    support: {
+      enable: true,
+      type: 'tree(auto)',
+      style: 'organic',
+      buildPlateOnly: false,
+      thresholdAngle: 30,
+      topZDistance: 0.2,
+      label: '树状支撑（自动 · Organic · 30°）',
+    },
+    brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
+    note: '3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕',
+  },
+  {
+    key: 'RightArmor',
+    label: '右侧甲（肩甲+拳）',
+    plate: 1,
+    group: 'head',
+    explode: [26, 0, 0],
+    rotXRad: Math.PI / 2,
+    orientationLabel: '后侧平躺（插销水平走线）',
+    bedPos: [138, 62],
+    monoBedPos: [115, 44], // X: 105.4..124.6, Y: 22.3..65.7
+    support: {
+      enable: true,
+      type: 'tree(auto)',
+      style: 'organic',
+      buildPlateOnly: false,
+      thresholdAngle: 30,
+      topZDistance: 0.2,
+      label: '树状支撑（自动 · Organic · 30°）',
+    },
+    brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
+    note: '3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕',
+  },
+  {
+    key: 'FrontChin',
+    label: '前下巴 U 框',
+    plate: 1,
+    group: 'head',
+    explode: [0, 0, 22],
+    rotXRad: 0, // Upright on wide 258 mm² chin lip flat bottom -> 0 support!
+    orientationLabel: '底卡沿正放贴床',
+    bedPos: [90, 52],
+    monoBedPos: [90, 86], // X: 61.5..118.6, Y: 81.8..90.3
+    support: {
+      enable: false,
+      label: '免支撑',
+    },
+    brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
+    note: '底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起',
+  },
+  {
+    key: 'LeftBoot',
+    label: '左脚甲',
+    plate: 2,
+    group: 'boots',
+    explode: [-4, -24, 0],
+    rotXRad: 0, // Huge 1810 mm² flat sole directly on bed, 2 LEGO pins grow vertically up -> 0 support!
+    orientationLabel: '鞋底全平贴床',
+    bedPos: [64, 90],
+    monoBedPos: [30, 108], // X: 16.0..44.0, Y: 73.4..142.6 (12.8mm clear of Helmet!)
+    support: {
+      enable: false,
+      label: '免支撑',
+    },
+    brim: { type: 'no_brim', width: 0, label: '无需 Brim' },
+    note: '1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长',
+  },
+  {
+    key: 'RightBoot',
+    label: '右脚甲',
+    plate: 2,
+    group: 'boots',
+    explode: [4, -24, 0],
+    rotXRad: 0,
+    orientationLabel: '鞋底全平贴床',
+    bedPos: [116, 90],
+    monoBedPos: [150, 108], // X: 136.0..164.0, Y: 73.4..142.6 (12.8mm clear of Helmet!)
+    support: {
+      enable: false,
+      label: '免支撑',
+    },
+    brim: { type: 'no_brim', width: 0, label: '无需 Brim' },
+    note: '1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长',
+  },
+];
+
+const FILAMENTS_MULTI = [
+  { name: 'Sand_Armor', label: '暖沙主甲', color: '#DDD4C5', type: 'PLA' },
+  { name: 'Gunmetal_Frame', label: '枪灰骨架', color: '#2B2F36', type: 'PLA' },
+  { name: 'Neon_Lime', label: '荧光黄绿点缀', color: '#C6F836', type: 'PLA' },
+];
+const FILAMENTS_MONO = [
+  { name: 'Mono_PLA_Matte', label: '单色哑光 PLA', color: '#E5E1D8', type: 'PLA' },
+];
+const COLOR_TO_EXTRUDER = { '#DDD4C5': 1, '#2B2F36': 2, '#C6F836': 3 };
+
+function loadRawManifest(manifestName, partsSubdir) {
+  const manifest = JSON.parse(readFileSync(resolve(dir, manifestName), 'utf8'));
+  return manifest.map(entry => {
+    const rawBytes = readFileSync(resolve(dir, partsSubdir, entry.file));
+    const blenderGeom = parseSTL(rawBytes);
+    blenderGeom.computeBoundingBox();
+    return { ...entry, blenderGeom };
+  });
 }
 
-// 1. Multicolor (15 objects across 3 colors: Sand / Gunmetal / Lime)
-const multi = loadManifestParts('manifest-multicolor.json', 'parts-multicolor');
-const headMerged = mergeGeometries(multi.headGeos);
+function orientModuleSubPartsForPrint(entries, rotXRad) {
+  const rotated = entries.map(e => {
+    const g = e.blenderGeom.clone();
+    if (rotXRad) g.rotateX(rotXRad);
+    g.computeBoundingBox();
+    return { ...e, printGeom: g };
+  });
+  const bb = new THREE.Box3();
+  for (const r of rotated) bb.union(r.printGeom.boundingBox);
+  const cx = (bb.min.x + bb.max.x) / 2;
+  const cy = (bb.min.y + bb.max.y) / 2;
+  const minZ = bb.min.z;
+  const sizeMm = [
+    Number((bb.max.x - bb.min.x).toFixed(1)),
+    Number((bb.max.y - bb.min.y).toFixed(1)),
+    Number((bb.max.z - bb.min.z).toFixed(1)),
+  ];
+  for (const r of rotated) {
+    r.printGeom.translate(-cx, -cy, -minZ);
+    r.printGeom.computeVertexNormals();
+    r.printGeom.computeBoundingBox();
+  }
+  return {
+    subParts: rotated,
+    printOriginBlender: [Number(cx.toFixed(4)), Number(cy.toFixed(4)), Number(minZ.toFixed(4))],
+    sizeMm,
+  };
+}
+
+// Write a raw Binary STL preserving exact coordinates (without re-centering), so Bambu Studio --arrange 0 keeps our exact bedPos!
+function exportRawBinarySTL(geometry, headerText) {
+  const g = geometry.index ? geometry.toNonIndexed() : geometry;
+  const pos = g.getAttribute('position');
+  const triCount = pos ? Math.floor(pos.count / 3) : 0;
+  const buf = new ArrayBuffer(84 + triCount * 50);
+  const view = new DataView(buf);
+  const bytes = new Uint8Array(buf);
+  bytes.set(new TextEncoder().encode(headerText).subarray(0, 80), 0);
+  view.setUint32(80, triCount, true);
+  const a = new THREE.Vector3(), b = new THREE.Vector3(), c = new THREE.Vector3();
+  const ab = new THREE.Vector3(), ac = new THREE.Vector3(), n = new THREE.Vector3();
+  let off = 84;
+  for (let i = 0; i < triCount; i++) {
+    const idx = i * 3;
+    a.fromBufferAttribute(pos, idx);
+    b.fromBufferAttribute(pos, idx + 1);
+    c.fromBufferAttribute(pos, idx + 2);
+    ab.subVectors(b, a);
+    ac.subVectors(c, a);
+    n.crossVectors(ab, ac).normalize();
+    view.setFloat32(off, n.x, true); off += 4;
+    view.setFloat32(off, n.y, true); off += 4;
+    view.setFloat32(off, n.z, true); off += 4;
+    view.setFloat32(off, a.x, true); off += 4;
+    view.setFloat32(off, a.y, true); off += 4;
+    view.setFloat32(off, a.z, true); off += 4;
+    view.setFloat32(off, b.x, true); off += 4;
+    view.setFloat32(off, b.y, true); off += 4;
+    view.setFloat32(off, b.z, true); off += 4;
+    view.setFloat32(off, c.x, true); off += 4;
+    view.setFloat32(off, c.y, true); off += 4;
+    view.setFloat32(off, c.z, true); off += 4;
+    view.setUint16(off, 0, true); off += 2;
+  }
+  return bytes;
+}
+
+// Build a 100% genuine Bambu Studio single-plate monochrome .3mf WITH MakerWorld-grade process & per-object support settings!
+// Uses Bambu Studio's own STL->3MF serializer for rock-solid internal structure, then cleanly updates scalar config values.
+function buildMakerWorldMono3MF(monoBedStlPaths, planByFilename) {
+  const bambuBin = '/Applications/BambuStudio.app/Contents/MacOS/BambuStudio';
+  if (!existsSync(bambuBin)) return null;
+
+  const workDir = resolve(dir, '_bambu_mono_pack');
+  rmSync(workDir, { recursive: true, force: true });
+  mkdirSync(workDir, { recursive: true });
+
+  try {
+    // 1. Let Bambu Studio itself build the authentic 3MF project skeleton with real A1 mini + PLA presets!
+    const bblDir = '/Applications/BambuStudio.app/Contents/Resources/profiles/BBL';
+    const machJson = resolve(bblDir, 'machine/Bambu Lab A1 mini 0.4 nozzle.json');
+    const procJson = resolve(bblDir, 'process/0.20mm Standard @BBL A1M.json');
+    const filaJson = resolve(bblDir, 'filament/Bambu PLA Basic @BBL A1M.json');
+    const args = ['--arrange', '0', '--orient', '0', '--ensure-on-bed'];
+    if (existsSync(machJson) && existsSync(procJson) && existsSync(filaJson)) {
+      args.push('--load-settings', `${machJson};${procJson}`, '--load-filaments', filaJson);
+    }
+    args.push('--outputdir', workDir, '--export-3mf', 'raw-mono.3mf', ...monoBedStlPaths);
+    execFileSync(bambuBin, args, { stdio: 'pipe' });
+
+    const rawPath = resolve(workDir, 'raw-mono.3mf');
+    if (!existsSync(rawPath)) return null;
+
+    // 2. Unzip Bambu Studio's own authentic archive so we ONLY tweak safe scalar settings (keeping all UUIDs/matrices/internals intact!)
+    const extractDir = resolve(workDir, 'extracted');
+    mkdirSync(extractDir, { recursive: true });
+    execFileSync('unzip', ['-q', rawPath, '-d', extractDir], { stdio: 'pipe' });
+
+    // 3. Patch scalar global process settings in Bambu Studio's own Metadata/project_settings.config
+    const projPath = resolve(extractDir, 'Metadata/project_settings.config');
+    const proj = JSON.parse(readFileSync(projPath, 'utf8'));
+    Object.assign(proj, {
+      printable_area: ['0x0', '180x0', '180x180', '0x180'],
+      filament_colour: ['#E5E1D8'],
+      filament_type: ['PLA'],
+      layer_height: '0.2',
+      wall_loops: '3',
+      sparse_infill_density: '15%',
+      sparse_infill_pattern: 'gyroid',
+      enable_support: '1',
+      support_type: 'tree(auto)',
+      support_style: 'organic',
+      support_on_build_plate_only: '0',
+      support_threshold_angle: '30',
+      support_top_z_distance: '0.2',
+      support_interface_top_layers: '3',
+      brim_type: 'outer_only',
+      brim_width: '5',
+      enable_prime_tower: '0',
+    });
+    writeFileSync(projPath, JSON.stringify(proj, null, 4));
+
+    // 4. Patch per-object support & brim overrides + plate title inside Bambu Studio's own Metadata/model_settings.config
+    const msPath = resolve(extractDir, 'Metadata/model_settings.config');
+    let msXml = readFileSync(msPath, 'utf8');
+    msXml = msXml.replace(
+      /<metadata key="plater_name" value="[^"]*"\/>/,
+      '<metadata key="plater_name" value="单色一盘：EXO-01 全套6件（含逐件支撑配置）"/>',
+    );
+    msXml = msXml.replace(/<object id="(\d+)">([\s\S]*?)<\/object>/g, (full, oid, body) => {
+      const nameMatch = body.match(/<metadata key="name" value="([^"]+)"\/>/);
+      const plan = nameMatch ? planByFilename.get(nameMatch[1]) : null;
+      if (!plan) return full;
+
+      const overrides = [];
+      if (!plan.support?.enable) {
+        overrides.push('    <metadata key="enable_support" value="0"/>');
+      } else {
+        overrides.push(
+          '    <metadata key="enable_support" value="1"/>',
+          `    <metadata key="support_type" value="${plan.support.type || 'tree(auto)'}"/>`,
+          `    <metadata key="support_style" value="${plan.support.style || 'organic'}"/>`,
+          `    <metadata key="support_on_build_plate_only" value="${plan.support.buildPlateOnly !== false ? '1' : '0'}"/>`,
+        );
+      }
+      if (plan.brim?.type === 'no_brim') {
+        overrides.push(
+          '    <metadata key="brim_type" value="no_brim"/>',
+          '    <metadata key="brim_width" value="0"/>',
+        );
+      } else if (plan.brim?.type) {
+        overrides.push(
+          `    <metadata key="brim_type" value="${plan.brim.type}"/>`,
+          `    <metadata key="brim_width" value="${plan.brim.width ?? 5}"/>`,
+        );
+      }
+      // Insert cleanly right after the object's face_count metadata line
+      const patched = body.replace(/(<metadata face_count="\d+"\/>)/, `$1\n${overrides.join('\n')}`);
+      return `<object id="${oid}">${patched}</object>`;
+    });
+    writeFileSync(msPath, msXml);
+
+    // 5. Repack cleanly with standard zip
+    const finalPath = resolve(workDir, 'final-mono.3mf');
+    execFileSync('zip', ['-rq', finalPath, '.'], { cwd: extractDir, stdio: 'pipe' });
+    const bytes = readFileSync(finalPath);
+    rmSync(workDir, { recursive: true, force: true });
+    return new Uint8Array(bytes);
+  } catch (err) {
+    rmSync(workDir, { recursive: true, force: true });
+    console.warn('[pack-blender-3mf] Bambu Studio project pack fallback:', err.message);
+    return null;
+  }
+}
+
+// 1. Load multicolor & monochrome Blender raw parts
+const multiRaw = loadRawManifest('manifest-multicolor.json', 'parts-multicolor');
+const monoRaw = loadRawManifest('manifest-monochrome.json', 'parts-monochrome');
+
+// Validate assembled head geometry in workshop Three.js coordinates (Y-up, +Z front)
+const headGeosThree = multiRaw
+  .filter(e => e.group === 'head')
+  .map(e => {
+    const g = e.blenderGeom.clone();
+    g.rotateX(-Math.PI / 2);
+    g.computeVertexNormals();
+    return g;
+  });
+const headMerged = mergeGeometries(headGeosThree);
 const report = validateShellGeometry(headMerged, { orientation: 'back-down', checkSideIoGeometry: true });
+headGeosThree.forEach(g => g.dispose());
+headMerged.dispose();
 
-// Compute assembly vertical center offset so workshop preview can place the Z=0 3MF right back onto K151 head center!
-const allMerged = mergeGeometries(multi.parts.map(p => p.geometry));
-allMerged.computeBoundingBox();
-const bbAll = allMerged.boundingBox;
-// In upright 3MF orientation (rotateX(+PI/2) -> minZ=0, XY centered),
-// original Three.js coordinates map back via: rotateX(-PI/2) then translate(cx_orig, minY_orig, cz_orig).
-const previewOffsetThree = [
-  Number(((bbAll.min.x + bbAll.max.x) / 2).toFixed(4)),
-  Number(bbAll.min.y.toFixed(4)),
-  Number(((bbAll.min.z + bbAll.max.z) / 2).toFixed(4)),
+// 2. Build AMS 2-plate multicolor assemblies + Single-plate 6-part monochrome assemblies
+const plateDefs = [
+  {
+    id: 1,
+    name: '第1盘：头部装甲（头盔+侧甲+前下巴）',
+    shortName: '第 1 盘 · 头部 4 件',
+    supportSummary: '头盔与左右侧甲开启树状支撑（仅热床 30°）+ 5mm Brim；前下巴免支撑',
+    multiModules: [],
+    monoModules: [],
+  },
+  {
+    id: 2,
+    name: '第2盘：双脚装甲（免支撑）',
+    shortName: '第 2 盘 · 双脚 2 件',
+    supportSummary: '全程 0 支撑、0 Brim；平底贴床 4 枚竖向乐高插销直打',
+    multiModules: [],
+    monoModules: [],
+  },
 ];
-allMerged.dispose();
 
-const multi3mf = exportBambu3MF(multi.parts, {
-  name: 'StackChan-K151-EXO01-Multicolor',
-  mode: 'slip-on',
-  orientation: 'upright',
-});
-writeFileSync(resolve(outDir, 'stackchan-k151-exo01-multicolor.3mf'), multi3mf);
-copyFileSync(resolve(outDir, 'stackchan-k151-exo01-multicolor.3mf'), resolve(publicDir, 'stackchan-k151-exo01-multicolor.3mf'));
+const monoSingleModules = [];
+const monoBedStlPaths = [];
+const planByFilename = new Map();
+const moduleMeta = {};
+const stlBedParts = [];
 
-// 2. Monochrome (5 solid single-filament printable modules: Helmet, LeftArmor, RightArmor, LeftBoot, RightBoot)
-const mono = loadManifestParts('manifest-monochrome.json', 'parts-monochrome');
-const mono3mf = exportBambu3MF(mono.parts, {
-  name: 'StackChan-K151-EXO01-Monochrome',
-  mode: 'slip-on',
-  orientation: 'upright',
-  color: '#E5E1D8',
+for (const plan of MODULE_PRINT_PLAN) {
+  const plateObj = plateDefs.find(p => p.id === plan.plate);
+
+  // Multicolor sub-parts belonging to this module
+  const multiEntries = multiRaw.filter(e => e.name.startsWith(`EXO01_${plan.key}_`));
+  const multiOriented = orientModuleSubPartsForPrint(multiEntries, plan.rotXRad);
+
+  plateObj.multiModules.push({
+    name: `EXO01_${plan.key}`,
+    bedPos: plan.bedPos,
+    support: plan.support,
+    brim: plan.brim,
+    subParts: multiOriented.subParts.map(sp => ({
+      name: sp.name,
+      color: sp.color,
+      extruder: COLOR_TO_EXTRUDER[sp.color.toUpperCase()] || 1,
+      geometry: sp.printGeom,
+    })),
+  });
+
+  // Monochrome solid module (for BOTH 1-plate MakerWorld .3mf and fallback 2-plate .3mf)
+  const monoEntries = monoRaw.filter(e => e.name === `EXO01_Mono_${plan.key}`);
+  const monoOriented = orientModuleSubPartsForPrint(monoEntries, plan.rotXRad);
+
+  plateObj.monoModules.push({
+    name: `EXO01_Mono_${plan.key}`,
+    bedPos: plan.bedPos,
+    support: plan.support,
+    brim: plan.brim,
+    subParts: monoOriented.subParts.map(sp => ({
+      name: sp.name,
+      color: '#E5E1D8',
+      extruder: 1,
+      geometry: sp.printGeom,
+    })),
+  });
+
+  monoSingleModules.push({
+    name: `EXO01_Mono_${plan.key}`,
+    bedPos: plan.monoBedPos,
+    support: plan.support,
+    brim: plan.brim,
+    subParts: monoOriented.subParts.map(sp => ({
+      name: sp.name,
+      color: '#E5E1D8',
+      extruder: 1,
+      geometry: sp.printGeom,
+    })),
+  });
+
+  // Write bed-positioned STL at exact monoBedPos on 180x180 bed (Z=0) for Bambu Studio native single-plate pack & combined STL
+  for (const sp of monoOriented.subParts) {
+    const gBed = sp.printGeom.clone();
+    gBed.translate(plan.monoBedPos[0], plan.monoBedPos[1], 0);
+    const stlFileName = `EXO01_Mono_${plan.key}.stl`;
+    const stlAbsPath = resolve(bedMonoDir, stlFileName);
+    writeFileSync(stlAbsPath, exportRawBinarySTL(gBed, `StackChan K151 EXO-01 ${plan.key} (mm)`));
+    monoBedStlPaths.push(stlAbsPath);
+    planByFilename.set(stlFileName, plan);
+    stlBedParts.push({ geometry: gBed });
+  }
+
+  moduleMeta[`EXO01_${plan.key}`] = {
+    key: plan.key,
+    label: plan.label,
+    plate: plan.plate,
+    group: plan.group,
+    explode: plan.explode,
+    bedPos: plan.bedPos,
+    monoBedPos: plan.monoBedPos,
+    sizeMm: multiOriented.sizeMm,
+    rotXRad: plan.rotXRad,
+    printOriginBlender: multiOriented.printOriginBlender,
+    orientationLabel: plan.orientationLabel,
+    support: plan.support,
+    brim: plan.brim,
+    note: plan.note,
+  };
+  moduleMeta[`EXO01_Mono_${plan.key}`] = {
+    ...moduleMeta[`EXO01_${plan.key}`],
+    printOriginBlender: monoOriented.printOriginBlender,
+  };
+  // Also index by `.stl` filename so Bambu Studio's exported object names resolve seamlessly in parse3MFParts!
+  moduleMeta[`EXO01_Mono_${plan.key}.stl`] = moduleMeta[`EXO01_Mono_${plan.key}`];
+}
+
+// 3. Export AMS 2-plate multicolor standard 3MF 1.2 + Single-plate MakerWorld-grade monochrome Bambu 3MF!
+const plate1 = plateDefs[0];
+const plate2 = plateDefs[1];
+
+const plate1Multi3mf = exportStandardPlate3MF({
+  title: 'StackChan-K151-EXO01-Plate1-Head-Multicolor',
+  description: 'Plate 1 (Head 4 Parts, 3-Color, 180x180 bed): Tree(auto) build-plate-only support on Helmet & Arms, 0-support on FrontChin',
+  filaments: FILAMENTS_MULTI,
+  modules: plate1.multiModules,
 });
-const monoStl = exportBinarySTL(mono.parts, {
-  orientation: 'upright',
-  header: 'StackChan K151 EXO-01 Monochrome 5-Part Armor (mm)',
+const plate2Multi3mf = exportStandardPlate3MF({
+  title: 'StackChan-K151-EXO01-Plate2-Boots-Multicolor',
+  description: 'Plate 2 (Twin Boots, 3-Color, 180x180 bed): 0-support, 0-brim, flat sole on bed with 4 vertical base LEGO pins',
+  filaments: FILAMENTS_MULTI,
+  modules: plate2.multiModules,
 });
-writeFileSync(resolve(outDir, 'stackchan-k151-exo01-monochrome.3mf'), mono3mf);
-writeFileSync(resolve(outDir, 'stackchan-k151-exo01-monochrome.stl'), monoStl);
-copyFileSync(resolve(outDir, 'stackchan-k151-exo01-monochrome.3mf'), resolve(publicDir, 'stackchan-k151-exo01-monochrome.3mf'));
-copyFileSync(resolve(outDir, 'stackchan-k151-exo01-monochrome.stl'), resolve(publicDir, 'stackchan-k151-exo01-monochrome.stl'));
+
+const offsetPlate2 = mods => mods.map(m => ({ ...m, bedPos: [m.bedPos[0] + 200, m.bedPos[1]] }));
+const multi3mf = exportStandardPlate3MF({
+  title: 'StackChan-K151-EXO01-Full-Multicolor',
+  description: 'Full 6-Part 3-Color EXO-01 Armor (Plate 1 Left + Plate 2 Right, pure standard 3MF 1.2)',
+  filaments: FILAMENTS_MULTI,
+  modules: [...plate1.multiModules, ...offsetPlate2(plate2.multiModules)],
+});
+
+// Single-plate monochrome 3MF WITH embedded Bambu Studio process + per-object support/brim profile!
+const makerWorldMono3mf = buildMakerWorldMono3MF(monoBedStlPaths, planByFilename);
+const mono3mf = makerWorldMono3mf || exportStandardPlate3MF({
+  title: 'StackChan-K151-EXO01-SinglePlate-Monochrome',
+  description: 'Single-Plate 6-Part Monochrome EXO-01 Armor (180x180 bed)',
+  filaments: FILAMENTS_MONO,
+  modules: monoSingleModules,
+});
+
+// Clean up legacy monochrome split plate files if present
+for (const oldFile of [
+  'stackchan-k151-exo01-plate1-head-monochrome.3mf',
+  'stackchan-k151-exo01-plate2-boots-monochrome.3mf',
+]) {
+  rmSync(resolve(publicDir, oldFile), { force: true });
+  rmSync(resolve(outDir, oldFile), { force: true });
+}
+
+const monoStl = exportBinarySTL(stlBedParts, {
+  orientation: 'back-down',
+  header: 'StackChan K151 EXO-01 Single-Plate 6-Part Monochrome Bed Layout (mm)',
+});
+
+function writeArtifact(filename, bytes) {
+  writeFileSync(resolve(outDir, filename), bytes);
+  copyFileSync(resolve(outDir, filename), resolve(publicDir, filename));
+  return { file: filename, bytes: bytes.byteLength, sha256: sha(bytes) };
+}
+
+const fileInfos = {
+  plate1Multi3mf: writeArtifact('stackchan-k151-exo01-plate1-head-multicolor.3mf', plate1Multi3mf),
+  plate2Multi3mf: writeArtifact('stackchan-k151-exo01-plate2-boots-multicolor.3mf', plate2Multi3mf),
+  multicolor3mf: writeArtifact('stackchan-k151-exo01-multicolor.3mf', multi3mf),
+  monochrome3mf: writeArtifact('stackchan-k151-exo01-monochrome.3mf', mono3mf),
+  monochromeStl: writeArtifact('stackchan-k151-exo01-monochrome.stl', monoStl),
+};
 
 const workshopMeta = {
-  generator: 'Blender 5.4 DFM Hard-Surface Build',
-  previewOffsetThree,
-  headValidation: report,
-  partsMeta: Object.fromEntries(multi.parts.map(p => [p.name, { group: p.group, color: p.color, explode: p.explode }])),
-  monoPartsMeta: Object.fromEntries(mono.parts.map(p => [p.name, { group: p.group, color: p.color, explode: p.explode }])),
-  files: {
-    multicolor3mf: { file: 'stackchan-k151-exo01-multicolor.3mf', bytes: multi3mf.byteLength, sha256: sha(multi3mf) },
-    monochrome3mf: { file: 'stackchan-k151-exo01-monochrome.3mf', bytes: mono3mf.byteLength, sha256: sha(mono3mf) },
-    monochromeStl: { file: 'stackchan-k151-exo01-monochrome.stl', bytes: monoStl.byteLength, sha256: sha(monoStl) },
+  generator: 'Blender 5.4 DFM + Bambu Print-Ready 3MF',
+  bedSizeMm: BED_SIZE_MM,
+  monoHasEmbeddedBambuProfile: Boolean(makerWorldMono3mf),
+  printSettings: {
+    layerHeightMm: 0.2,
+    wallLoops: 3,
+    infill: '15% 螺旋体 (Gyroid)',
+    material: 'PLA',
+    filamentsMulti: FILAMENTS_MULTI,
   },
+  monoPlate: {
+    id: 1,
+    name: '单色一盘：EXO-01 全套 6 件（内置逐件支撑与打印参数）',
+    shortName: '单色一盘 · 全套 6 件',
+    supportSummary: '头盔与左右侧甲自动启用树状支撑（仅热床 30°）+ 5mm Brim；前下巴与双脚甲免支撑',
+    modules: MODULE_PRINT_PLAN.map(m => `EXO01_Mono_${m.key}`),
+    file: fileInfos.monochrome3mf.file,
+  },
+  plates: plateDefs.map(p => ({
+    id: p.id,
+    name: p.name,
+    shortName: p.shortName,
+    supportSummary: p.supportSummary,
+    modules: p.multiModules.map(m => m.name),
+    files: p.id === 1
+      ? { multicolor: fileInfos.plate1Multi3mf.file }
+      : { multicolor: fileInfos.plate2Multi3mf.file },
+  })),
+  moduleMeta,
+  headValidation: report,
+  files: fileInfos,
 };
+
 writeFileSync(resolve(publicDir, 'exo01-blender-meta.json'), JSON.stringify(workshopMeta, null, 2) + '\n');
 writeFileSync(resolve(outDir, 'stackchan-k151-exo01-blender.report.json'), JSON.stringify(workshopMeta, null, 2) + '\n');
 
 console.log(JSON.stringify({
   status: report.status,
-  multicolorParts: multi.parts.length,
-  monochromeParts: mono.parts.length,
+  monoHasEmbeddedBambuProfile: workshopMeta.monoHasEmbeddedBambuProfile,
+  monoPlate: { name: workshopMeta.monoPlate.name, count: workshopMeta.monoPlate.modules.length },
+  multiPlates: workshopMeta.plates.map(p => ({ id: p.id, name: p.name, count: p.modules.length })),
   headMetrics: {
     triangles: report.triangleCount,
     boundsMm: report.boundsMm,
@@ -117,7 +587,11 @@ console.log(JSON.stringify({
   files: workshopMeta.files,
 }, null, 2));
 
-multi.parts.forEach(p => p.geometry.dispose());
-mono.parts.forEach(p => p.geometry.dispose());
-headMerged.dispose();
+for (const e of [...multiRaw, ...monoRaw]) e.blenderGeom.dispose();
+for (const p of plateDefs) {
+  for (const m of [...p.multiModules, ...p.monoModules]) {
+    for (const sp of m.subParts) sp.geometry.dispose();
+  }
+}
+for (const p of stlBedParts) p.geometry.dispose();
 if (report.status === 'fail') process.exit(1);
