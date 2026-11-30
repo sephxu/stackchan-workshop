@@ -852,17 +852,30 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
     }
   }
 
-  // Neck + Base
+  // Neck + Base (with verified 4 vertical corner LEGO Technic through-holes)
+  const baseZCenter = K151_SPECS.baseMm.centerZOffset ?? -3.3;
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(11, 13, K151_SPECS.neckClearanceMm.height, 20), baseMat);
-  neck.position.set(0, -K151_SPECS.headMm.height / 2 - K151_SPECS.neckClearanceMm.height / 2, -2);
+  neck.position.set(0, -K151_SPECS.headMm.height / 2 - K151_SPECS.neckClearanceMm.height / 2, baseZCenter);
   group.add(neck);
 
+  const baseYCenter = -K151_SPECS.headMm.height / 2 - K151_SPECS.neckClearanceMm.height - K151_SPECS.baseMm.footHeight / 2;
   const base = new THREE.Mesh(
     new THREE.BoxGeometry(K151_SPECS.baseMm.width, K151_SPECS.baseMm.footHeight, K151_SPECS.baseMm.depth),
     baseMat,
   );
-  base.position.set(0, -K151_SPECS.headMm.height / 2 - K151_SPECS.neckClearanceMm.height - K151_SPECS.baseMm.footHeight / 2, -2);
+  base.position.set(0, baseYCenter, baseZCenter);
   group.add(base);
+
+  for (const bx of K151_SPECS.baseLegoHolesMm.xOffsets) {
+    for (const bz of K151_SPECS.baseLegoHolesMm.zOffsets) {
+      const bHole = new THREE.Mesh(
+        new THREE.CylinderGeometry(K151_SPECS.baseLegoHolesMm.diameter / 2, K151_SPECS.baseLegoHolesMm.diameter / 2, K151_SPECS.baseMm.footHeight + 0.3, 16),
+        holeMat,
+      );
+      bHole.position.set(bx, baseYCenter, baseZCenter + bz);
+      group.add(bHole);
+    }
+  }
 
   if (showKeepOut) {
     const keepOutMat = new THREE.MeshBasicMaterial({

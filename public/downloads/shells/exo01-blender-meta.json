@@ -2,34 +2,34 @@
   "generator": "Blender 5.4 DFM Hard-Surface Build",
   "previewOffsetThree": [
     0,
-    -43.5,
-    3.05
+    -46.7,
+    1.35
   ],
   "headValidation": {
     "status": "pass",
     "mode": "slip-on",
-    "triangleCount": 9416,
+    "triangleCount": 9612,
     "degenerateTriangles": 3,
     "sideIoBlockedTris": 0,
     "boundsMm": {
       "x": 84.48,
-      "y": 73.63,
-      "z": 61.1
+      "y": 76.43,
+      "z": 61.8
     },
-    "volumeCm3": 36.46,
-    "estimatedWeightG": 37.1,
+    "volumeCm3": 37.21,
+    "estimatedWeightG": 37.8,
     "checks": [
       {
         "id": "mesh",
         "status": "pass",
         "label": "网格完整性",
-        "detail": "9416 个有效三角形，无非法顶点或退化面。"
+        "detail": "9612 个有效三角形，无非法顶点或退化面。"
       },
       {
         "id": "units",
         "status": "pass",
         "label": "毫米尺寸单位",
-        "detail": "84.48 × 73.63 × 61.1 mm（已归零贴底）。"
+        "detail": "84.48 × 76.43 × 61.8 mm（已归零贴底）。"
       },
       {
         "id": "k151-fit",
@@ -47,7 +47,7 @@
         "id": "weight",
         "status": "pass",
         "label": "舵机负载预估",
-        "detail": "预估约 37.1 g（36.46 cm³），符合舵机轻量建议（≤ 45 g）。"
+        "detail": "预估约 37.8 g（37.21 cm³），符合舵机轻量建议（≤ 45 g）。"
       }
     ]
   },
@@ -57,7 +57,7 @@
       "color": "#DDD4C5",
       "explode": [
         0,
-        26,
+        28,
         0
       ]
     },
@@ -66,7 +66,7 @@
       "color": "#2B2F36",
       "explode": [
         0,
-        26,
+        28,
         0
       ]
     },
@@ -75,7 +75,7 @@
       "color": "#C6F836",
       "explode": [
         0,
-        26,
+        28,
         0
       ]
     },
@@ -83,7 +83,7 @@
       "group": "head",
       "color": "#DDD4C5",
       "explode": [
-        -24,
+        -26,
         0,
         0
       ]
@@ -92,7 +92,7 @@
       "group": "head",
       "color": "#2B2F36",
       "explode": [
-        -24,
+        -26,
         0,
         0
       ]
@@ -101,7 +101,7 @@
       "group": "head",
       "color": "#C6F836",
       "explode": [
-        -24,
+        -26,
         0,
         0
       ]
@@ -110,7 +110,7 @@
       "group": "head",
       "color": "#DDD4C5",
       "explode": [
-        24,
+        26,
         0,
         0
       ]
@@ -119,7 +119,7 @@
       "group": "head",
       "color": "#2B2F36",
       "explode": [
-        24,
+        26,
         0,
         0
       ]
@@ -128,17 +128,44 @@
       "group": "head",
       "color": "#C6F836",
       "explode": [
-        24,
+        26,
         0,
         0
+      ]
+    },
+    "EXO01_FrontChin_Sand": {
+      "group": "head",
+      "color": "#DDD4C5",
+      "explode": [
+        0,
+        0,
+        22
+      ]
+    },
+    "EXO01_FrontChin_Frame": {
+      "group": "head",
+      "color": "#2B2F36",
+      "explode": [
+        0,
+        0,
+        22
+      ]
+    },
+    "EXO01_FrontChin_Lime": {
+      "group": "head",
+      "color": "#C6F836",
+      "explode": [
+        0,
+        0,
+        22
       ]
     },
     "EXO01_LeftBoot_Sand": {
       "group": "boots",
       "color": "#DDD4C5",
       "explode": [
-        -12,
-        -22,
+        -4,
+        -24,
         0
       ]
     },
@@ -146,8 +173,8 @@
       "group": "boots",
       "color": "#2B2F36",
       "explode": [
-        -12,
-        -22,
+        -4,
+        -24,
         0
       ]
     },
@@ -155,8 +182,8 @@
       "group": "boots",
       "color": "#C6F836",
       "explode": [
-        -12,
-        -22,
+        -4,
+        -24,
         0
       ]
     },
@@ -164,8 +191,8 @@
       "group": "boots",
       "color": "#DDD4C5",
       "explode": [
-        12,
-        -22,
+        4,
+        -24,
         0
       ]
     },
@@ -173,8 +200,8 @@
       "group": "boots",
       "color": "#2B2F36",
       "explode": [
-        12,
-        -22,
+        4,
+        -24,
         0
       ]
     },
@@ -182,8 +209,8 @@
       "group": "boots",
       "color": "#C6F836",
       "explode": [
-        12,
-        -22,
+        4,
+        -24,
         0
       ]
     }
@@ -194,7 +221,7 @@
       "color": "#E5E1D8",
       "explode": [
         0,
-        26,
+        28,
         0
       ]
     },
@@ -202,7 +229,7 @@
       "group": "head",
       "color": "#E5E1D8",
       "explode": [
-        -24,
+        -26,
         0,
         0
       ]
@@ -211,17 +238,26 @@
       "group": "head",
       "color": "#E5E1D8",
       "explode": [
-        24,
+        26,
         0,
         0
+      ]
+    },
+    "EXO01_Mono_FrontChin": {
+      "group": "head",
+      "color": "#E5E1D8",
+      "explode": [
+        0,
+        0,
+        22
       ]
     },
     "EXO01_Mono_LeftBoot": {
       "group": "boots",
       "color": "#E5E1D8",
       "explode": [
-        -12,
-        -22,
+        -4,
+        -24,
         0
       ]
     },
@@ -229,8 +265,8 @@
       "group": "boots",
       "color": "#E5E1D8",
       "explode": [
-        12,
-        -22,
+        4,
+        -24,
         0
       ]
     }
@@ -238,18 +274,18 @@
   "files": {
     "multicolor3mf": {
       "file": "stackchan-k151-exo01-multicolor.3mf",
-      "bytes": 886368,
-      "sha256": "d437e8e3e0eee5507a1c3bb032f8f7bdd705549a93c6d0ce5f7329b06d226e0d"
+      "bytes": 1028200,
+      "sha256": "32087a4b96df7f8a66bad79c35b3cb8950c3814622dc33ab7dc97a4903626d06"
     },
     "monochrome3mf": {
       "file": "stackchan-k151-exo01-monochrome.3mf",
-      "bytes": 897415,
-      "sha256": "2901ca1cc42f84f0167dffeda5ad00dae12216b4541a5a276da0935430b091de"
+      "bytes": 1039301,
+      "sha256": "646e4807dbb6fa9dc732a8eee76c9762d2ccc4644b3e9ab2a022aa0e98a87efa"
     },
     "monochromeStl": {
       "file": "stackchan-k151-exo01-monochrome.stl",
-      "bytes": 570884,
-      "sha256": "b3f764fa944879894ada1b8cc62332bdf176273cb57458ee924c8928b7e4edfe"
+      "bytes": 663484,
+      "sha256": "e9d63527b383d5386c125b99c7982d10fc70ec47cc524e56715ea06bd48ff3be"
     }
   }
 }

@@ -18,7 +18,18 @@ export const K151_SPECS = Object.freeze({
   headMm: Object.freeze({ width: 54.0, height: 54.0, depth: 61.5, cornerRadius: 4.0 }),
   mainBodyStlMm: Object.freeze({ width: 54.0, height: 54.0, depth: 46.7 }),
   coreS3FrontMm: Object.freeze({ width: 54.0, height: 54.0, depth: 14.8, bezelProtrusion: 2.0 }),
-  baseMm: Object.freeze({ width: 48.0, height: 11.1, footHeight: 8.0, depth: 56.0 }),
+  baseMm: Object.freeze({ width: 48.0, height: 11.1, footHeight: 8.0, depth: 56.0, centerZOffset: -3.3 }),
+  // Verified directly from official StackChan-Base.stl & StackChan-BaseCover.stl:
+  // 4 vertical through-hole LEGO Technic bores at (±16.0, ±24.0) from base center
+  // (32.0mm X spacing = 4 LEGO studs, 48.0mm Z/Y spacing = 6 LEGO studs), Ø4.85mm bore, 8.0mm deep, open top & bottom.
+  baseLegoHolesMm: Object.freeze({
+    count: 4,
+    diameter: 4.85,
+    pinDiameter: 4.65,
+    depth: 8.0,
+    xOffsets: Object.freeze([-16.0, 16.0]),
+    zOffsets: Object.freeze([-24.0, 24.0]),
+  }),
   neckClearanceMm: Object.freeze({ height: 5.4, pitchSafeDeg: [5, 85] }),
   screenOpeningMm: Object.freeze({ width: 43.0, height: 34.0, centerYOffset: 4.5 }),
   cameraSensorZoneMm: Object.freeze({ width: 32.0, height: 10.0, centerYOffset: -16.5 }),

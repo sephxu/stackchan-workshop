@@ -66,13 +66,13 @@ try {
   const savedExoMulti = resolve(out, dlExoMulti.suggestedFilename());
   await dlExoMulti.saveAs(savedExoMulti);
   const exoMultiParts = await parse3MFParts(readFileSync(savedExoMulti));
-  assert.equal(exoMultiParts.length, 15, 'Downloaded EXO-01 multicolor 3MF must have 15 colored parts');
+  assert.equal(exoMultiParts.length, 18, 'Downloaded EXO-01 multicolor 3MF must have 18 colored parts');
   assert.equal(new Set(exoMultiParts.map(p => p.color)).size, 3);
   exoMultiParts.forEach(p => p.geometry.dispose());
 
   // Switch to monochrome version & verify visual change + monochrome export
   await page.locator('#mode-monochrome').click();
-  await page.waitForFunction(() => document.querySelector('#shell-spec-note')?.textContent.includes('单色 5 件'), undefined, { timeout: 15000 });
+  await page.waitForFunction(() => document.querySelector('#shell-spec-note')?.textContent.includes('单色 6 件'), undefined, { timeout: 15000 });
   await page.waitForTimeout(450);
   assert.equal(await page.locator('#download-3mf-label').innerText(), '导出单色 .3mf');
   const dExoMono = await canvasDigest(page.locator('#shell-viewport'));
@@ -85,16 +85,16 @@ try {
   const savedExoMono = resolve(out, dlExoMono.suggestedFilename());
   await dlExoMono.saveAs(savedExoMono);
   const exoMonoParts = await parse3MFParts(readFileSync(savedExoMono));
-  assert.equal(exoMonoParts.length, 5, 'Downloaded EXO-01 monochrome 3MF must have 5 printable assemblies');
+  assert.equal(exoMonoParts.length, 6, 'Downloaded EXO-01 monochrome 3MF must have 6 printable assemblies');
   exoMonoParts.forEach(p => p.geometry.dispose());
 
-  // Switch back to multicolor & exploded view to verify LEGO split-pins + dovetail boots
+  // Switch back to multicolor & exploded view to verify 3-way side LEGO pins + FrontChin + 4 Base LEGO pins
   await page.locator('#mode-multicolor').click();
   await page.locator('#stage-exploded').click();
   await page.waitForTimeout(450);
   await page.screenshot({ path: resolve(out, 'shell-exo01-exploded.png'), fullPage: true });
   await page.locator('#stage-assembled').click();
-  checks.push('EXO-01 Blender model toggles smoothly between 3-color (15 parts) and monochrome (5 parts) previews & exports.');
+  checks.push('EXO-01 Blender model toggles smoothly between 3-color (18 parts) and monochrome (6 parts) previews & exports.');
 
   // Switch preset & X-Ray view
   await page.locator('[data-preset="owl-crest"]').click();

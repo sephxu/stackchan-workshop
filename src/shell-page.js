@@ -355,8 +355,8 @@ async function rebuildScene() {
       };
       state.currentAssembly = { parts: loaded.parts };
       const note = state.printMode === 'monochrome'
-        ? 'Blender 实模 · 单色 5 件分体打印 · 两侧乐高孔弹性插销 + 脚甲燕尾榫 · 敞开后背'
-        : 'Blender 实模 · 3 色 15 件（AMS/分色打印）· 两侧乐高孔弹性插销 + 脚甲燕尾榫 · 敞开后背';
+        ? 'Blender 实模 · 单色 6 件分体打印 · 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插'
+        : 'Blender 实模 · 3 色 18 件（AMS/分色打印）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插';
       mountSceneParts({
         parts: loaded.parts,
         report: loaded.headValidation,

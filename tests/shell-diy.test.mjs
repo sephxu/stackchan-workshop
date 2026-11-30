@@ -103,12 +103,12 @@ test('Blender EXO-01 multicolor & monochrome 3MF assets parse with exact parts, 
   const monoBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-monochrome.3mf'));
 
   const multiParts = await parse3MFParts(multiBytes);
-  assert.equal(multiParts.length, 15, 'multicolor 3MF should preserve 15 modular colored objects');
+  assert.equal(multiParts.length, 18, 'multicolor 3MF should preserve 18 modular colored objects');
   const uniqueColors = new Set(multiParts.map(p => p.color));
   assert.deepEqual([...uniqueColors].sort(), ['#2B2F36', '#C6F836', '#DDD4C5']);
 
   const monoParts = await parse3MFParts(monoBytes);
-  assert.equal(monoParts.length, 5, 'monochrome 3MF should preserve 5 printable modular assemblies');
+  assert.equal(monoParts.length, 6, 'monochrome 3MF should preserve 6 printable modular assemblies');
   assert.equal(new Set(monoParts.map(p => p.color)).size, 1);
 
   const meta = JSON.parse(readFileSync(resolve(dir, 'exo01-blender-meta.json'), 'utf8'));
@@ -131,8 +131,11 @@ test('Blender EXO-01 multicolor & monochrome 3MF assets parse with exact parts, 
   multiParts.forEach(p => p.geometry.dispose());
   monoParts.forEach(p => p.geometry.dispose());
 
-  // Verified official StackChan-MainBody.stl LEGO hole specs
+  // Verified official StackChan-MainBody.stl & StackChan-Base.stl LEGO hole specs
   assert.deepEqual(K151_SPECS.legoHolesMm.fromBackList, [11.8, 19.8, 27.8]);
   assert.equal(K151_SPECS.legoHolesMm.diameter, 4.8);
   assert.equal(K151_SPECS.legoHolesMm.countersinkDiameter, 6.1);
+  assert.deepEqual(K151_SPECS.baseLegoHolesMm.xOffsets, [-16.0, 16.0]);
+  assert.deepEqual(K151_SPECS.baseLegoHolesMm.zOffsets, [-24.0, 24.0]);
+  assert.equal(K151_SPECS.baseLegoHolesMm.diameter, 4.85);
 });
