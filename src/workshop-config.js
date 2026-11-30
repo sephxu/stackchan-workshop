@@ -8,6 +8,13 @@ export const ACTIVITY = Object.freeze({
   yawDegrees: [-20, 20], pitchDegrees: [10, 30],
 });
 
+export const HOST_FIRMWARE = Object.freeze({
+  officialFlashUrl: 'https://stack-chan.github.io/stack-chan/web/flash/',
+  officialDocsUrl: 'https://github.com/stack-chan/stack-chan/blob/v2.1.0/firmware/docs/flashing-firmware.md',
+  extendedRepoUrl: 'https://github.com/sephxu/stackchan-workshop/tree/main/firmware/face-tracking',
+  validationDocUrl: 'https://github.com/sephxu/stackchan-workshop/blob/main/docs/device-validation.md',
+});
+
 export const TEMPLATES = Object.freeze({
   grok: { name: 'Grok Bot', archive: `./downloads/grok/grok.xsa?release=${ACTIVITY.id}`, source: `./downloads/grok/grok-template.zip?release=${ACTIVITY.id}`, onboard: false,
     idea: '黑色正圆团，两只白色胶囊眼，无嘴。保留简洁轮廓，为四种心情设计不同眼神。' },

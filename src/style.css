@@ -113,4 +113,9 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:27px
 .shell-3d-bar select{min-height:32px;padding:4px 8px;border:1px solid #cdd1c6;border-radius:6px;background:#fff;font-size:11px}
 .shell-3d-bar a{font-size:11px;color:var(--ink);text-decoration:underline}
 .takeaway .secondary{background:transparent;color:#fff;border-color:#4b5047}
+.device-host-bar{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f7f8f4;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px}
+.device-host-bar[data-highlight="true"]{border-color:#151714;background:#f0f6dc}
+.device-host-bar>span{color:var(--muted);font-weight:500}
+.device-host-links{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+.device-host-links a{color:var(--ink);font-weight:600;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:1000px){.shell-workbench{grid-template-columns:minmax(0,1fr)}.shell-check-list{grid-template-columns:minmax(0,1fr)}}

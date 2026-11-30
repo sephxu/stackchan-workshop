@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { K151_SPECS } from './shell-spec.js';
 import { buildExo01AssemblyParts, EXO01_COLORS } from './shell-exo01.js';
+import { grokFrame, eyeContour } from '../mods/grok/grok-geometry.js';
 
 export const SHELL_DEFAULTS = Object.freeze({
   preset: 'cat-slipon',
@@ -707,44 +708,45 @@ function buildSingleShellBody(rawConfig = {}) {
   return { geometry, envelope: env };
 }
 
-function createOwlScreenTexture() {
+function drawContour(ctx, contour) {
+  ctx.beginPath();
+  for (const [op, ...pts] of contour) {
+    if (op === 'M') ctx.moveTo(pts[0], pts[1]);
+    else if (op === 'L') ctx.lineTo(pts[0], pts[1]);
+    else if (op === 'C') ctx.bezierCurveTo(pts[0], pts[1], pts[2], pts[3], pts[4], pts[5]);
+    else if (op === 'Z') ctx.closePath();
+  }
+  ctx.fill();
+}
+
+function createGrokScreenTexture() {
   if (typeof document === 'undefined') return null;
   const canvas = document.createElement('canvas');
-  canvas.width = 320;
-  canvas.height = 240;
+  canvas.width = 640;
+  canvas.height = 480;
   const ctx = canvas.getContext('2d');
   if (!ctx) return null;
-  ctx.fillStyle = '#53dff0';
-  ctx.fillRect(0, 0, 320, 240);
-  // Cute dark rounded owl silhouette matching workshop mascot
-  ctx.fillStyle = '#18242b';
-  ctx.beginPath();
-  ctx.roundRect(44, 24, 232, 192, 54);
-  ctx.fill();
-  // Asymmetric expressive cyan eyes
-  ctx.fillStyle = '#6cf0ff';
-  ctx.beginPath();
-  ctx.ellipse(122, 118, 36, 20, -0.15, 0, Math.PI * 2);
-  ctx.fill();
-  ctx.beginPath();
-  ctx.ellipse(202, 110, 38, 22, -0.12, 0, Math.PI * 2);
-  ctx.fill();
-  // Pupils looking slightly right-up
-  ctx.fillStyle = '#18242b';
-  ctx.beginPath();
-  ctx.arc(136, 114, 11, 0, Math.PI * 2);
-  ctx.arc(216, 106, 12, 0, Math.PI * 2);
-  ctx.fill();
-  // Tiny beak
-  ctx.fillStyle = '#6cf0ff';
-  ctx.beginPath();
-  ctx.moveTo(156, 134);
-  ctx.lineTo(170, 140);
-  ctx.lineTo(158, 154);
-  ctx.closePath();
-  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, 640, 480);
+
+  // Render authentic Grok Bot looking up-right using the MOD's spherical-gaze vector geometry
+  const frame = grokFrame('idle', 0, 0, { x: 0.78, y: -0.62 });
+  ctx.save();
+  ctx.scale(2, 2);
+  ctx.translate(160, 120);
+  ctx.scale(1.06, 1.06);
+  ctx.translate(-160, -132);
+  ctx.fillStyle = '#000000';
+  drawContour(ctx, frame.body);
+  ctx.fillStyle = '#ffffff';
+  for (const eye of frame.eyes) {
+    drawContour(ctx, eyeContour(eye));
+  }
+  ctx.restore();
+
   const tex = new THREE.CanvasTexture(canvas);
   tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
   return tex;
 }
 
@@ -756,10 +758,10 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
 
   const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc8c2b7, roughness: 0.56, metalness: 0.04 });
   const frontMat = new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.08 });
-  const screenTex = createOwlScreenTexture();
+  const screenTex = createGrokScreenTexture();
   const screenMat = screenTex
     ? new THREE.MeshBasicMaterial({ map: screenTex })
-    : new THREE.MeshStandardMaterial({ color: 0x3ecae0, roughness: 0.25 });
+    : new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.25 });
   const touchMat = new THREE.MeshStandardMaterial({ color: 0x454c56, roughness: 0.48 });
   const baseMat = new THREE.MeshStandardMaterial({ color: 0x858b94, roughness: 0.58 });
   const portMat = new THREE.MeshStandardMaterial({ color: 0xd9dee6, roughness: 0.3, metalness: 0.6 });

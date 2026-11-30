@@ -1,4 +1,4 @@
-import { ACTIVITY, TEMPLATES } from './workshop-config.js';
+import { ACTIVITY, HOST_FIRMWARE, TEMPLATES } from './workshop-config.js';
 import { TEMPLATE_REPOSITORY, TEMPLATE_VERSION, TEMPLATE_DOWNLOADS } from './template-resources.js';
 
 function downloads(key, label) {
@@ -20,7 +20,9 @@ export const DIY_SOURCES = [
   {label:'能力接口类型定义',url:'https://github.com/stack-chan/stack-chan/blob/v2.1.0/firmware/host/app/capabilities.ts'},
   {label:'浏览器构建、兼容与安装',url:'https://github.com/stack-chan/stack-chan/blob/v2.1.0/web/editor/README.md'},
   {label:'官方编译器与模拟器',url:'https://stack-chan.github.io/stack-chan/web/'},
-  {label:'Host / MOD 与设备安装',url:'https://github.com/stack-chan/stack-chan/blob/v2.1.0/firmware/docs/flashing-firmware.md'},
+  {label:'官方 Host 一键网页刷入（v2.1.0）',url:HOST_FIRMWARE.officialFlashUrl},
+  {label:'工坊扩展 Host（人脸跟随 / 轻晃 / 短触）',url:HOST_FIRMWARE.extendedRepoUrl},
+  {label:'Host / MOD 与设备安装',url:HOST_FIRMWARE.officialDocsUrl},
   {label:'图片角色与精灵分层',url:'https://github.com/stack-chan/stack-chan/blob/v2.1.0/firmware/docs/0002-image-face.md'},
 ];
 

@@ -32,6 +32,7 @@ export function mountDeviceInstall({ getRecord }) {
     $('device-follow-check').hidden = !TEMPLATES[current.character]?.onboard;
     $('device-info').textContent = `ESP32-S3 · SDK ${ACTIVITY.sdk} / Host API ${ACTIVITY.hostApi} · XS ${ACTIVITY.xs}`;
     $('device-log').textContent = '';
+    if ($('device-host-bar')) $('device-host-bar').dataset.highlight = 'false';
     $('device-install').textContent = '连接并刷入';
     setBusy(false);
     stage(navigator.serial ? '等待连接兼容的 Stack-chan 设备。仅刷入当前 MOD，刷写期间设备暂不可交互。' : '请在桌面 Chrome / Edge 中连接设备。');
@@ -66,6 +67,7 @@ export function mountDeviceInstall({ getRecord }) {
             : '通用兼容 Host（无原生跟随扩展）';
           $('device-info').textContent = `${firmware.version} · xs ${(partition.size/1024).toFixed(0)} KiB · ${hostNote}`;
           $('device-follow-check').hidden = !(TEMPLATES[snapshot.character]?.onboard && accepted.extendedHost);
+          if ($('device-host-bar') && !accepted.extendedHost) $('device-host-bar').dataset.highlight = 'true';
         },
         onLog(line) { $('device-log').textContent = ($('device-log').textContent + line + '\n').split('\n').slice(-50).join('\n'); },
         onPrompt(message) { $('device-log').textContent += message + '\n'; },
@@ -81,6 +83,9 @@ export function mountDeviceInstall({ getRecord }) {
           : /[\u4e00-\u9fff]/.test(error.message) ? error.message : '连接或写入失败，请重试或交维护人员处理。';
       stage(error.name === 'NotFoundError' ? '已取消连接，未写入 MOD。' : '安装未完成：' + message);
       $('device-status').dataset.stage = 'error';
+      if ($('device-host-bar') && /基础固件|パーティション|Host/.test(error.message)) {
+        $('device-host-bar').dataset.highlight = 'true';
+      }
       $('device-log').textContent += '\n' + error.message + '\n未自动更新基础固件。若屏幕没有恢复，请按设备复位键后重试，或交维护人员处理。';
     } finally {
       setBusy(false); $('device-progress').hidden = true;

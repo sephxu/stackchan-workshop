@@ -95,7 +95,7 @@ try{
   await page.locator('#copy-prompt').click();await page.waitForFunction(()=>document.querySelector('#copy-label').textContent==='已复制');
   const clipboard=await page.evaluate(()=>navigator.clipboard.readText());
   for(const text of ['蓝色猫','./blue-cat.gif','四状态不是平台硬性格式','manifest.json','WASM','源码','https://github.com/stack-chan/stack-chan'])assert.ok(clipboard.includes(text),text);
-  assert.equal(await page.locator('#source-list a').count(),7);await page.screenshot({path:resolve(out,'05-diy.png'),fullPage:true});
+  assert.equal(await page.locator('#source-list a').count(),9);await page.screenshot({path:resolve(out,'05-diy.png'),fullPage:true});
   await page.reload();assert.equal(await page.locator('#idea').inputValue(),'一只会眨眼的蓝色猫');
   await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:()=>Promise.reject(new Error('test clipboard denial'))}}));
   await page.locator('#copy-prompt').click();assert.ok(await page.locator('#copy-error').isVisible());assert.ok(await page.locator('#agent-prompt').isVisible());
