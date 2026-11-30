@@ -401,8 +401,7 @@ async function inflateRawBytes(compressed) {
   return new Uint8Array(inflateRawSync(compressed));
 }
 
-// Parse standard .3mf (single or multi-object) into a merged THREE.BufferGeometry.
-export async function parse3MF(input) {
+async function extract3MFModelXml(input) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 
@@ -443,26 +442,93 @@ export async function parse3MF(input) {
   }
 
   if (!modelBytes) throw new Error('3MF 包中未找到 3D .model 网格文件。');
-  const xml = decoder.decode(modelBytes);
+  return decoder.decode(modelBytes);
+}
+
+function parseMeshBlockPositions(block) {
+  const vertices = [];
+  const vRegex = /<vertex\s+[^>]*x="([^"]+)"[^>]*y="([^"]+)"[^>]*z="([^"]+)"/g;
+  let m;
+  while ((m = vRegex.exec(block)) !== null) {
+    vertices.push(Number(m[1]), Number(m[2]), Number(m[3]));
+  }
+  const positions = [];
+  const tRegex = /<triangle\s+[^>]*v1="(\d+)"[^>]*v2="(\d+)"[^>]*v3="(\d+)"/g;
+  while ((m = tRegex.exec(block)) !== null) {
+    for (const idx of [Number(m[1]), Number(m[2]), Number(m[3])]) {
+      const base = idx * 3;
+      if (base + 2 >= vertices.length) throw new Error('3MF 三角形索引越界。');
+      positions.push(vertices[base], vertices[base + 1], vertices[base + 2]);
+    }
+  }
+  return positions;
+}
+
+// Parse standard .3mf preserving each named <object> and its <basematerials> color.
+export async function parse3MFParts(input) {
+  const xml = await extract3MFModelXml(input);
+
+  const materials = [];
+  const baseRegex = /<base\s+([^>]+)\/?>/g;
+  let bm;
+  while ((bm = baseRegex.exec(xml)) !== null) {
+    const attrs = bm[1];
+    const nameMatch = attrs.match(/\bname="([^"]*)"/);
+    const colorMatch = attrs.match(/\bdisplaycolor="(#[0-9a-fA-F]{6})[0-9a-fA-F]{0,2}"/);
+    materials.push({
+      name: nameMatch ? nameMatch[1] : `Material-${materials.length + 1}`,
+      color: colorMatch ? colorMatch[1].toUpperCase() : '#D8D1C5',
+    });
+  }
+
+  const parts = [];
+  const objRegex = /<object\s+([^>]*)>([\s\S]*?)<\/object>/g;
+  let om;
+  while ((om = objRegex.exec(xml)) !== null) {
+    const attrs = om[1];
+    const body = om[2];
+    const meshMatch = body.match(/<mesh>[\s\S]*?<\/mesh>/);
+    if (!meshMatch) continue;
+    const positions = parseMeshBlockPositions(meshMatch[0]);
+    if (positions.length < 9) continue;
+
+    const idMatch = attrs.match(/\bid="([^"]*)"/);
+    const nameMatch = attrs.match(/\bname="([^"]*)"/);
+    const pindexMatch = attrs.match(/\bpindex="(\d+)"/);
+    const matIdx = pindexMatch ? Number(pindexMatch[1]) : 0;
+    const mat = materials[matIdx] || { name: 'Default', color: '#D8D1C5' };
+
+    const geometry = new THREE.BufferGeometry();
+    geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));
+    geometry.computeVertexNormals();
+    geometry.computeBoundingBox();
+    geometry.computeBoundingSphere();
+
+    parts.push({
+      id: idMatch ? idMatch[1] : String(parts.length + 1),
+      name: nameMatch ? nameMatch[1] : `Part-${parts.length + 1}`,
+      color: mat.color,
+      materialName: mat.name,
+      geometry,
+    });
+  }
+
+  if (parts.length === 0) {
+    const geometry = await parse3MF(input);
+    return [{ id: '1', name: 'Model', color: materials[0]?.color || '#D8D1C5', materialName: materials[0]?.name || 'Default', geometry }];
+  }
+  return parts;
+}
+
+// Parse standard .3mf (single or multi-object) into a merged THREE.BufferGeometry.
+export async function parse3MF(input) {
+  const xml = await extract3MFModelXml(input);
   const positions = [];
 
   // Parse each <mesh> block independently so multi-object 3MF vertex indices stay scoped to their mesh!
   const meshBlocks = xml.match(/<mesh>[\s\S]*?<\/mesh>/g) || [xml];
   for (const block of meshBlocks) {
-    const vertices = [];
-    const vRegex = /<vertex\s+[^>]*x="([^"]+)"[^>]*y="([^"]+)"[^>]*z="([^"]+)"/g;
-    let m;
-    while ((m = vRegex.exec(block)) !== null) {
-      vertices.push(Number(m[1]), Number(m[2]), Number(m[3]));
-    }
-    const tRegex = /<triangle\s+[^>]*v1="(\d+)"[^>]*v2="(\d+)"[^>]*v3="(\d+)"/g;
-    while ((m = tRegex.exec(block)) !== null) {
-      for (const idx of [Number(m[1]), Number(m[2]), Number(m[3])]) {
-        const base = idx * 3;
-        if (base + 2 >= vertices.length) throw new Error('3MF 三角形索引越界。');
-        positions.push(vertices[base], vertices[base + 1], vertices[base + 2]);
-      }
-    }
+    positions.push(...parseMeshBlockPositions(block));
   }
 
   if (positions.length < 9) throw new Error('3MF 模型中未解析到有效三角形。');

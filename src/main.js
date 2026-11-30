@@ -11,6 +11,7 @@ import {
   MeshStandardMaterial,
 } from 'three';
 import { buildShellAssembly, SHELL_PRESETS } from './shell-geometry.js';
+import { loadBlenderExo01 } from './shell-assets.js';
 import { grokFrame, eyeContour } from '../mods/grok/grok-geometry.js';
 import { kunkunFrame } from '../mods/kunkun/kunkun-geometry.js';
 import { inspectModArchive, MAX_MOD_BYTES } from './mod-archive.js';
@@ -38,9 +39,13 @@ let view = 'hd';
 let shellPreset = 'none';
 let shellOverlayGroup = null;
 let bootsOverlayGroup = null;
+let shellOverlaySeq = 0;
 let initialViewOverride = new URLSearchParams(location.search).get('view');
 const initialShellParam = new URLSearchParams(location.search).get('shell');
-if (initialShellParam && SHELL_PRESETS[initialShellParam]) {
+const initialColorMode = new URLSearchParams(location.search).get('colorMode');
+if (initialShellParam === 'exo-01' && initialColorMode === 'monochrome') {
+  shellPreset = 'exo-01-mono';
+} else if (initialShellParam === 'exo-01-mono' || (initialShellParam && SHELL_PRESETS[initialShellParam])) {
   shellPreset = initialShellParam;
 }
 let downloadUrl;
@@ -198,37 +203,62 @@ function disposeShellOverlay() {
   bootsOverlayGroup = null;
 }
 
-function applyShellOverlay() {
+async function applyShellOverlay() {
+  const seq = ++shellOverlaySeq;
   disposeShellOverlay();
   if (!engine?.scene?.headGroup) return;
-  if (shellPreset === 'none' || !SHELL_PRESETS[shellPreset]) {
+  const isExoMulti = shellPreset === 'exo-01';
+  const isExoMono = shellPreset === 'exo-01-mono';
+  const presetKey = isExoMono ? 'exo-01' : shellPreset;
+  if (presetKey === 'none' || !SHELL_PRESETS[presetKey]) {
     engine.scene.camera.position.set(26, 15, 148);
     engine.scene.controls?.update();
     return;
   }
-  const preset = SHELL_PRESETS[shellPreset];
-  const assembly = buildShellAssembly({ preset: preset.id });
+
+  let parts = null;
+  let fallbackColor = SHELL_PRESETS[presetKey].color;
+  if (isExoMulti || isExoMono) {
+    try {
+      const loaded = await loadBlenderExo01(isExoMono ? 'monochrome' : 'multicolor');
+      if (seq !== shellOverlaySeq || !engine?.scene?.headGroup) {
+        loaded.parts.forEach(p => p.geometry.dispose());
+        return;
+      }
+      parts = loaded.parts;
+      if (isExoMono) fallbackColor = '#E5E1D8';
+    } catch {
+      if (seq !== shellOverlaySeq || !engine?.scene?.headGroup) return;
+    }
+  }
+
+  if (!parts) {
+    const assembly = buildShellAssembly({ preset: presetKey });
+    parts = assembly.parts;
+    assembly.headGeometry.dispose();
+    assembly.geometry.dispose();
+  }
+
   const headGrp = new Group();
   headGrp.name = 'workshop-diy-shell-head';
   const bootsGrp = new Group();
   bootsGrp.name = 'workshop-diy-shell-boots';
 
-  for (const part of assembly.parts) {
-    const isAccent = /accent/i.test(part.id || '');
-    const isFrame = /frame/i.test(part.id || '');
+  for (const part of parts) {
+    const isAccent = !isExoMono && (/accent|lime/i.test(part.id || '') || /lime/i.test(part.materialName || ''));
+    const isFrame = !isExoMono && (/frame/i.test(part.id || '') || /gunmetal|frame/i.test(part.materialName || ''));
+    const hex = isExoMono ? fallbackColor : (part.color || fallbackColor);
     const material = new MeshStandardMaterial({
-      color: new Color(part.color || preset.color),
-      roughness: isAccent ? 0.3 : isFrame ? 0.44 : 0.54,
+      color: new Color(hex),
+      roughness: isAccent ? 0.28 : isFrame ? 0.42 : 0.52,
       metalness: isFrame ? 0.24 : 0.04,
-      emissive: isAccent ? new Color(part.color) : new Color(0x000000),
-      emissiveIntensity: isAccent ? 0.2 : 0,
+      emissive: isAccent ? new Color(hex) : new Color(0x000000),
+      emissiveIntensity: isAccent ? 0.22 : 0,
     });
     const mesh = new Mesh(part.geometry, material);
     if (part.group === 'boots') bootsGrp.add(mesh);
     else headGrp.add(mesh);
   }
-  assembly.headGeometry.dispose();
-  assembly.geometry.dispose();
 
   headGrp.position.set(0, 0, -2.0);
   engine.scene.headGroup.add(headGrp);

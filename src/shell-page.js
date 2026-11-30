@@ -4,13 +4,19 @@ import {
   SHELL_PRESETS,
   buildReferenceK151Group,
   buildShellAssembly,
+  mergeGeometries,
   normalizeShellConfig,
 } from './shell-geometry.js';
 import {
   exportBambu3MF,
   exportBinarySTL,
-  parseShellFile,
+  parse3MFParts,
+  parseSTL,
 } from './shell-codec.js';
+import {
+  loadBlenderExo01,
+  loadBlenderExo01MonoStl,
+} from './shell-assets.js';
 import { validateShellGeometry } from './shell-validator.js';
 import {
   SHELL_DIY_DEFAULTS,
@@ -23,9 +29,12 @@ const $ = id => document.getElementById(id);
 const state = {
   config: normalizeShellConfig({ preset: 'cat-slipon' }),
   viewMode: 'assembled', // 'assembled' | 'exploded' | 'xray'
-  uploaded: null, // { name, geometry }
+  printMode: 'multicolor', // 'multicolor' | 'monochrome'
+  uploaded: null, // { name, parts, validationGeometry }
   currentAssembly: null,
   currentReport: null,
+  blenderAsset: null, // { mode, fileName, raw3mfBytes, headValidation }
+  renderSeq: 0,
 };
 
 const canvas = $('shell-viewport');
@@ -71,7 +80,7 @@ scene.add(contentGroup);
 // Default front-left 3/4 view frames the entire head, twin antennas, left side IO & mecha boots with clean margin
 function resetCamera() {
   if (state.viewMode === 'exploded') {
-    camera.position.set(-152, 74, 232);
+    camera.position.set(-156, 76, 238);
     controls.target.set(0, -4, 0);
   } else {
     camera.position.set(-116, 42, 178);
@@ -128,6 +137,16 @@ function disposeAssembly(assembly) {
   assembly.geometry?.dispose();
 }
 
+function disposeUploaded(uploaded) {
+  if (!uploaded) return;
+  uploaded.parts?.forEach(p => p.geometry?.dispose());
+  uploaded.validationGeometry?.dispose();
+}
+
+function isBlenderExo01Active() {
+  return !state.uploaded && state.config.preset === 'exo-01';
+}
+
 function syncFormFromConfig() {
   const cfg = state.config;
   $('shell-accessory').value = cfg.accessory;
@@ -145,8 +164,23 @@ function syncFormFromConfig() {
   $('opt-lego-pins').checked = cfg.legoRetentionPins;
   $('opt-visor-brim').checked = cfg.visorBrim;
 
+  for (const btn of document.querySelectorAll('#print-mode-switch button')) {
+    const active = btn.dataset.printMode === state.printMode;
+    btn.classList.toggle('active', active);
+    btn.setAttribute('aria-pressed', String(active));
+  }
+
   for (const sw of document.querySelectorAll('.swatch')) {
     sw.classList.toggle('active', sw.dataset.color.toLowerCase() === cfg.color.toLowerCase());
+  }
+
+  const dlLabel = $('download-3mf-label');
+  if (dlLabel) {
+    if (isBlenderExo01Active()) {
+      dlLabel.textContent = state.printMode === 'monochrome' ? '导出单色 .3mf' : '导出多色 .3mf';
+    } else {
+      dlLabel.textContent = '导出 .3mf';
+    }
   }
 
   const locked = Boolean(state.uploaded);
@@ -203,50 +237,34 @@ function renderReport(report) {
   }
 }
 
-function makePartMaterial(part, xray) {
-  const isAccent = /accent/i.test(part.id || '') || /lime/i.test(part.materialName || '');
-  const isFrame = /frame/i.test(part.id || '') || /gunmetal/i.test(part.materialName || '');
+function makePartMaterial(part, xray, mono) {
+  if (mono) {
+    return new THREE.MeshStandardMaterial({
+      color: new THREE.Color(state.config.color),
+      roughness: 0.52,
+      metalness: 0.03,
+      transparent: xray,
+      opacity: xray ? 0.52 : 1,
+    });
+  }
+  const isAccent = /accent|lime/i.test(part.id || '') || /lime/i.test(part.materialName || '');
+  const isFrame = /frame/i.test(part.id || '') || /gunmetal|frame/i.test(part.materialName || '');
+  const hex = part.color || state.config.color;
   return new THREE.MeshStandardMaterial({
-    color: new THREE.Color(part.color || state.config.color),
-    roughness: isAccent ? 0.3 : isFrame ? 0.42 : 0.54,
-    metalness: isFrame ? 0.25 : 0.04,
-    emissive: isAccent ? new THREE.Color(part.color) : new THREE.Color(0x000000),
-    emissiveIntensity: isAccent ? 0.22 : 0,
+    color: new THREE.Color(hex),
+    roughness: isAccent ? 0.28 : isFrame ? 0.42 : 0.52,
+    metalness: isFrame ? 0.24 : 0.04,
+    emissive: isAccent ? new THREE.Color(hex) : new THREE.Color(0x000000),
+    emissiveIntensity: isAccent ? 0.24 : 0,
     transparent: xray,
     opacity: xray ? 0.52 : 1,
   });
 }
 
-function rebuildScene() {
+function mountSceneParts({ parts, report, title, specNote }) {
   clearGroup(contentGroup);
-  if (state.currentAssembly) {
-    disposeAssembly(state.currentAssembly);
-    state.currentAssembly = null;
-  }
-
-  let parts;
-  let validationGeometry;
-  let title;
-
-  if (state.uploaded) {
-    const g = state.uploaded.geometry.clone();
-    g.computeBoundingBox();
-    const center = new THREE.Vector3();
-    g.boundingBox.getCenter(center);
-    g.translate(-center.x, -center.y, -center.z);
-    parts = [{ id: 'uploaded', name: state.uploaded.name, group: 'head', color: state.config.color, explode: [0, 0, 0], geometry: g }];
-    validationGeometry = state.uploaded.geometry;
-    title = state.uploaded.name;
-    state.currentAssembly = { parts };
-  } else {
-    const assembly = buildShellAssembly(state.config);
-    state.currentAssembly = assembly;
-    parts = assembly.parts;
-    validationGeometry = assembly.headGeometry;
-    title = SHELL_PRESETS[state.config.preset]?.name ?? '自定义套壳';
-  }
-
   $('shell-title').textContent = title;
+  $('shell-spec-note').textContent = specNote;
   $('uploaded-preset').hidden = !state.uploaded;
   $('shell-clear-upload').hidden = !state.uploaded;
 
@@ -258,10 +276,6 @@ function rebuildScene() {
     btn.setAttribute('aria-pressed', String(active));
   }
 
-  const report = validateShellGeometry(validationGeometry, {
-    orientation: 'back-down',
-    checkSideIoGeometry: !state.uploaded,
-  });
   state.currentReport = report;
   renderReport(report);
 
@@ -270,21 +284,22 @@ function rebuildScene() {
 
   const isXray = state.viewMode === 'xray';
   const isExploded = state.viewMode === 'exploded';
+  const isMono = state.printMode === 'monochrome';
 
   for (const part of parts) {
     const displayGeo = part.geometry.clone();
-    const mat = makePartMaterial(part, isXray);
+    const mat = makePartMaterial(part, isXray, isMono);
     const mesh = new THREE.Mesh(displayGeo, mat);
     if (isExploded && Array.isArray(part.explode)) {
       mesh.position.set(part.explode[0], part.explode[1], part.explode[2]);
     }
     contentGroup.add(mesh);
 
-    // Subtle crisp edge highlight only in xray mode or single-color shells
-    if (isXray || parts.length === 1) {
+    // Subtle edge highlight in xray mode or monochrome single-filament preview so sculpted facets read crisply
+    if (isXray || isMono || parts.length === 1) {
       const edges = new THREE.LineSegments(
-        new THREE.EdgesGeometry(displayGeo, 32),
-        new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: isXray ? 0.16 : 0.08 }),
+        new THREE.EdgesGeometry(displayGeo, 30),
+        new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: isXray ? 0.16 : isMono ? 0.1 : 0.08 }),
       );
       edges.position.copy(mesh.position);
       contentGroup.add(edges);
@@ -295,9 +310,78 @@ function rebuildScene() {
   studioUrl.searchParams.set('view', '3d');
   if (!state.uploaded && SHELL_PRESETS[state.config.preset]) {
     studioUrl.searchParams.set('shell', state.config.preset);
+    studioUrl.searchParams.set('colorMode', state.printMode);
   }
   $('open-in-studio').href = studioUrl.href;
   updatePrompt();
+}
+
+async function rebuildScene() {
+  const seq = ++state.renderSeq;
+  if (state.currentAssembly) {
+    disposeAssembly(state.currentAssembly);
+    state.currentAssembly = null;
+  }
+  state.blenderAsset = null;
+
+  if (state.uploaded) {
+    const clonedParts = state.uploaded.parts.map(p => ({ ...p, geometry: p.geometry.clone() }));
+    const report = validateShellGeometry(state.uploaded.validationGeometry, {
+      orientation: 'back-down',
+      checkSideIoGeometry: false,
+    });
+    state.currentAssembly = { parts: clonedParts };
+    mountSceneParts({
+      parts: clonedParts,
+      report,
+      title: state.uploaded.name,
+      specNote: '已导入外部模型 · 可切换多色/单色视图与干涉透视检查',
+    });
+    return;
+  }
+
+  if (isBlenderExo01Active()) {
+    try {
+      const loaded = await loadBlenderExo01(state.printMode);
+      if (seq !== state.renderSeq) {
+        loaded.parts.forEach(p => p.geometry.dispose());
+        return;
+      }
+      state.blenderAsset = {
+        mode: loaded.mode,
+        fileName: loaded.fileName,
+        raw3mfBytes: loaded.raw3mfBytes,
+        headValidation: loaded.headValidation,
+      };
+      state.currentAssembly = { parts: loaded.parts };
+      const note = state.printMode === 'monochrome'
+        ? 'Blender 实模 · 单色 5 件分体打印 · 两侧乐高孔弹性插销 + 脚甲燕尾榫 · 敞开后背'
+        : 'Blender 实模 · 3 色 15 件（AMS/分色打印）· 两侧乐高孔弹性插销 + 脚甲燕尾榫 · 敞开后背';
+      mountSceneParts({
+        parts: loaded.parts,
+        report: loaded.headValidation,
+        title: SHELL_PRESETS['exo-01'].name,
+        specNote: note,
+      });
+      return;
+    } catch {
+      if (seq !== state.renderSeq) return;
+      // Graceful fallback to parametric EXO-01 if asset fetch is unavailable
+    }
+  }
+
+  const assembly = buildShellAssembly(state.config);
+  state.currentAssembly = assembly;
+  const report = validateShellGeometry(assembly.headGeometry, {
+    orientation: 'back-down',
+    checkSideIoGeometry: true,
+  });
+  mountSceneParts({
+    parts: assembly.parts,
+    report,
+    title: SHELL_PRESETS[state.config.preset]?.name ?? '自定义套壳',
+    specNote: '原生壳叠加套壳 · 正对屏幕左侧标红/银/绿为电源键、USB-C 与 PIN 口',
+  });
 }
 
 function setViewMode(mode) {
@@ -317,6 +401,16 @@ for (const id of ['assembled', 'exploded', 'xray']) {
   $('stage-' + id)?.addEventListener('click', () => setViewMode(id));
 }
 
+for (const btn of document.querySelectorAll('#print-mode-switch button')) {
+  btn.addEventListener('click', () => {
+    const next = btn.dataset.printMode === 'monochrome' ? 'monochrome' : 'multicolor';
+    if (next === state.printMode) return;
+    state.printMode = next;
+    syncFormFromConfig();
+    rebuildScene();
+  });
+}
+
 $('shell-reset-camera').addEventListener('click', resetCamera);
 
 for (const btn of document.querySelectorAll('#preset-switch button')) {
@@ -327,7 +421,7 @@ for (const btn of document.querySelectorAll('#preset-switch button')) {
       return;
     }
     if (state.uploaded) {
-      state.uploaded.geometry.dispose();
+      disposeUploaded(state.uploaded);
       state.uploaded = null;
     }
     state.config = normalizeShellConfig({ preset: key });
@@ -363,6 +457,10 @@ $('shell-form').addEventListener('change', onFormInput);
 for (const sw of document.querySelectorAll('.swatch')) {
   sw.addEventListener('click', () => {
     state.config.color = sw.dataset.color;
+    // When clicking a filament swatch on multi-color EXO-01, immediately switch to monochrome preview in that filament color
+    if (isBlenderExo01Active() && state.printMode === 'multicolor') {
+      state.printMode = 'monochrome';
+    }
     syncFormFromConfig();
     rebuildScene();
   });
@@ -375,9 +473,37 @@ $('shell-file-input').addEventListener('change', async event => {
   if (!file) return;
   try {
     const bytes = new Uint8Array(await file.arrayBuffer());
-    const geometry = await parseShellFile(file.name, bytes);
-    if (state.uploaded) state.uploaded.geometry.dispose();
-    state.uploaded = { name: file.name, geometry };
+    const lower = file.name.toLowerCase();
+    let rawParts;
+    if (lower.endsWith('.3mf')) {
+      rawParts = await parse3MFParts(bytes);
+    } else if (lower.endsWith('.stl')) {
+      rawParts = [{ id: 'uploaded', name: file.name, color: state.config.color, geometry: parseSTL(bytes) }];
+    } else {
+      throw new Error('仅支持 .stl 或 .3mf 三维模型文件。');
+    }
+
+    // Center uploaded parts cleanly together in the preview viewport
+    const box = new THREE.Box3();
+    for (const p of rawParts) {
+      p.geometry.computeBoundingBox();
+      box.union(p.geometry.boundingBox);
+    }
+    const center = new THREE.Vector3();
+    box.getCenter(center);
+    const centeredParts = rawParts.map(p => {
+      const g = p.geometry.clone();
+      g.translate(-center.x, -center.y, -center.z);
+      return { ...p, group: /boot/i.test(p.name) ? 'boots' : 'head', explode: [0, 0, 0], geometry: g };
+    });
+
+    const headOnly = rawParts.filter(p => !/boot/i.test(p.name));
+    const valSource = headOnly.length > 0 ? headOnly : rawParts;
+    const validationGeometry = mergeGeometries(valSource.map(p => p.geometry));
+    rawParts.forEach(p => p.geometry.dispose());
+
+    disposeUploaded(state.uploaded);
+    state.uploaded = { name: file.name, parts: centeredParts, validationGeometry };
     syncFormFromConfig();
     rebuildScene();
   } catch (error) {
@@ -387,10 +513,8 @@ $('shell-file-input').addEventListener('change', async event => {
 });
 
 $('shell-clear-upload').addEventListener('click', () => {
-  if (state.uploaded) {
-    state.uploaded.geometry.dispose();
-    state.uploaded = null;
-  }
+  disposeUploaded(state.uploaded);
+  state.uploaded = null;
   state.config = normalizeShellConfig({ preset: 'cat-slipon' });
   syncFormFromConfig();
   rebuildScene();
@@ -411,19 +535,37 @@ function currentBaseFilename() {
   if (state.uploaded) {
     return state.uploaded.name.replace(/\.(stl|3mf)$/i, '') + '-k151';
   }
-  return `stackchan-k151-${state.config.preset}`;
+  const suffix = state.printMode === 'monochrome' ? '-monochrome' : '';
+  return `stackchan-k151-${state.config.preset}${suffix}`;
 }
 
-$('download-stl').addEventListener('click', () => {
+$('download-stl').addEventListener('click', async () => {
+  if (state.blenderAsset) {
+    try {
+      const stl = await loadBlenderExo01MonoStl();
+      triggerDownload(stl.bytes, stl.fileName, 'model/stl');
+      return;
+    } catch {
+      // Fallback below
+    }
+  }
   if (!state.currentAssembly?.parts?.length) return;
   const bytes = exportBinarySTL(state.currentAssembly.parts, { orientation: 'back-down' });
   triggerDownload(bytes, `${currentBaseFilename()}.stl`, 'model/stl');
 });
 
 $('download-3mf').addEventListener('click', () => {
+  if (state.blenderAsset?.raw3mfBytes) {
+    triggerDownload(state.blenderAsset.raw3mfBytes, state.blenderAsset.fileName, 'model/3mf');
+    return;
+  }
   if (!state.currentAssembly?.parts?.length) return;
   const name = currentBaseFilename();
-  const bytes = exportBambu3MF(state.currentAssembly.parts, {
+  const isMono = state.printMode === 'monochrome';
+  const exportParts = isMono
+    ? state.currentAssembly.parts.map(p => ({ ...p, color: state.config.color, materialName: 'SingleColor' }))
+    : state.currentAssembly.parts;
+  const bytes = exportBambu3MF(exportParts, {
     name,
     mode: 'slip-on',
     orientation: 'back-down',
@@ -481,9 +623,14 @@ for (const source of SHELL_DIY_SOURCES) {
   $('shell-source-list').append(link);
 }
 
-const urlPreset = new URLSearchParams(location.search).get('preset');
+const searchParams = new URLSearchParams(location.search);
+const urlPreset = searchParams.get('preset');
 if (urlPreset && SHELL_PRESETS[urlPreset]) {
   state.config = normalizeShellConfig({ preset: urlPreset });
+}
+const urlColorMode = searchParams.get('colorMode');
+if (urlColorMode === 'monochrome' || urlColorMode === 'multicolor') {
+  state.printMode = urlColorMode;
 }
 
 syncFormFromConfig();

@@ -115,7 +115,14 @@
               <input type="range" id="shell-acc-height" min="8" max="24" step="0.5" value="16.5">
             </div>
           </div>
-          <div class="swatch-row" role="group" aria-label="外观预览色">
+          <div class="field">
+            <label>打印版本</label>
+            <div class="view-tabs print-mode-tabs" id="print-mode-switch" role="group" aria-label="打印配色版本">
+              <button type="button" id="mode-multicolor" data-print-mode="multicolor" class="active" aria-pressed="true">多色版</button>
+              <button type="button" id="mode-monochrome" data-print-mode="monochrome" aria-pressed="false">单色版</button>
+            </div>
+          </div>
+          <div class="swatch-row" role="group" aria-label="单色耗材预览色">
             <button type="button" class="swatch active" data-color="#f4f2ec" style="background:#f4f2ec" aria-label="哑光白"></button>
             <button type="button" class="swatch" data-color="#d8e0c8" style="background:#d8e0c8" aria-label="鼠尾草绿"></button>
             <button type="button" class="swatch" data-color="#ddf65c" style="background:#ddf65c" aria-label="工坊黄绿"></button>
@@ -139,7 +146,7 @@
       <div class="download-actions">
         <a id="open-in-studio" class="source-link" href="./?view=3d&shell=cat-slipon">在创作台 3D 联动预览</a>
         <button type="button" id="download-stl" class="secondary">下载 .stl</button>
-        <button type="button" id="download-3mf" class="primary download">导出 .3mf<svg class="icon" aria-hidden="true"><use href="#download"></use></svg></button>
+        <button type="button" id="download-3mf" class="primary download"><span id="download-3mf-label">导出 .3mf</span><svg class="icon" aria-hidden="true"><use href="#download"></use></svg></button>
       </div>
     </section>
 

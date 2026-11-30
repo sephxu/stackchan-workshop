@@ -1,8 +1,10 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as THREE from 'three';
-import { buildShellGeometry, SHELL_PRESETS } from '../src/shell-geometry.js';
-import { exportBambu3MF, exportBinarySTL, parse3MF, parseSTL } from '../src/shell-codec.js';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+import { buildShellGeometry, mergeGeometries, SHELL_PRESETS } from '../src/shell-geometry.js';
+import { exportBambu3MF, exportBinarySTL, parse3MF, parse3MFParts, parseSTL } from '../src/shell-codec.js';
 import { validateShellGeometry } from '../src/shell-validator.js';
 import { makeShellDiyPrompt } from '../src/shell-diy-guide.js';
 import { K151_SPECS } from '../src/shell-spec.js';
@@ -93,4 +95,44 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
     assert.ok(prompt.includes(needle), `missing "${needle}" in prompt`);
   }
   assert.doesNotMatch(prompt, /\/Users\/|127\.0\.0\.1|localhost/);
+});
+
+test('Blender EXO-01 multicolor & monochrome 3MF assets parse with exact parts, colors, and verified K151 LEGO clearance', async () => {
+  const dir = resolve(process.cwd(), 'public/downloads/shells');
+  const multiBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-multicolor.3mf'));
+  const monoBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-monochrome.3mf'));
+
+  const multiParts = await parse3MFParts(multiBytes);
+  assert.equal(multiParts.length, 15, 'multicolor 3MF should preserve 15 modular colored objects');
+  const uniqueColors = new Set(multiParts.map(p => p.color));
+  assert.deepEqual([...uniqueColors].sort(), ['#2B2F36', '#C6F836', '#DDD4C5']);
+
+  const monoParts = await parse3MFParts(monoBytes);
+  assert.equal(monoParts.length, 5, 'monochrome 3MF should preserve 5 printable modular assemblies');
+  assert.equal(new Set(monoParts.map(p => p.color)).size, 1);
+
+  const meta = JSON.parse(readFileSync(resolve(dir, 'exo01-blender-meta.json'), 'utf8'));
+  const [ox, oy, oz] = meta.previewOffsetThree;
+  const headGeos = multiParts
+    .filter(p => !/boot/i.test(p.name))
+    .map(p => {
+      const g = p.geometry.clone();
+      g.rotateX(-Math.PI / 2);
+      g.translate(ox, oy, oz);
+      return g;
+    });
+  const headMerged = mergeGeometries(headGeos);
+  const report = validateShellGeometry(headMerged, { orientation: 'back-down', checkSideIoGeometry: true });
+  assert.equal(report.status, 'pass');
+  assert.equal(report.sideIoBlockedTris, 0);
+
+  headGeos.forEach(g => g.dispose());
+  headMerged.dispose();
+  multiParts.forEach(p => p.geometry.dispose());
+  monoParts.forEach(p => p.geometry.dispose());
+
+  // Verified official StackChan-MainBody.stl LEGO hole specs
+  assert.deepEqual(K151_SPECS.legoHolesMm.fromBackList, [11.8, 19.8, 27.8]);
+  assert.equal(K151_SPECS.legoHolesMm.diameter, 4.8);
+  assert.equal(K151_SPECS.legoHolesMm.countersinkDiameter, 6.1);
 });

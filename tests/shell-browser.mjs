@@ -4,7 +4,7 @@ import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { upstreamWeb, workspaceRoot } from '../scripts/paths.mjs';
-import { parse3MF, parseSTL } from '../src/shell-codec.js';
+import { parse3MF, parse3MFParts, parseSTL } from '../src/shell-codec.js';
 import { validateShellGeometry } from '../src/shell-validator.js';
 
 const { chromium } = createRequire(resolve(upstreamWeb, 'package.json'))('playwright-core');
@@ -49,6 +49,52 @@ try {
   assert.equal(await page.locator('#shell-status-text').innerText(), '校验通过');
   const dAssembled = await canvasDigest(page.locator('#shell-viewport'));
   assert.ok(dAssembled.len > 4000, '3D viewport must render non-blank WebGL frame');
+
+  // Switch to Blender EXO-01 multicolor vs monochrome preview & export
+  await page.locator('[data-preset="exo-01"]').click();
+  await page.waitForFunction(() => document.querySelector('#shell-spec-note')?.textContent.includes('Blender 实模'), undefined, { timeout: 15000 });
+  await page.waitForTimeout(450);
+  assert.equal(await page.locator('#shell-status-text').innerText(), '校验通过');
+  assert.equal(await page.locator('#download-3mf-label').innerText(), '导出多色 .3mf');
+  const dExoMulti = await canvasDigest(page.locator('#shell-viewport'));
+  assert.notEqual(dExoMulti.hash, dAssembled.hash, 'EXO-01 multicolor Blender model must update viewport');
+  await page.screenshot({ path: resolve(out, 'shell-exo01-multicolor.png'), fullPage: true });
+
+  const dlExoMultiPromise = page.waitForEvent('download');
+  await page.locator('#download-3mf').click();
+  const dlExoMulti = await dlExoMultiPromise;
+  const savedExoMulti = resolve(out, dlExoMulti.suggestedFilename());
+  await dlExoMulti.saveAs(savedExoMulti);
+  const exoMultiParts = await parse3MFParts(readFileSync(savedExoMulti));
+  assert.equal(exoMultiParts.length, 15, 'Downloaded EXO-01 multicolor 3MF must have 15 colored parts');
+  assert.equal(new Set(exoMultiParts.map(p => p.color)).size, 3);
+  exoMultiParts.forEach(p => p.geometry.dispose());
+
+  // Switch to monochrome version & verify visual change + monochrome export
+  await page.locator('#mode-monochrome').click();
+  await page.waitForFunction(() => document.querySelector('#shell-spec-note')?.textContent.includes('单色 5 件'), undefined, { timeout: 15000 });
+  await page.waitForTimeout(450);
+  assert.equal(await page.locator('#download-3mf-label').innerText(), '导出单色 .3mf');
+  const dExoMono = await canvasDigest(page.locator('#shell-viewport'));
+  assert.notEqual(dExoMono.hash, dExoMulti.hash, 'Switching EXO-01 to monochrome must update rendered 3D colors');
+  await page.screenshot({ path: resolve(out, 'shell-exo01-monochrome.png'), fullPage: true });
+
+  const dlExoMonoPromise = page.waitForEvent('download');
+  await page.locator('#download-3mf').click();
+  const dlExoMono = await dlExoMonoPromise;
+  const savedExoMono = resolve(out, dlExoMono.suggestedFilename());
+  await dlExoMono.saveAs(savedExoMono);
+  const exoMonoParts = await parse3MFParts(readFileSync(savedExoMono));
+  assert.equal(exoMonoParts.length, 5, 'Downloaded EXO-01 monochrome 3MF must have 5 printable assemblies');
+  exoMonoParts.forEach(p => p.geometry.dispose());
+
+  // Switch back to multicolor & exploded view to verify LEGO split-pins + dovetail boots
+  await page.locator('#mode-multicolor').click();
+  await page.locator('#stage-exploded').click();
+  await page.waitForTimeout(450);
+  await page.screenshot({ path: resolve(out, 'shell-exo01-exploded.png'), fullPage: true });
+  await page.locator('#stage-assembled').click();
+  checks.push('EXO-01 Blender model toggles smoothly between 3-color (15 parts) and monochrome (5 parts) previews & exports.');
 
   // Switch preset & X-Ray view
   await page.locator('[data-preset="owl-crest"]').click();
@@ -108,15 +154,16 @@ try {
   await page.setViewportSize({ width: 1360, height: 1000 });
 
   // Jump to main studio 3D view with shell overlay attached to live WASM Stack-chan
-  await page.locator('[data-preset="owl-crest"]').click();
+  await page.locator('[data-preset="exo-01"]').click();
+  await page.waitForFunction(() => document.querySelector('#shell-spec-note')?.textContent.includes('Blender 实模'), undefined, { timeout: 15000 });
   await page.locator('#open-in-studio').click();
   await page.waitForFunction(() => document.querySelector('#runtime-badge')?.dataset.status === 'ready', undefined, { timeout: 45000 });
-  await page.waitForTimeout(600);
+  await page.waitForTimeout(800);
   assert.equal(await page.locator('#view-3d').getAttribute('aria-pressed'), 'true');
-  assert.equal(await page.locator('#studio-shell-select').inputValue(), 'owl-crest');
+  assert.equal(await page.locator('#studio-shell-select').inputValue(), 'exo-01');
   assert.ok(await page.locator('#shell-3d-bar').isVisible());
   await page.screenshot({ path: resolve(out, 'studio-3d-with-shell.png'), fullPage: true });
-  checks.push('Main studio 3D simulator mounts DIY shell directly onto live WASM Stack-chan head.');
+  checks.push('Main studio 3D simulator mounts Blender EXO-01 shell directly onto live WASM Stack-chan head and boots.');
 
   assert.deepEqual(errors, []);
   writeFileSync(resolve(out, 'shell-browser-results.json'), JSON.stringify({

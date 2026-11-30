@@ -43,12 +43,18 @@ export const K151_SPECS = Object.freeze({
     clearYMin: -18.0,
     clearYMax: 14.0,
   }),
+  // Verified directly from official StackChan-MainBody.stl (54 x 46.7 x 54 mm):
+  // 3 symmetric LEGO Technic bores per side, Ø4.80mm inner bore, Ø6.10mm outer countersink,
+  // 4.4mm bore depth, 10.00mm below top edge, 8.00mm pitch at 11.80 / 19.80 / 27.80 mm from rear wall.
   legoHolesMm: Object.freeze({
     countPerSide: 3,
     diameter: 4.8,
+    countersinkDiameter: 6.1,
+    boreDepth: 4.4,
     pinDiameter: 4.65,
     fromTop: 10.0,
-    fromBack: 16.9,
+    fromBack: 11.8,
+    fromBackList: Object.freeze([11.8, 19.8, 27.8]),
     pitch: 8.0,
   }),
   weightBudgetG: Object.freeze({
