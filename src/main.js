@@ -10,7 +10,7 @@ import {
   Mesh,
   MeshStandardMaterial,
 } from 'three';
-import { buildShellGeometry, SHELL_PRESETS } from './shell-geometry.js';
+import { buildShellAssembly, SHELL_PRESETS } from './shell-geometry.js';
 import { grokFrame, eyeContour } from '../mods/grok/grok-geometry.js';
 import { kunkunFrame } from '../mods/kunkun/kunkun-geometry.js';
 import { inspectModArchive, MAX_MOD_BYTES } from './mod-archive.js';
@@ -37,6 +37,7 @@ let generation = 0;
 let view = 'hd';
 let shellPreset = 'none';
 let shellOverlayGroup = null;
+let bootsOverlayGroup = null;
 let initialViewOverride = new URLSearchParams(location.search).get('view');
 const initialShellParam = new URLSearchParams(location.search).get('shell');
 if (initialShellParam && SHELL_PRESETS[initialShellParam]) {
@@ -185,13 +186,16 @@ function fail(error) {
 }
 
 function disposeShellOverlay() {
-  if (!shellOverlayGroup) return;
-  shellOverlayGroup.removeFromParent();
-  shellOverlayGroup.traverse(obj => {
-    if (obj.geometry) obj.geometry.dispose();
-    if (obj.material) obj.material.dispose();
-  });
+  for (const grp of [shellOverlayGroup, bootsOverlayGroup]) {
+    if (!grp) continue;
+    grp.removeFromParent();
+    grp.traverse(obj => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) obj.material.dispose();
+    });
+  }
   shellOverlayGroup = null;
+  bootsOverlayGroup = null;
 }
 
 function applyShellOverlay() {
@@ -203,25 +207,40 @@ function applyShellOverlay() {
     return;
   }
   const preset = SHELL_PRESETS[shellPreset];
-  const { geometry } = buildShellGeometry({ preset: preset.id });
-  const group = new Group();
-  group.name = 'workshop-diy-shell';
-  const material = new MeshStandardMaterial({
-    color: new Color(preset.color),
-    roughness: 0.48,
-    metalness: 0.04,
-  });
-  const mesh = new Mesh(geometry, material);
-  const edges = new LineSegments(
-    new EdgesGeometry(geometry, 25),
-    new LineBasicMaterial({ color: 0x151714, transparent: true, opacity: 0.16 }),
-  );
-  // Align with simulator headGroup where face front sits around Z=+29.6mm
-  group.position.set(0, 0, -2.0);
-  group.add(mesh, edges);
-  engine.scene.headGroup.add(group);
-  shellOverlayGroup = group;
-  engine.scene.camera.position.set(30, 22, 182);
+  const assembly = buildShellAssembly({ preset: preset.id });
+  const headGrp = new Group();
+  headGrp.name = 'workshop-diy-shell-head';
+  const bootsGrp = new Group();
+  bootsGrp.name = 'workshop-diy-shell-boots';
+
+  for (const part of assembly.parts) {
+    const isAccent = /accent/i.test(part.id || '');
+    const isFrame = /frame/i.test(part.id || '');
+    const material = new MeshStandardMaterial({
+      color: new Color(part.color || preset.color),
+      roughness: isAccent ? 0.3 : isFrame ? 0.44 : 0.54,
+      metalness: isFrame ? 0.24 : 0.04,
+      emissive: isAccent ? new Color(part.color) : new Color(0x000000),
+      emissiveIntensity: isAccent ? 0.2 : 0,
+    });
+    const mesh = new Mesh(part.geometry, material);
+    if (part.group === 'boots') bootsGrp.add(mesh);
+    else headGrp.add(mesh);
+  }
+  assembly.headGeometry.dispose();
+  assembly.geometry.dispose();
+
+  headGrp.position.set(0, 0, -2.0);
+  engine.scene.headGroup.add(headGrp);
+  shellOverlayGroup = headGrp;
+
+  if (bootsGrp.children.length && engine.scene.feetGroup) {
+    bootsGrp.position.set(0, 1.2, -5.0);
+    engine.scene.feetGroup.add(bootsGrp);
+    bootsOverlayGroup = bootsGrp;
+  }
+
+  engine.scene.camera.position.set(-44, 22, 206);
   engine.scene.controls?.update();
 }
 

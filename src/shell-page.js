@@ -3,7 +3,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import {
   SHELL_PRESETS,
   buildReferenceK151Group,
-  buildShellGeometry,
+  buildShellAssembly,
   normalizeShellConfig,
 } from './shell-geometry.js';
 import {
@@ -22,41 +22,61 @@ const $ = id => document.getElementById(id);
 
 const state = {
   config: normalizeShellConfig({ preset: 'cat-slipon' }),
-  viewMode: 'assembled', // 'assembled' | 'xray'
+  viewMode: 'assembled', // 'assembled' | 'exploded' | 'xray'
   uploaded: null, // { name, geometry }
-  currentGeometry: null,
+  currentAssembly: null,
   currentReport: null,
 };
 
 const canvas = $('shell-viewport');
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0xf8f9f6);
+scene.background = new THREE.Color(0xf3f4f0);
 
-const camera = new THREE.PerspectiveCamera(34, 1, 0.5, 1200);
+const camera = new THREE.PerspectiveCamera(32, 1, 0.5, 1200);
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, preserveDrawingBuffer: true });
 renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.06;
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
 controls.dampingFactor = 0.08;
-controls.minDistance = 65;
+controls.minDistance = 75;
 controls.maxDistance = 420;
 
-scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa4b2, 1.9));
-const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-keyLight.position.set(85, 110, 120);
+// Soft studio three-point lighting for crisp industrial product form
+scene.add(new THREE.HemisphereLight(0xfffdf8, 0x7b8390, 1.55));
+const keyLight = new THREE.DirectionalLight(0xfffcf5, 2.2);
+keyLight.position.set(-90, 120, 140);
 scene.add(keyLight);
-const fillLight = new THREE.DirectionalLight(0xdce8ff, 1.0);
-fillLight.position.set(-90, 40, -70);
+const fillLight = new THREE.DirectionalLight(0xdbe8ff, 1.15);
+fillLight.position.set(110, 50, 90);
 scene.add(fillLight);
+const rimLight = new THREE.DirectionalLight(0xffffff, 0.9);
+rimLight.position.set(20, 90, -120);
+scene.add(rimLight);
+
+// Subtle ground contact disc for grounded studio presentation
+const ground = new THREE.Mesh(
+  new THREE.CircleGeometry(78, 48),
+  new THREE.MeshBasicMaterial({ color: 0xe3e5de, transparent: true, opacity: 0.7 }),
+);
+ground.rotation.x = -Math.PI / 2;
+ground.position.y = -46.2;
+scene.add(ground);
 
 const contentGroup = new THREE.Group();
 scene.add(contentGroup);
 
-// Default camera looks from front-left-top so the user sees the screen + left-side CoreS3 IO (power, USB-C, PIN)
+// Default front-left 3/4 view frames the entire head, twin antennas, left side IO & mecha boots with clean margin
 function resetCamera() {
-  camera.position.set(-96, 46, 122);
-  controls.target.set(0, 0, 0);
+  if (state.viewMode === 'exploded') {
+    camera.position.set(-152, 74, 232);
+    controls.target.set(0, -4, 0);
+  } else {
+    camera.position.set(-116, 42, 178);
+    controls.target.set(0, -4, 0);
+  }
   controls.update();
 }
 
@@ -99,6 +119,13 @@ function clearGroup(group) {
       }
     });
   }
+}
+
+function disposeAssembly(assembly) {
+  if (!assembly) return;
+  assembly.parts?.forEach(p => p.geometry?.dispose());
+  assembly.headGeometry?.dispose();
+  assembly.geometry?.dispose();
 }
 
 function syncFormFromConfig() {
@@ -160,7 +187,7 @@ function renderReport(report) {
   }
 
   $('hud-dims').textContent = `${report.boundsMm.x} × ${report.boundsMm.y} × ${report.boundsMm.z} mm`;
-  $('hud-weight').textContent = `约 ${report.estimatedWeightG} g`;
+  $('hud-weight').textContent = `头部负载约 ${report.estimatedWeightG} g`;
 
   const list = $('shell-check-list');
   list.replaceChildren();
@@ -176,24 +203,49 @@ function renderReport(report) {
   }
 }
 
+function makePartMaterial(part, xray) {
+  const isAccent = /accent/i.test(part.id || '') || /lime/i.test(part.materialName || '');
+  const isFrame = /frame/i.test(part.id || '') || /gunmetal/i.test(part.materialName || '');
+  return new THREE.MeshStandardMaterial({
+    color: new THREE.Color(part.color || state.config.color),
+    roughness: isAccent ? 0.3 : isFrame ? 0.42 : 0.54,
+    metalness: isFrame ? 0.25 : 0.04,
+    emissive: isAccent ? new THREE.Color(part.color) : new THREE.Color(0x000000),
+    emissiveIntensity: isAccent ? 0.22 : 0,
+    transparent: xray,
+    opacity: xray ? 0.52 : 1,
+  });
+}
+
 function rebuildScene() {
   clearGroup(contentGroup);
-  if (state.currentGeometry && !state.uploaded) {
-    state.currentGeometry.dispose();
+  if (state.currentAssembly) {
+    disposeAssembly(state.currentAssembly);
+    state.currentAssembly = null;
   }
 
-  let geometry;
+  let parts;
+  let validationGeometry;
   let title;
+
   if (state.uploaded) {
-    geometry = state.uploaded.geometry.clone();
+    const g = state.uploaded.geometry.clone();
+    g.computeBoundingBox();
+    const center = new THREE.Vector3();
+    g.boundingBox.getCenter(center);
+    g.translate(-center.x, -center.y, -center.z);
+    parts = [{ id: 'uploaded', name: state.uploaded.name, group: 'head', color: state.config.color, explode: [0, 0, 0], geometry: g }];
+    validationGeometry = state.uploaded.geometry;
     title = state.uploaded.name;
+    state.currentAssembly = { parts };
   } else {
-    const built = buildShellGeometry(state.config);
-    geometry = built.geometry;
+    const assembly = buildShellAssembly(state.config);
+    state.currentAssembly = assembly;
+    parts = assembly.parts;
+    validationGeometry = assembly.headGeometry;
     title = SHELL_PRESETS[state.config.preset]?.name ?? '自定义套壳';
   }
 
-  state.currentGeometry = geometry;
   $('shell-title').textContent = title;
   $('uploaded-preset').hidden = !state.uploaded;
   $('shell-clear-upload').hidden = !state.uploaded;
@@ -206,38 +258,38 @@ function rebuildScene() {
     btn.setAttribute('aria-pressed', String(active));
   }
 
-  const report = validateShellGeometry(geometry, {
+  const report = validateShellGeometry(validationGeometry, {
     orientation: 'back-down',
     checkSideIoGeometry: !state.uploaded,
   });
   state.currentReport = report;
   renderReport(report);
 
-  const shellMat = new THREE.MeshStandardMaterial({
-    color: new THREE.Color(state.config.color),
-    roughness: 0.48,
-    metalness: 0.04,
-    transparent: state.viewMode === 'xray',
-    opacity: state.viewMode === 'xray' ? 0.56 : 1,
-  });
-
   const refGroup = buildReferenceK151Group({ showKeepOut: state.viewMode === 'xray' });
   contentGroup.add(refGroup);
 
-  const displayGeo = geometry.clone();
-  if (state.uploaded) {
-    displayGeo.computeBoundingBox();
-    const center = new THREE.Vector3();
-    displayGeo.boundingBox.getCenter(center);
-    displayGeo.translate(-center.x, -center.y, -center.z);
+  const isXray = state.viewMode === 'xray';
+  const isExploded = state.viewMode === 'exploded';
+
+  for (const part of parts) {
+    const displayGeo = part.geometry.clone();
+    const mat = makePartMaterial(part, isXray);
+    const mesh = new THREE.Mesh(displayGeo, mat);
+    if (isExploded && Array.isArray(part.explode)) {
+      mesh.position.set(part.explode[0], part.explode[1], part.explode[2]);
+    }
+    contentGroup.add(mesh);
+
+    // Subtle crisp edge highlight only in xray mode or single-color shells
+    if (isXray || parts.length === 1) {
+      const edges = new THREE.LineSegments(
+        new THREE.EdgesGeometry(displayGeo, 32),
+        new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: isXray ? 0.16 : 0.08 }),
+      );
+      edges.position.copy(mesh.position);
+      contentGroup.add(edges);
+    }
   }
-  const mesh = new THREE.Mesh(displayGeo, shellMat);
-  contentGroup.add(mesh);
-  const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(displayGeo, 28),
-    new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: 0.14 }),
-  );
-  contentGroup.add(edges);
 
   const studioUrl = new URL('./', document.baseURI);
   studioUrl.searchParams.set('view', '3d');
@@ -250,17 +302,19 @@ function rebuildScene() {
 
 function setViewMode(mode) {
   state.viewMode = mode;
-  for (const id of ['assembled', 'xray']) {
+  for (const id of ['assembled', 'exploded', 'xray']) {
     const btn = $('stage-' + id);
+    if (!btn) continue;
     const active = id === mode;
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
   }
+  resetCamera();
   rebuildScene();
 }
 
-for (const id of ['assembled', 'xray']) {
-  $('stage-' + id).addEventListener('click', () => setViewMode(id));
+for (const id of ['assembled', 'exploded', 'xray']) {
+  $('stage-' + id)?.addEventListener('click', () => setViewMode(id));
 }
 
 $('shell-reset-camera').addEventListener('click', resetCamera);
@@ -361,18 +415,19 @@ function currentBaseFilename() {
 }
 
 $('download-stl').addEventListener('click', () => {
-  if (!state.currentGeometry) return;
-  const bytes = exportBinarySTL(state.currentGeometry, { orientation: 'back-down' });
+  if (!state.currentAssembly?.parts?.length) return;
+  const bytes = exportBinarySTL(state.currentAssembly.parts, { orientation: 'back-down' });
   triggerDownload(bytes, `${currentBaseFilename()}.stl`, 'model/stl');
 });
 
 $('download-3mf').addEventListener('click', () => {
-  if (!state.currentGeometry) return;
+  if (!state.currentAssembly?.parts?.length) return;
   const name = currentBaseFilename();
-  const bytes = exportBambu3MF(state.currentGeometry, {
+  const bytes = exportBambu3MF(state.currentAssembly.parts, {
     name,
     mode: 'slip-on',
     orientation: 'back-down',
+    color: state.config.color,
   });
   triggerDownload(bytes, `${name}.3mf`, 'model/3mf');
 });

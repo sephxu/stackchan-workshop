@@ -3,7 +3,7 @@ import * as THREE from 'three';
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 
-// Normalize geometry to standard 3D-printing millimeter coordinates: XY centered at origin, minZ = 0.
+// Normalize geometry or part list to standard 3D-printing millimeter coordinates: XY centered at origin, minZ = 0.
 export function orientGeometryForPrint(sourceGeometry, { orientation = 'back-down' } = {}) {
   const g = sourceGeometry.index ? sourceGeometry.toNonIndexed() : sourceGeometry.clone();
   if (orientation === 'upright') {
@@ -19,11 +19,41 @@ export function orientGeometryForPrint(sourceGeometry, { orientation = 'back-dow
   return g;
 }
 
-// Export BufferGeometry to standard Binary STL (mm).
-export function exportBinarySTL(sourceGeometry, { orientation = 'back-down', header = 'Stack-chan Workshop K151 DIY Shell (mm)' } = {}) {
-  const g = orientGeometryForPrint(sourceGeometry, { orientation });
-  const pos = g.getAttribute('position');
-  const triCount = Math.floor(pos.count / 3);
+function orientPartsForPrint(parts, { orientation = 'back-down' } = {}) {
+  const cloned = parts.map(part => {
+    const g = part.geometry.index ? part.geometry.toNonIndexed() : part.geometry.clone();
+    if (orientation === 'upright') g.rotateX(Math.PI / 2);
+    g.computeBoundingBox();
+    return { ...part, geometry: g };
+  });
+  const combinedBox = new THREE.Box3();
+  for (const p of cloned) combinedBox.union(p.geometry.boundingBox);
+  const cx = (combinedBox.min.x + combinedBox.max.x) / 2;
+  const cy = (combinedBox.min.y + combinedBox.max.y) / 2;
+  const minZ = combinedBox.min.z;
+  for (const p of cloned) {
+    p.geometry.translate(-cx, -cy, -minZ);
+    p.geometry.computeBoundingBox();
+    p.geometry.computeVertexNormals();
+  }
+  return cloned;
+}
+
+// Export BufferGeometry (or array of { geometry }) to standard Binary STL (mm).
+export function exportBinarySTL(source, { orientation = 'back-down', header = 'Stack-chan Workshop K151 DIY Shell (mm)' } = {}) {
+  let parts;
+  if (Array.isArray(source)) {
+    parts = orientPartsForPrint(source, { orientation });
+  } else {
+    parts = [{ geometry: orientGeometryForPrint(source, { orientation }) }];
+  }
+
+  let triCount = 0;
+  for (const p of parts) {
+    const pos = p.geometry.getAttribute('position');
+    if (pos) triCount += Math.floor(pos.count / 3);
+  }
+
   const buffer = new ArrayBuffer(84 + triCount * 50);
   const view = new DataView(buffer);
   const bytes = new Uint8Array(buffer);
@@ -40,35 +70,39 @@ export function exportBinarySTL(sourceGeometry, { orientation = 'back-down', hea
   const n = new THREE.Vector3();
 
   let offset = 84;
-  for (let i = 0; i < triCount; i++) {
-    const idx = i * 3;
-    a.fromBufferAttribute(pos, idx);
-    b.fromBufferAttribute(pos, idx + 1);
-    c.fromBufferAttribute(pos, idx + 2);
-    ab.subVectors(b, a);
-    ac.subVectors(c, a);
-    n.crossVectors(ab, ac).normalize();
+  for (const p of parts) {
+    const pos = p.geometry.getAttribute('position');
+    const count = pos ? Math.floor(pos.count / 3) : 0;
+    for (let i = 0; i < count; i++) {
+      const idx = i * 3;
+      a.fromBufferAttribute(pos, idx);
+      b.fromBufferAttribute(pos, idx + 1);
+      c.fromBufferAttribute(pos, idx + 2);
+      ab.subVectors(b, a);
+      ac.subVectors(c, a);
+      n.crossVectors(ab, ac).normalize();
 
-    view.setFloat32(offset, n.x, true); offset += 4;
-    view.setFloat32(offset, n.y, true); offset += 4;
-    view.setFloat32(offset, n.z, true); offset += 4;
+      view.setFloat32(offset, n.x, true); offset += 4;
+      view.setFloat32(offset, n.y, true); offset += 4;
+      view.setFloat32(offset, n.z, true); offset += 4;
 
-    view.setFloat32(offset, a.x, true); offset += 4;
-    view.setFloat32(offset, a.y, true); offset += 4;
-    view.setFloat32(offset, a.z, true); offset += 4;
+      view.setFloat32(offset, a.x, true); offset += 4;
+      view.setFloat32(offset, a.y, true); offset += 4;
+      view.setFloat32(offset, a.z, true); offset += 4;
 
-    view.setFloat32(offset, b.x, true); offset += 4;
-    view.setFloat32(offset, b.y, true); offset += 4;
-    view.setFloat32(offset, b.z, true); offset += 4;
+      view.setFloat32(offset, b.x, true); offset += 4;
+      view.setFloat32(offset, b.y, true); offset += 4;
+      view.setFloat32(offset, b.z, true); offset += 4;
 
-    view.setFloat32(offset, c.x, true); offset += 4;
-    view.setFloat32(offset, c.y, true); offset += 4;
-    view.setFloat32(offset, c.z, true); offset += 4;
+      view.setFloat32(offset, c.x, true); offset += 4;
+      view.setFloat32(offset, c.y, true); offset += 4;
+      view.setFloat32(offset, c.z, true); offset += 4;
 
-    view.setUint16(offset, 0, true); offset += 2;
+      view.setUint16(offset, 0, true); offset += 2;
+    }
+    p.geometry.dispose();
   }
 
-  g.dispose();
   return bytes;
 }
 
@@ -143,7 +177,6 @@ function crc32(bytes) {
   return (c ^ 0xffffffff) >>> 0;
 }
 
-// Minimal, zero-dependency ZIP writer (Store method 0) compatible with Bambu Studio & 3MF Core Spec.
 export function buildZipStore(entries) {
   const localChunks = [];
   const centralChunks = [];
@@ -226,16 +259,14 @@ function escapeXml(text) {
     .replaceAll('"', '&quot;');
 }
 
-// Export standard millimeter 3MF model file (import directly into Bambu Studio for slicing & printing).
-export function exportBambu3MF(sourceGeometry, {
-  name = 'StackChan-K151-Shell',
-  mode = 'slip-on',
-  orientation = 'back-down',
-} = {}) {
-  const g = orientGeometryForPrint(sourceGeometry, { orientation });
-  const pos = g.getAttribute('position');
-  const triCount = Math.floor(pos.count / 3);
+function normalizeHexColor(color, fallback = '#D8D1C5') {
+  if (typeof color === 'string' && /^#[0-9a-fA-F]{6}$/.test(color)) return color.toUpperCase();
+  return fallback;
+}
 
+function encodeMeshXml(geometry) {
+  const pos = geometry.getAttribute('position');
+  const triCount = pos ? Math.floor(pos.count / 3) : 0;
   const vertexMap = new Map();
   const vertices = [];
   const triangles = [];
@@ -265,14 +296,48 @@ export function exportBambu3MF(sourceGeometry, {
   const fmt = n => (Math.abs(n) < 1e-6 ? '0' : Number(n.toFixed(4)).toString());
   const vertXml = vertices.map(([x, y, z]) => `          <vertex x="${fmt(x)}" y="${fmt(y)}" z="${fmt(z)}" />`).join('\n');
   const triXml = triangles.map(([v1, v2, v3]) => `          <triangle v1="${v1}" v2="${v2}" v3="${v3}" />`).join('\n');
+  return { vertXml, triXml };
+}
 
-  const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
-<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
-  <metadata name="Title">${escapeXml(name)}</metadata>
-  <metadata name="Designer">Stack-chan Workshop</metadata>
-  <metadata name="Description">M5Stack K151 StackChan DIY Shell (${escapeXml(mode)})</metadata>
-  <resources>
-    <object id="1" name="${escapeXml(name)}" type="model">
+// Export standard millimeter 3MF model file (supports both single BufferGeometry and multi-part colored assemblies).
+// Imports directly into Bambu Studio with preserved per-part object names and material colors for AMS or split printing.
+export function exportBambu3MF(source, {
+  name = 'StackChan-K151-Shell',
+  mode = 'slip-on',
+  orientation = 'back-down',
+  color = '#D8D1C5',
+} = {}) {
+  const rawParts = Array.isArray(source)
+    ? source.filter(p => p?.geometry)
+    : [{ name, color, geometry: source }];
+
+  const orientedParts = orientPartsForPrint(rawParts, { orientation });
+
+  // Deduplicate base materials
+  const colorList = [];
+  const colorToIndex = new Map();
+  for (const part of orientedParts) {
+    const hex = normalizeHexColor(part.color, color);
+    if (!colorToIndex.has(hex)) {
+      colorToIndex.set(hex, colorList.length);
+      colorList.push({ name: part.materialName || hex, hex });
+    }
+  }
+
+  const baseMaterialsXml = colorList
+    .map((m, idx) => `      <base name="${escapeXml(m.name || `Material-${idx + 1}`)}" displaycolor="${m.hex}FF" />`)
+    .join('\n');
+
+  const objectBlocks = [];
+  const buildItems = [];
+  let nextObjId = 2;
+
+  for (const part of orientedParts) {
+    const objId = nextObjId++;
+    const pIndex = colorToIndex.get(normalizeHexColor(part.color, color)) ?? 0;
+    const partName = part.name || `${name}-part-${objId}`;
+    const { vertXml, triXml } = encodeMeshXml(part.geometry);
+    objectBlocks.push(`    <object id="${objId}" name="${escapeXml(partName)}" type="model" pid="1" pindex="${pIndex}">
       <mesh>
         <vertices>
 ${vertXml}
@@ -281,10 +346,24 @@ ${vertXml}
 ${triXml}
         </triangles>
       </mesh>
-    </object>
+    </object>`);
+    buildItems.push(`    <item objectid="${objId}" />`);
+    part.geometry.dispose();
+  }
+
+  const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+  <metadata name="Title">${escapeXml(name)}</metadata>
+  <metadata name="Designer">Stack-chan Workshop</metadata>
+  <metadata name="Description">M5Stack K151 StackChan DIY Shell (${escapeXml(mode)})</metadata>
+  <resources>
+    <basematerials id="1">
+${baseMaterialsXml}
+    </basematerials>
+${objectBlocks.join('\n')}
   </resources>
   <build>
-    <item objectid="1" />
+${buildItems.join('\n')}
   </build>
 </model>
 `;
@@ -302,7 +381,6 @@ ${triXml}
 </Relationships>
 `;
 
-  g.dispose();
   return buildZipStore([
     { name: '[Content_Types].xml', data: contentTypesXml },
     { name: '_rels/.rels', data: relsXml },
@@ -323,7 +401,7 @@ async function inflateRawBytes(compressed) {
   return new Uint8Array(inflateRawSync(compressed));
 }
 
-// Parse standard .3mf (ZIP + 3D/3dmodel.model) into THREE.BufferGeometry.
+// Parse standard .3mf (single or multi-object) into a merged THREE.BufferGeometry.
 export async function parse3MF(input) {
   const bytes = input instanceof Uint8Array ? input : new Uint8Array(input);
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
@@ -366,21 +444,27 @@ export async function parse3MF(input) {
 
   if (!modelBytes) throw new Error('3MF 包中未找到 3D .model 网格文件。');
   const xml = decoder.decode(modelBytes);
-  const vertices = [];
-  const vRegex = /<vertex\s+[^>]*x="([^"]+)"[^>]*y="([^"]+)"[^>]*z="([^"]+)"/g;
-  let m;
-  while ((m = vRegex.exec(xml)) !== null) {
-    vertices.push(Number(m[1]), Number(m[2]), Number(m[3]));
-  }
   const positions = [];
-  const tRegex = /<triangle\s+[^>]*v1="(\d+)"[^>]*v2="(\d+)"[^>]*v3="(\d+)"/g;
-  while ((m = tRegex.exec(xml)) !== null) {
-    for (const idx of [Number(m[1]), Number(m[2]), Number(m[3])]) {
-      const base = idx * 3;
-      if (base + 2 >= vertices.length) throw new Error('3MF 三角形索引越界。');
-      positions.push(vertices[base], vertices[base + 1], vertices[base + 2]);
+
+  // Parse each <mesh> block independently so multi-object 3MF vertex indices stay scoped to their mesh!
+  const meshBlocks = xml.match(/<mesh>[\s\S]*?<\/mesh>/g) || [xml];
+  for (const block of meshBlocks) {
+    const vertices = [];
+    const vRegex = /<vertex\s+[^>]*x="([^"]+)"[^>]*y="([^"]+)"[^>]*z="([^"]+)"/g;
+    let m;
+    while ((m = vRegex.exec(block)) !== null) {
+      vertices.push(Number(m[1]), Number(m[2]), Number(m[3]));
+    }
+    const tRegex = /<triangle\s+[^>]*v1="(\d+)"[^>]*v2="(\d+)"[^>]*v3="(\d+)"/g;
+    while ((m = tRegex.exec(block)) !== null) {
+      for (const idx of [Number(m[1]), Number(m[2]), Number(m[3])]) {
+        const base = idx * 3;
+        if (base + 2 >= vertices.length) throw new Error('3MF 三角形索引越界。');
+        positions.push(vertices[base], vertices[base + 1], vertices[base + 2]);
+      }
     }
   }
+
   if (positions.length < 9) throw new Error('3MF 模型中未解析到有效三角形。');
   const geometry = new THREE.BufferGeometry();
   geometry.setAttribute('position', new THREE.BufferAttribute(new Float32Array(positions), 3));

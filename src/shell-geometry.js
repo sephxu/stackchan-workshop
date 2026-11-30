@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { K151_SPECS } from './shell-spec.js';
-import { buildExo01ArmorParts } from './shell-exo01.js';
+import { buildExo01AssemblyParts, EXO01_COLORS } from './shell-exo01.js';
 
 export const SHELL_DEFAULTS = Object.freeze({
   preset: 'cat-slipon',
@@ -31,9 +31,10 @@ export const SHELL_PRESETS = Object.freeze({
     topTouchCutout: true,
     sideIoCutout: true,
     backGroveCutout: true,
+    openBack: true,
     legoRetentionPins: true,
     visorBrim: false,
-    color: '#d8d1c5',
+    color: EXO01_COLORS.armor,
   }),
   'cat-slipon': Object.freeze({
     id: 'cat-slipon',
@@ -399,8 +400,60 @@ export function computeShellEnvelope(rawConfig = {}) {
   };
 }
 
+// Build full multi-part, multi-color shell assembly (supports modular backless EXO-01 + boots and classic slip-on shells).
+export function buildShellAssembly(rawConfig = {}) {
+  const env = computeShellEnvelope(rawConfig);
+  const cfg = env.config;
+
+  // EXO-01 is a pure modular open-back armor set (Helmet + Left/Right Side Armor + Cheeks + Base Boots)
+  // that clips directly onto K151's native body & LEGO holes without any rear back-plate blocking tilt!
+  if (cfg.accessory === 'exo-01') {
+    const parts = buildExo01AssemblyParts({
+      clearanceMm: cfg.clearanceMm,
+      accH: cfg.accessoryHeightMm,
+      armorColor: cfg.color,
+      legoRetentionPins: cfg.legoRetentionPins,
+      topTouchCutout: cfg.topTouchCutout,
+    });
+    const headParts = parts.filter(p => p.group === 'head');
+    const headGeometry = mergeGeometries(headParts.map(p => p.geometry));
+    const geometry = mergeGeometries(parts.map(p => p.geometry));
+    return { parts, headParts, headGeometry, geometry, envelope: env };
+  }
+
+  const built = buildSingleShellBody(rawConfig);
+  const parts = [{
+    id: 'main-shell',
+    name: `StackChan-K151-${cfg.preset}`,
+    group: 'head',
+    color: cfg.color,
+    materialName: 'Main-Shell',
+    explode: [0, 12, 0],
+    geometry: built.geometry.clone(),
+  }];
+  return {
+    parts,
+    headParts: parts,
+    headGeometry: built.geometry.clone(),
+    geometry: built.geometry,
+    envelope: built.envelope,
+  };
+}
+
 // Build a rounded, slip-on K151 shell with full front-side IO clearance (power button, USB-C, PIN header, speaker).
 export function buildShellGeometry(rawConfig = {}) {
+  const cfg = normalizeShellConfig(rawConfig);
+  if (cfg.accessory === 'exo-01') {
+    const assembly = buildShellAssembly(rawConfig);
+    assembly.parts.forEach(p => p.geometry.dispose());
+    assembly.geometry.dispose();
+    // Return headGeometry for head-load & side-IO validation
+    return { geometry: assembly.headGeometry, envelope: assembly.envelope };
+  }
+  return buildSingleShellBody(rawConfig);
+}
+
+function buildSingleShellBody(rawConfig = {}) {
   const env = computeShellEnvelope(rawConfig);
   const cfg = env.config;
   const w = cfg.wallThicknessMm;
@@ -423,13 +476,9 @@ export function buildShellGeometry(rawConfig = {}) {
   const frontBezelStart = frontZ - frontBezelDepth;
   const touchCutW = cfg.topTouchCutout ? K151_SPECS.topTouchPadMm.width : 0;
 
-  // 1. Rear plate (backZ .. backPlateEnd) with rounded Grove & base USB-C lower window
-  {
+  // 1. Optional rear plate (skipped when backGroveCutout + openBack so tilt never collides)
+  if (!cfg.backGroveCutout) {
     const shape = roundedRectShape(ow, oh, outerR);
-    if (cfg.backGroveCutout) {
-      // Open bottom-center window (38mm wide, from bottom up to Y=-6mm) for dual Grove + base USB-C
-      shape.holes.push(roundedRectPath(38, 22, 3.0, 0, -ih / 2 + 10));
-    }
     const g = new THREE.ExtrudeGeometry(shape, {
       depth: w,
       bevelEnabled: true,
@@ -531,15 +580,7 @@ export function buildShellGeometry(rawConfig = {}) {
   const mountY = halfOH - 0.8;
   const earZ = centerZ - 4; // Seated over the solid MainBody rear section
 
-  if (cfg.accessory === 'exo-01') {
-    parts.push(...buildExo01ArmorParts({
-      outerW: ow,
-      outerH: oh,
-      backZ,
-      frontZ,
-      accH,
-    }));
-  } else if (cfg.accessory === 'cat-ears') {
+  if (cfg.accessory === 'cat-ears') {
     for (const side of [-1, 1]) {
       // Outer cat ear silhouette
       const outerEar = extrudeProfile(
@@ -666,17 +707,61 @@ export function buildShellGeometry(rawConfig = {}) {
   return { geometry, envelope: env };
 }
 
+function createOwlScreenTexture() {
+  if (typeof document === 'undefined') return null;
+  const canvas = document.createElement('canvas');
+  canvas.width = 320;
+  canvas.height = 240;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return null;
+  ctx.fillStyle = '#53dff0';
+  ctx.fillRect(0, 0, 320, 240);
+  // Cute dark rounded owl silhouette matching workshop mascot
+  ctx.fillStyle = '#18242b';
+  ctx.beginPath();
+  ctx.roundRect(44, 24, 232, 192, 54);
+  ctx.fill();
+  // Asymmetric expressive cyan eyes
+  ctx.fillStyle = '#6cf0ff';
+  ctx.beginPath();
+  ctx.ellipse(122, 118, 36, 20, -0.15, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.beginPath();
+  ctx.ellipse(202, 110, 38, 22, -0.12, 0, Math.PI * 2);
+  ctx.fill();
+  // Pupils looking slightly right-up
+  ctx.fillStyle = '#18242b';
+  ctx.beginPath();
+  ctx.arc(136, 114, 11, 0, Math.PI * 2);
+  ctx.arc(216, 106, 12, 0, Math.PI * 2);
+  ctx.fill();
+  // Tiny beak
+  ctx.fillStyle = '#6cf0ff';
+  ctx.beginPath();
+  ctx.moveTo(156, 134);
+  ctx.lineTo(170, 140);
+  ctx.lineTo(158, 154);
+  ctx.closePath();
+  ctx.fill();
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
 // High-clarity K151 StackChan reference model with explicit CoreS3 side IO (power button, USB-C, PIN header),
-// left speaker grille, top 32mm touch pad, 3x LEGO holes and bottom neck clearance.
+// right speaker grille, top 32mm touch pad, 3x LEGO holes and bottom neck clearance.
 export function buildReferenceK151Group({ showKeepOut = false } = {}) {
   const group = new THREE.Group();
   group.name = 'k151-reference';
 
-  const bodyMat = new THREE.MeshStandardMaterial({ color: 0x9aa0a8, roughness: 0.52, metalness: 0.05 });
-  const frontMat = new THREE.MeshStandardMaterial({ color: 0x22262d, roughness: 0.48, metalness: 0.08 });
-  const screenMat = new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.2, metalness: 0.1 });
-  const touchMat = new THREE.MeshStandardMaterial({ color: 0x4b535e, roughness: 0.45 });
-  const baseMat = new THREE.MeshStandardMaterial({ color: 0x7e848d, roughness: 0.58 });
+  const bodyMat = new THREE.MeshStandardMaterial({ color: 0xc8c2b7, roughness: 0.56, metalness: 0.04 });
+  const frontMat = new THREE.MeshStandardMaterial({ color: 0x20242a, roughness: 0.42, metalness: 0.08 });
+  const screenTex = createOwlScreenTexture();
+  const screenMat = screenTex
+    ? new THREE.MeshBasicMaterial({ map: screenTex })
+    : new THREE.MeshStandardMaterial({ color: 0x3ecae0, roughness: 0.25 });
+  const touchMat = new THREE.MeshStandardMaterial({ color: 0x454c56, roughness: 0.48 });
+  const baseMat = new THREE.MeshStandardMaterial({ color: 0x858b94, roughness: 0.58 });
   const portMat = new THREE.MeshStandardMaterial({ color: 0xd9dee6, roughness: 0.3, metalness: 0.6 });
   const btnMat = new THREE.MeshStandardMaterial({ color: 0xe64a19, roughness: 0.45 });
   const pinMat = new THREE.MeshStandardMaterial({ color: 0x2b7a4b, roughness: 0.5 });

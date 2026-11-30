@@ -2,7 +2,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
 import { createHash } from 'node:crypto';
-import { buildShellGeometry, SHELL_PRESETS } from '../src/shell-geometry.js';
+import { buildShellAssembly, SHELL_PRESETS } from '../src/shell-geometry.js';
 import { exportBambu3MF, exportBinarySTL, parseShellFile } from '../src/shell-codec.js';
 import { validateShellGeometry } from '../src/shell-validator.js';
 
@@ -37,11 +37,11 @@ function sha256(bytes) {
   return createHash('sha256').update(bytes).digest('hex');
 }
 
-async function emitOne({ geometry, name, mode, orientation, outDir }) {
+async function emitOne({ parts, headGeometry, name, mode, orientation, outDir, isCustomInput = false }) {
   mkdirSync(outDir, { recursive: true });
-  const stlBytes = exportBinarySTL(geometry, { orientation, header: `StackChan K151 ${name} (${mode}) mm` });
-  const threemfBytes = exportBambu3MF(geometry, { name, mode, orientation });
-  const report = validateShellGeometry(geometry, { orientation, checkSideIoGeometry: !args.input });
+  const stlBytes = exportBinarySTL(parts, { orientation, header: `StackChan K151 ${name} (${mode}) mm` });
+  const threemfBytes = exportBambu3MF(parts, { name, mode, orientation });
+  const report = validateShellGeometry(headGeometry, { orientation, checkSideIoGeometry: !isCustomInput });
 
   const stlPath = resolve(outDir, `${name}.stl`);
   const threemfPath = resolve(outDir, `${name}.3mf`);
@@ -53,6 +53,7 @@ async function emitOne({ geometry, name, mode, orientation, outDir }) {
     name,
     mode,
     orientation,
+    partCount: parts.length,
     status: report.status,
     files: {
       stl: { file: basename(stlPath), bytes: stlBytes.byteLength, sha256: sha256(stlBytes) },
@@ -67,7 +68,8 @@ async function emitOne({ geometry, name, mode, orientation, outDir }) {
     checks: report.checks,
   };
   writeFileSync(reportPath, JSON.stringify(summary, null, 2) + '\n');
-  geometry.dispose();
+  parts.forEach(p => p.geometry.dispose());
+  headGeometry.dispose();
   return summary;
 }
 
@@ -88,17 +90,27 @@ if (args.input) {
   const geometry = await parseShellFile(inputPath, bytes);
   const baseName = args.name || basename(inputPath).replace(/\.(stl|3mf)$/i, '') + '-k151';
   const mode = args.mode || 'slip-on';
-  const result = await emitOne({ geometry, name: baseName, mode, orientation: args.orientation, outDir });
+  const result = await emitOne({
+    parts: [{ name: baseName, color: '#dfd7ca', geometry: geometry.clone() }],
+    headGeometry: geometry,
+    name: baseName,
+    mode,
+    orientation: args.orientation,
+    outDir,
+    isCustomInput: true,
+  });
   console.log(JSON.stringify(result, null, 2));
   if (result.status === 'fail') process.exit(1);
 } else if (args.allPresets) {
   const results = [];
   for (const preset of Object.values(SHELL_PRESETS)) {
-    const { geometry, envelope } = buildShellGeometry({ preset: preset.id });
+    const assembly = buildShellAssembly({ preset: preset.id });
+    assembly.geometry.dispose();
     results.push(await emitOne({
-      geometry,
+      parts: assembly.parts,
+      headGeometry: assembly.headGeometry,
       name: `stackchan-k151-${preset.id}`,
-      mode: envelope.config.mode,
+      mode: assembly.envelope.config.mode,
       orientation: args.orientation,
       outDir,
     }));
@@ -112,12 +124,14 @@ if (args.input) {
   if (args.clearanceMm) overrides.clearanceMm = args.clearanceMm;
   if (args.accessory) overrides.accessory = args.accessory;
   if (args.accessoryHeightMm) overrides.accessoryHeightMm = args.accessoryHeightMm;
-  const { geometry, envelope } = buildShellGeometry(overrides);
-  const name = args.name || `stackchan-k151-${envelope.config.preset}`;
+  const assembly = buildShellAssembly(overrides);
+  assembly.geometry.dispose();
+  const name = args.name || `stackchan-k151-${assembly.envelope.config.preset}`;
   const result = await emitOne({
-    geometry,
+    parts: assembly.parts,
+    headGeometry: assembly.headGeometry,
     name,
-    mode: envelope.config.mode,
+    mode: assembly.envelope.config.mode,
     orientation: args.orientation,
     outDir,
   });
