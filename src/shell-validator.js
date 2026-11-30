@@ -2,12 +2,44 @@ import * as THREE from 'three';
 import { K151_SPECS } from './shell-spec.js';
 import { orientGeometryForPrint } from './shell-codec.js';
 
-// Validate geometry integrity, millimeter scale, K151 structural envelope and estimated servo load.
-// Slicing parameters (supports, plate layout, infill, printer profile) are delegated to Bambu Studio.
+function triangleIntersectsBox(a, b, c, box) {
+  const triBox = new THREE.Box3();
+  triBox.expandByPoint(a);
+  triBox.expandByPoint(b);
+  triBox.expandByPoint(c);
+  if (!triBox.intersectsBox(box)) return false;
+  // Check vertices or centroid inside the keep-out box
+  const centroid = new THREE.Vector3().add(a).add(b).add(c).multiplyScalar(1 / 3);
+  return box.containsPoint(a) || box.containsPoint(b) || box.containsPoint(c) || box.containsPoint(centroid);
+}
+
+// Validate geometry integrity, millimeter scale, K151 slip-on envelope,
+// geometric CoreS3 side-IO clearance (power button, USB-C, PIN header) and servo load.
 export function validateShellGeometry(sourceGeometry, {
-  mode = 'slip-on',
   orientation = 'back-down',
+  checkSideIoGeometry = false,
 } = {}) {
+  const posRaw = sourceGeometry.getAttribute('position');
+  let sideIoBlockedTris = 0;
+
+  if (checkSideIoGeometry && posRaw) {
+    // CoreS3 right-side IO keep-out box in head-centered coordinates (power button, USB-C, PIN header)
+    const ioBox = new THREE.Box3(
+      new THREE.Vector3(K151_SPECS.headMm.width / 2 - 0.2, K151_SPECS.coreS3SideIoMm.clearYMin + 2.0, K151_SPECS.coreS3SideIoMm.zMin + 1.0),
+      new THREE.Vector3(K151_SPECS.headMm.width / 2 + 6.0, K151_SPECS.coreS3SideIoMm.clearYMax - 2.0, K151_SPECS.coreS3SideIoMm.zMax - 1.5),
+    );
+    const a = new THREE.Vector3();
+    const b = new THREE.Vector3();
+    const c = new THREE.Vector3();
+    const count = Math.floor(posRaw.count / 3);
+    for (let i = 0; i < count; i++) {
+      a.fromBufferAttribute(posRaw, i * 3);
+      b.fromBufferAttribute(posRaw, i * 3 + 1);
+      c.fromBufferAttribute(posRaw, i * 3 + 2);
+      if (triangleIntersectsBox(a, b, c, ioBox)) sideIoBlockedTris++;
+    }
+  }
+
   const g = orientGeometryForPrint(sourceGeometry, { orientation });
   const pos = g.getAttribute('position');
   const triCount = pos ? Math.floor(pos.count / 3) : 0;
@@ -86,7 +118,6 @@ export function validateShellGeometry(sourceGeometry, {
 
   // 2. Unit & scale sanity (mm)
   const maxDim = Math.max(boundsMm.x, boundsMm.y, boundsMm.z);
-  const minDim = Math.min(boundsMm.x, boundsMm.y, boundsMm.z);
   if (maxDim < 20 || maxDim > 220) {
     checks.push({
       id: 'units',
@@ -103,47 +134,46 @@ export function validateShellGeometry(sourceGeometry, {
     });
   }
 
-  // 3. K151 structural envelope fit
-  const sorted = [boundsMm.x, boundsMm.y, boundsMm.z].sort((u, v) => u - v);
-  if (mode === 'slip-on') {
-    const wideEnough = boundsMm.x >= K151_SPECS.headMm.width + 1.5;
-    const tooLarge = maxDim > 135;
+  // 3. K151 slip-on envelope fit
+  const wideEnough = boundsMm.x >= K151_SPECS.headMm.width + 1.5;
+  const tooLarge = maxDim > 135;
+  checks.push({
+    id: 'k151-fit',
+    status: !wideEnough ? 'fail' : tooLarge ? 'warn' : 'pass',
+    label: 'K151 叠加套壳包络',
+    detail: !wideEnough
+      ? `宽度 ${boundsMm.x} mm 小于原生壳 54.0 mm 加壁厚所需包络，无法套入。`
+      : tooLarge
+        ? `最大尺寸 ${maxDim} mm 偏大，请确认 Y 轴抬头/低头不与底座碰撞。`
+        : `外宽 ${boundsMm.x} mm 贴合原生壳 54.0 mm，处于安全包络内。`,
+  });
+
+  // 4. CoreS3 side IO clearance (when evaluated in head coordinates)
+  if (checkSideIoGeometry) {
     checks.push({
-      id: 'k151-fit',
-      status: !wideEnough ? 'fail' : tooLarge ? 'warn' : 'pass',
-      label: 'K151 套壳包络',
-      detail: !wideEnough
-        ? `宽度 ${boundsMm.x} mm 小于原机 54.0 mm 加壁厚所需包络，无法直接套入。`
-        : tooLarge
-          ? `最大尺寸 ${maxDim} mm 偏大，请确认 Y 轴抬头/低头不与底座碰撞。`
-          : `外宽 ${boundsMm.x} mm 覆盖 K151 原机 54.0 mm 头部，处于安全包络内。`,
-    });
-  } else {
-    const matchesBody = sorted[0] >= 36 && boundsMm.x >= 50 && boundsMm.x <= 120;
-    checks.push({
-      id: 'k151-fit',
-      status: matchesBody ? 'pass' : 'warn',
-      label: 'K151 替换壳基准',
-      detail: matchesBody
-        ? `匹配 StackChan-MainBody (54×46.7×54 mm) 替换尺寸量级，需实机核对 CoreS3 卡扣与舵机安装位。`
-        : `当前尺寸 ${boundsMm.x}×${boundsMm.y}×${boundsMm.z} mm 与官方 MainBody (54×46.7×54 mm) 差异较大，请核对安装位。`,
+      id: 'side-io',
+      status: sideIoBlockedTris > 0 ? 'fail' : 'pass',
+      label: '屏幕侧边接口避让',
+      detail: sideIoBlockedTris > 0
+        ? `检测到 ${sideIoBlockedTris} 个面片侵入右侧电源键 / USB-C / PIN 口禁区，请开启侧边避让。`
+        : '前段 15mm 侧边通道完全避让电源键、USB-C 口与 PIN 扩展口。',
     });
   }
 
-  // 4. Servo weight budget
+  // 5. Servo weight budget
   if (estimatedWeightG > K151_SPECS.weightBudgetG.hardWarningMax) {
     checks.push({
       id: 'weight',
       status: 'warn',
       label: '舵机负载预估',
-      detail: `预估约 ${estimatedWeightG} g（${volumeCm3} cm³），超过建议上限 ${K151_SPECS.weightBudgetG.hardWarningMax} g，可能增加 SCS0009 舵机负担。`,
+      detail: `预估约 ${estimatedWeightG} g（${volumeCm3} cm³），超过建议上限 ${K151_SPECS.weightBudgetG.hardWarningMax} g，可能增加舵机负担。`,
     });
   } else if (estimatedWeightG > K151_SPECS.weightBudgetG.recommendedMax) {
     checks.push({
       id: 'weight',
       status: 'warn',
       label: '舵机负载预估',
-      detail: `预估约 ${estimatedWeightG} g（${volumeCm3} cm³），略高于轻量建议 ${K151_SPECS.weightBudgetG.recommendedMax} g，建议适度减薄壁厚或镂空。`,
+      detail: `预估约 ${estimatedWeightG} g（${volumeCm3} cm³），略高于轻量建议 ${K151_SPECS.weightBudgetG.recommendedMax} g，建议减薄壁厚。`,
     });
   } else {
     checks.push({
@@ -158,13 +188,13 @@ export function validateShellGeometry(sourceGeometry, {
   const hasWarn = checks.some(c => c.status === 'warn');
   return {
     status: hasFail ? 'fail' : hasWarn ? 'warn' : 'pass',
-    mode,
+    mode: 'slip-on',
     triangleCount: triCount,
     degenerateTriangles,
+    sideIoBlockedTris,
     boundsMm,
     volumeCm3,
     estimatedWeightG,
-    minDim,
     checks,
   };
 }

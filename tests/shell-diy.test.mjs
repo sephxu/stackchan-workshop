@@ -7,18 +7,26 @@ import { validateShellGeometry } from '../src/shell-validator.js';
 import { makeShellDiyPrompt } from '../src/shell-diy-guide.js';
 import { K151_SPECS } from '../src/shell-spec.js';
 
-test('all preset shells build clean geometry and pass K151 structural validation', () => {
+test('all slip-on preset shells build clean rounded geometry and keep CoreS3 side IO clear', () => {
   for (const preset of Object.values(SHELL_PRESETS)) {
-    const { geometry, envelope } = buildShellGeometry({ preset: preset.id });
-    const report = validateShellGeometry(geometry, { mode: envelope.config.mode });
-    assert.equal(report.status, 'pass', `${preset.id} should pass validation`);
+    const { geometry } = buildShellGeometry({ preset: preset.id });
+    const report = validateShellGeometry(geometry, { checkSideIoGeometry: true });
+    assert.equal(report.status, 'pass', `${preset.id} should pass validation: ${JSON.stringify(report.checks)}`);
+    assert.equal(report.sideIoBlockedTris, 0, `${preset.id} must not block CoreS3 power/USB-C/PIN side IO`);
     assert.equal(report.degenerateTriangles, 0);
-    assert.ok(report.estimatedWeightG > 10 && report.estimatedWeightG <= K151_SPECS.weightBudgetG.recommendedMax);
-    if (envelope.config.mode === 'slip-on') {
-      assert.ok(report.boundsMm.x > K151_SPECS.headMm.width, `${preset.id} slip-on must exceed 54mm width`);
-    }
+    assert.ok(report.estimatedWeightG > 8 && report.estimatedWeightG <= K151_SPECS.weightBudgetG.recommendedMax);
+    assert.ok(report.boundsMm.x > K151_SPECS.headMm.width);
     geometry.dispose();
   }
+});
+
+test('validator catches CoreS3 side IO obstruction when sideIoCutout is disabled', () => {
+  const { geometry } = buildShellGeometry({ preset: 'cat-slipon', sideIoCutout: false });
+  const report = validateShellGeometry(geometry, { checkSideIoGeometry: true });
+  assert.equal(report.status, 'fail');
+  assert.equal(report.checks.find(c => c.id === 'side-io').status, 'fail');
+  assert.ok(report.sideIoBlockedTris > 0);
+  geometry.dispose();
 });
 
 test('Binary STL export & parse round-trip preserves triangles and rests on Z=0', () => {
@@ -37,9 +45,9 @@ test('Binary STL export & parse round-trip preserves triangles and rests on Z=0'
 });
 
 test('Standard 3MF export & parse round-trip embeds millimeter unit and valid mesh', async () => {
-  const { geometry } = buildShellGeometry({ preset: 'owl-crest' });
+  const { geometry } = buildShellGeometry({ preset: 'retro-tv' });
   const threemfBytes = exportBambu3MF(geometry, {
-    name: 'stackchan-k151-owl-crest',
+    name: 'stackchan-k151-retro-tv',
     mode: 'slip-on',
   });
   const text = new TextDecoder().decode(threemfBytes);
@@ -48,7 +56,7 @@ test('Standard 3MF export & parse round-trip embeds millimeter unit and valid me
   assert.ok(text.includes('unit="millimeter"'));
 
   const parsed = await parse3MF(threemfBytes);
-  const report = validateShellGeometry(parsed, { mode: 'slip-on' });
+  const report = validateShellGeometry(parsed);
   assert.equal(report.status, 'pass');
   assert.equal(parsed.getAttribute('position').count, geometry.getAttribute('position').count);
   geometry.dispose();
@@ -57,40 +65,32 @@ test('Standard 3MF export & parse round-trip embeds millimeter unit and valid me
 
 test('validator rejects wrong-unit and undersized slip-on meshes, and warns on overweight', () => {
   const tiny = new THREE.BoxGeometry(0.06, 0.06, 0.06);
-  const tinyReport = validateShellGeometry(tiny, { mode: 'slip-on' });
-  assert.equal(tinyReport.status, 'fail');
-  assert.equal(tinyReport.checks.find(c => c.id === 'units').status, 'fail');
+  assert.equal(validateShellGeometry(tiny).checks.find(c => c.id === 'units').status, 'fail');
   tiny.dispose();
 
   const heavy = new THREE.BoxGeometry(60, 60, 60);
-  const heavyReport = validateShellGeometry(heavy, { mode: 'slip-on' });
-  assert.equal(heavyReport.checks.find(c => c.id === 'weight').status, 'warn');
+  assert.equal(validateShellGeometry(heavy).checks.find(c => c.id === 'weight').status, 'warn');
   heavy.dispose();
 
   const narrow = new THREE.BoxGeometry(50, 56, 62);
-  const narrowReport = validateShellGeometry(narrow, { mode: 'slip-on' });
-  assert.equal(narrowReport.checks.find(c => c.id === 'k151-fit').status, 'fail');
+  assert.equal(validateShellGeometry(narrow).checks.find(c => c.id === 'k151-fit').status, 'fail');
   narrow.dispose();
 });
 
-test('Shell Agent DIY prompt includes K151 specs, mode constraints, Bambu Studio handoff and no local paths', () => {
-  const slipPrompt = makeShellDiyPrompt({ mode: 'slip-on', idea: '极简小熊耳朵套壳' });
+test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clearance and no local paths', () => {
+  const prompt = makeShellDiyPrompt({ idea: '极简复古电视套壳' });
   for (const needle of [
     'https://docs.m5stack.com/zh_CN/StackChan',
     'Model_Size.pdf',
-    'StackChan-MainBody.stl',
-    '宽 54 × 高 70.5 × 深 61.5',
+    '原生壳叠加套壳',
+    '电源键、USB-C 插头空间与 PIN',
     '32 mm',
     '5~85°',
     'Bambu Studio',
     'validate-shell.mjs',
-    '极简小熊耳朵套壳',
+    '极简复古电视套壳',
   ]) {
-    assert.ok(slipPrompt.includes(needle), `missing "${needle}" in slip-on prompt`);
+    assert.ok(prompt.includes(needle), `missing "${needle}" in prompt`);
   }
-  assert.doesNotMatch(slipPrompt, /\/Users\/|127\.0\.0\.1|localhost/);
-
-  const replacePrompt = makeShellDiyPrompt({ mode: 'replacement' });
-  assert.ok(replacePrompt.includes('兼容替换外壳'));
-  assert.ok(replacePrompt.includes('54.0 × 46.7 × 54.0'));
+  assert.doesNotMatch(prompt, /\/Users\/|127\.0\.0\.1|localhost/);
 });

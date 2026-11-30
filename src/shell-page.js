@@ -44,7 +44,7 @@ controls.maxDistance = 420;
 
 scene.add(new THREE.HemisphereLight(0xffffff, 0x9aa4b2, 1.9));
 const keyLight = new THREE.DirectionalLight(0xffffff, 2.1);
-keyLight.position.set(70, 110, 130);
+keyLight.position.set(85, 110, 120);
 scene.add(keyLight);
 const fillLight = new THREE.DirectionalLight(0xdce8ff, 1.0);
 fillLight.position.set(-90, 40, -70);
@@ -53,8 +53,9 @@ scene.add(fillLight);
 const contentGroup = new THREE.Group();
 scene.add(contentGroup);
 
+// Default camera clearly showcases both the front screen and the right-side CoreS3 IO cutout (power, USB-C, PIN)
 function resetCamera() {
-  camera.position.set(78, 48, 135);
+  camera.position.set(96, 46, 122);
   controls.target.set(0, 0, 0);
   controls.update();
 }
@@ -102,12 +103,13 @@ function clearGroup(group) {
 
 function syncFormFromConfig() {
   const cfg = state.config;
-  $('shell-mode').value = cfg.mode;
   $('shell-accessory').value = cfg.accessory;
   $('shell-wall').value = String(cfg.wallThicknessMm);
   $('out-wall').textContent = `${cfg.wallThicknessMm.toFixed(1)} mm`;
   $('shell-clearance').value = String(cfg.clearanceMm);
   $('out-clearance').textContent = `${cfg.clearanceMm.toFixed(2)} mm`;
+  $('shell-radius').value = String(cfg.cornerRadiusMm);
+  $('out-radius').textContent = `${cfg.cornerRadiusMm.toFixed(1)} mm`;
   $('shell-acc-height').value = String(cfg.accessoryHeightMm);
   $('out-acc-height').textContent = `${cfg.accessoryHeightMm.toFixed(1)} mm`;
   $('opt-top-touch').checked = cfg.topTouchCutout;
@@ -122,16 +124,15 @@ function syncFormFromConfig() {
 
   const locked = Boolean(state.uploaded);
   for (const id of [
-    'shell-accessory', 'shell-wall', 'shell-clearance', 'shell-acc-height',
+    'shell-accessory', 'shell-wall', 'shell-clearance', 'shell-radius', 'shell-acc-height',
     'opt-top-touch', 'opt-side-io', 'opt-back-grove', 'opt-lego-pins', 'opt-visor-brim',
   ]) {
-    $(id).disabled = locked || (id === 'opt-lego-pins' && cfg.mode !== 'slip-on');
+    $(id).disabled = locked;
   }
 }
 
 function updatePrompt() {
   const prompt = makeShellDiyPrompt({
-    mode: state.config.mode,
     preset: SHELL_PRESETS[state.config.preset] ? state.config.preset : 'cat-slipon',
     idea: $('shell-idea').value,
     wallThicknessMm: state.config.wallThicknessMm,
@@ -189,7 +190,7 @@ function rebuildScene() {
   } else {
     const built = buildShellGeometry(state.config);
     geometry = built.geometry;
-    title = SHELL_PRESETS[state.config.preset]?.name ?? '自定义参数外壳';
+    title = SHELL_PRESETS[state.config.preset]?.name ?? '自定义套壳';
   }
 
   state.currentGeometry = geometry;
@@ -206,8 +207,8 @@ function rebuildScene() {
   }
 
   const report = validateShellGeometry(geometry, {
-    mode: state.config.mode,
     orientation: 'back-down',
+    checkSideIoGeometry: !state.uploaded,
   });
   state.currentReport = report;
   renderReport(report);
@@ -233,8 +234,8 @@ function rebuildScene() {
   const mesh = new THREE.Mesh(displayGeo, shellMat);
   contentGroup.add(mesh);
   const edges = new THREE.LineSegments(
-    new THREE.EdgesGeometry(displayGeo, 25),
-    new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: 0.18 }),
+    new THREE.EdgesGeometry(displayGeo, 28),
+    new THREE.LineBasicMaterial({ color: 0x151714, transparent: true, opacity: 0.14 }),
   );
   contentGroup.add(edges);
 
@@ -286,10 +287,10 @@ function onFormInput() {
     state.config = normalizeShellConfig({
       ...state.config,
       preset: 'custom',
-      mode: $('shell-mode').value,
       accessory: $('shell-accessory').value,
       wallThicknessMm: Number($('shell-wall').value),
       clearanceMm: Number($('shell-clearance').value),
+      cornerRadiusMm: Number($('shell-radius').value),
       accessoryHeightMm: Number($('shell-acc-height').value),
       topTouchCutout: $('opt-top-touch').checked,
       sideIoCutout: $('opt-side-io').checked,
@@ -297,8 +298,6 @@ function onFormInput() {
       legoRetentionPins: $('opt-lego-pins').checked,
       visorBrim: $('opt-visor-brim').checked,
     });
-  } else {
-    state.config.mode = $('shell-mode').value;
   }
   syncFormFromConfig();
   rebuildScene();
@@ -372,7 +371,7 @@ $('download-3mf').addEventListener('click', () => {
   const name = currentBaseFilename();
   const bytes = exportBambu3MF(state.currentGeometry, {
     name,
-    mode: state.config.mode,
+    mode: 'slip-on',
     orientation: 'back-down',
   });
   triggerDownload(bytes, `${name}.3mf`, 'model/3mf');

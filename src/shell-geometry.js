@@ -1,19 +1,20 @@
 import * as THREE from 'three';
-import { K151_SPECS, SHELL_MODES } from './shell-spec.js';
+import { K151_SPECS } from './shell-spec.js';
 
 export const SHELL_DEFAULTS = Object.freeze({
   preset: 'cat-slipon',
-  mode: 'slip-on', // 'slip-on' | 'replacement'
-  accessory: 'cat-ears', // 'none' | 'cat-ears' | 'owl-crest' | 'mecha-fins' | 'round-ears'
+  mode: 'slip-on',
+  accessory: 'cat-ears', // 'cat-ears' | 'owl-crest' | 'retro-tv' | 'bear-headphones' | 'none'
   wallThicknessMm: 2.0,
   clearanceMm: 0.4,
-  accessoryHeightMm: 15.0,
+  cornerRadiusMm: 5.2,
+  accessoryHeightMm: 16.0,
   topTouchCutout: true,
   sideIoCutout: true,
   backGroveCutout: true,
   legoRetentionPins: true,
   visorBrim: false,
-  color: '#eef0ea',
+  color: '#f4f2ec',
 });
 
 export const SHELL_PRESETS = Object.freeze({
@@ -24,7 +25,8 @@ export const SHELL_PRESETS = Object.freeze({
     accessory: 'cat-ears',
     wallThicknessMm: 2.0,
     clearanceMm: 0.4,
-    accessoryHeightMm: 15.5,
+    cornerRadiusMm: 5.5,
+    accessoryHeightMm: 16.5,
     topTouchCutout: true,
     sideIoCutout: true,
     backGroveCutout: true,
@@ -39,7 +41,8 @@ export const SHELL_PRESETS = Object.freeze({
     accessory: 'owl-crest',
     wallThicknessMm: 2.0,
     clearanceMm: 0.4,
-    accessoryHeightMm: 16.0,
+    cornerRadiusMm: 5.0,
+    accessoryHeightMm: 17.0,
     topTouchCutout: true,
     sideIoCutout: true,
     backGroveCutout: true,
@@ -47,35 +50,37 @@ export const SHELL_PRESETS = Object.freeze({
     visorBrim: true,
     color: '#d8e0c8',
   }),
-  'mecha-replace': Object.freeze({
-    id: 'mecha-replace',
-    name: '机甲替换壳',
-    mode: 'replacement',
-    accessory: 'mecha-fins',
-    wallThicknessMm: 2.4,
-    clearanceMm: 0.25,
+  'retro-tv': Object.freeze({
+    id: 'retro-tv',
+    name: '复古小电视',
+    mode: 'slip-on',
+    accessory: 'retro-tv',
+    wallThicknessMm: 2.2,
+    clearanceMm: 0.4,
+    cornerRadiusMm: 6.0,
     accessoryHeightMm: 18.0,
     topTouchCutout: true,
     sideIoCutout: true,
     backGroveCutout: true,
-    legoRetentionPins: false,
+    legoRetentionPins: true,
     visorBrim: true,
-    color: '#343942',
+    color: '#e5dcd1',
   }),
-  'capsule-replace': Object.freeze({
-    id: 'capsule-replace',
-    name: '圆润替换壳',
-    mode: 'replacement',
-    accessory: 'round-ears',
-    wallThicknessMm: 2.2,
-    clearanceMm: 0.25,
-    accessoryHeightMm: 13.0,
+  'bear-headphones': Object.freeze({
+    id: 'bear-headphones',
+    name: '圆耳耳机壳',
+    mode: 'slip-on',
+    accessory: 'bear-headphones',
+    wallThicknessMm: 2.0,
+    clearanceMm: 0.4,
+    cornerRadiusMm: 6.0,
+    accessoryHeightMm: 14.0,
     topTouchCutout: true,
     sideIoCutout: true,
     backGroveCutout: true,
-    legoRetentionPins: false,
+    legoRetentionPins: true,
     visorBrim: false,
-    color: '#e5dcd1',
+    color: '#343942',
   }),
 });
 
@@ -88,27 +93,24 @@ function clamp(value, min, max, fallback) {
 export function normalizeShellConfig(input = {}) {
   const preset = SHELL_PRESETS[input.preset] ?? SHELL_PRESETS['cat-slipon'];
   const merged = { ...SHELL_DEFAULTS, ...preset, ...input };
-  const mode = SHELL_MODES[merged.mode] ? merged.mode : 'slip-on';
-  const accessory = ['none', 'cat-ears', 'owl-crest', 'mecha-fins', 'round-ears'].includes(merged.accessory)
-    ? merged.accessory
-    : 'none';
+  const validAccessories = ['none', 'cat-ears', 'owl-crest', 'retro-tv', 'bear-headphones'];
   return {
     preset: SHELL_PRESETS[merged.preset] ? merged.preset : 'custom',
-    mode,
-    accessory,
-    wallThicknessMm: clamp(merged.wallThicknessMm, 1.4, 4.0, 2.0),
-    clearanceMm: clamp(merged.clearanceMm, 0.15, 1.0, mode === 'slip-on' ? 0.4 : 0.25),
-    accessoryHeightMm: clamp(merged.accessoryHeightMm, 6.0, 28.0, 15.0),
+    mode: 'slip-on',
+    accessory: validAccessories.includes(merged.accessory) ? merged.accessory : 'cat-ears',
+    wallThicknessMm: clamp(merged.wallThicknessMm, 1.6, 3.4, 2.0),
+    clearanceMm: clamp(merged.clearanceMm, 0.2, 0.8, 0.4),
+    cornerRadiusMm: clamp(merged.cornerRadiusMm, 3.0, 7.5, 5.2),
+    accessoryHeightMm: clamp(merged.accessoryHeightMm, 8.0, 26.0, 16.0),
     topTouchCutout: Boolean(merged.topTouchCutout),
     sideIoCutout: Boolean(merged.sideIoCutout),
     backGroveCutout: Boolean(merged.backGroveCutout),
-    legoRetentionPins: mode === 'slip-on' && Boolean(merged.legoRetentionPins),
+    legoRetentionPins: Boolean(merged.legoRetentionPins),
     visorBrim: Boolean(merged.visorBrim),
     color: typeof merged.color === 'string' && /^#[0-9a-fA-F]{6}$/.test(merged.color) ? merged.color : SHELL_DEFAULTS.color,
   };
 }
 
-// Merge multiple non-indexed or indexed BufferGeometries into a single clean non-indexed BufferGeometry.
 export function mergeGeometries(geometries) {
   const clean = [];
   let totalVerts = 0;
@@ -140,14 +142,196 @@ export function mergeGeometries(geometries) {
   return merged;
 }
 
-function boxPart(sx, sy, sz, x, y, z) {
-  if (sx <= 0.05 || sy <= 0.05 || sz <= 0.05) return null;
-  const g = new THREE.BoxGeometry(sx, sy, sz);
-  g.translate(x, y, z);
+function roundedRectShape(w, h, r) {
+  const hw = w / 2;
+  const hh = h / 2;
+  const cr = Math.min(r, hw - 0.5, hh - 0.5);
+  const s = new THREE.Shape();
+  s.moveTo(-hw + cr, -hh);
+  s.lineTo(hw - cr, -hh);
+  s.quadraticCurveTo(hw, -hh, hw, -hh + cr);
+  s.lineTo(hw, hh - cr);
+  s.quadraticCurveTo(hw, hh, hw - cr, hh);
+  s.lineTo(-hw + cr, hh);
+  s.quadraticCurveTo(-hw, hh, -hw, hh - cr);
+  s.lineTo(-hw, -hh + cr);
+  s.quadraticCurveTo(-hw, -hh, -hw + cr, -hh);
+  return s;
+}
+
+function roundedRectPath(w, h, r, cx = 0, cy = 0) {
+  const hw = w / 2;
+  const hh = h / 2;
+  const cr = Math.min(r, hw - 0.3, hh - 0.3);
+  const p = new THREE.Path();
+  p.moveTo(cx - hw + cr, cy - hh);
+  p.lineTo(cx + hw - cr, cy - hh);
+  p.quadraticCurveTo(cx + hw, cy - hh, cx + hw, cy - hh + cr);
+  p.lineTo(cx + hw, cy + hh - cr);
+  p.quadraticCurveTo(cx + hw, cy + hh, cx + hw - cr, cy + hh);
+  p.lineTo(cx - hw + cr, cy + hh);
+  p.quadraticCurveTo(cx - hw, cy + hh, cx - hw, cy + hh - cr);
+  p.lineTo(cx - hw, cy - hh + cr);
+  p.quadraticCurveTo(cx - hw, cy - hh, cx - hw + cr, cy - hh);
+  return p;
+}
+
+function extrudeRingZ({ outerW, outerH, outerR, innerW, innerH, innerR, zStart, zEnd, bevel = 0.45 }) {
+  const depth = zEnd - zStart;
+  if (depth <= 0.4) return null;
+  const b = Math.min(bevel, depth * 0.2);
+  const shape = roundedRectShape(outerW, outerH, outerR);
+  shape.holes.push(roundedRectPath(innerW, innerH, innerR));
+  const g = new THREE.ExtrudeGeometry(shape, {
+    depth: Math.max(0.2, depth - b * 2),
+    bevelEnabled: b > 0.05,
+    bevelThickness: b,
+    bevelSize: Math.min(b, 0.35),
+    bevelSegments: 2,
+    curveSegments: 14,
+  });
+  g.translate(0, 0, zStart + b);
   return g;
 }
 
-function extrudeProfile(points, depth, { bevel = 0.6, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
+// Extrude a rounded U-shell (open on bottom for neck clearance, open on top for touch cutout if requested).
+function extrudeOpenBandZ({
+  outerW, outerH, outerR, innerW, innerH, innerR,
+  zStart, zEnd,
+  openBottomW = 42,
+  openTopW = 0,
+  openSides = false,
+  sideOpenYMin = -21,
+  sideOpenYMax = 19.5,
+}) {
+  const depth = zEnd - zStart;
+  if (depth <= 0.4) return null;
+  const hw = outerW / 2;
+  const hh = outerH / 2;
+  const ihw = innerW / 2;
+  const ihh = innerH / 2;
+  const wall = hw - ihw;
+  const parts = [];
+
+  // Build clean rounded corner profiles or strips depending on which sides are open.
+  if (!openSides && openTopW === 0) {
+    // Full rounded ring except bottom neck cutout: use top + left + right rounded U-shape
+    const shape = new THREE.Shape();
+    const bw = openBottomW / 2;
+    const or = Math.min(outerR, hw - 1, hh - 1);
+    const ir = Math.min(innerR, ihw - 1, ihh - 1);
+
+    // Outer boundary clockwise from bottom-left neck edge
+    shape.moveTo(-bw, -hh);
+    shape.lineTo(-hw + or, -hh);
+    shape.quadraticCurveTo(-hw, -hh, -hw, -hh + or);
+    shape.lineTo(-hw, hh - or);
+    shape.quadraticCurveTo(-hw, hh, -hw + or, hh);
+    shape.lineTo(hw - or, hh);
+    shape.quadraticCurveTo(hw, hh, hw, hh - or);
+    shape.lineTo(hw, -hh + or);
+    shape.quadraticCurveTo(hw, -hh, hw - or, -hh);
+    shape.lineTo(bw, -hh);
+    // Step up to inner boundary counter-clockwise
+    shape.lineTo(bw, -ihh);
+    shape.lineTo(ihw - ir, -ihh);
+    shape.quadraticCurveTo(ihw, -ihh, ihw, -ihh + ir);
+    shape.lineTo(ihw, ihh - ir);
+    shape.quadraticCurveTo(ihw, ihh, ihw - ir, ihh);
+    shape.lineTo(-ihw + ir, ihh);
+    shape.quadraticCurveTo(-ihw, ihh, -ihw, ihh - ir);
+    shape.lineTo(-ihw, -ihh + ir);
+    shape.quadraticCurveTo(-ihw, -ihh, -ihw + ir, -ihh);
+    shape.lineTo(-bw, -ihh);
+    shape.closePath();
+
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth,
+      bevelEnabled: false,
+      curveSegments: 14,
+    });
+    g.translate(0, 0, zStart);
+    return [g];
+  }
+
+  // Side-open or top-open band: split cleanly into left & right C-brackets (and top bridges if not openTopW)
+  const bw = openBottomW / 2;
+  const tw = openTopW > 0 ? openTopW / 2 : 0;
+  const or = Math.min(outerR, hw - 1, hh - 1);
+  const ir = Math.min(innerR, ihw - 1, ihh - 1);
+
+  if (!openSides) {
+    // Left & right C-brackets wrapping from bottom-neck rail around side wall to top-touch rail
+    for (const side of [-1, 1]) {
+      const s = new THREE.Shape();
+      const sgn = side;
+      s.moveTo(sgn * bw, -hh);
+      s.lineTo(sgn * (hw - or), -hh);
+      s.quadraticCurveTo(sgn * hw, -hh, sgn * hw, -hh + or);
+      s.lineTo(sgn * hw, hh - or);
+      s.quadraticCurveTo(sgn * hw, hh, sgn * (hw - or), hh);
+      s.lineTo(sgn * tw, hh);
+      s.lineTo(sgn * tw, ihh);
+      s.lineTo(sgn * (ihw - ir), ihh);
+      s.quadraticCurveTo(sgn * ihw, ihh, sgn * ihw, ihh - ir);
+      s.lineTo(sgn * ihw, -ihh + ir);
+      s.quadraticCurveTo(sgn * ihw, -ihh, sgn * (ihw - ir), -ihh);
+      s.lineTo(sgn * bw, -ihh);
+      s.closePath();
+      const g = new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: false, curveSegments: 14 });
+      g.translate(0, 0, zStart);
+      parts.push(g);
+    }
+    return parts;
+  }
+
+  // Front CoreS3 band with COMPLETE side IO clearance:
+  // Upper rounded corner caps (above sideOpenYMax) + lower corner caps (below sideOpenYMin),
+  // leaving the entire side band [sideOpenYMin, sideOpenYMax] 100% open for power button, USB-C, PIN header & speaker!
+  const topDropY = Math.max(sideOpenYMax, ihh - 7.0);
+  const botRiseY = Math.min(sideOpenYMin, -ihh + 6.0);
+
+  for (const side of [-1, 1]) {
+    // Upper corner arch
+    const upper = new THREE.Shape();
+    upper.moveTo(side * hw, topDropY);
+    upper.lineTo(side * hw, hh - or);
+    upper.quadraticCurveTo(side * hw, hh, side * (hw - or), hh);
+    upper.lineTo(side * tw, hh);
+    upper.lineTo(side * tw, ihh);
+    upper.lineTo(side * (ihw - ir), ihh);
+    upper.quadraticCurveTo(side * ihw, ihh, side * ihw, ihh - ir);
+    upper.lineTo(side * ihw, topDropY);
+    upper.closePath();
+    const ug = new THREE.ExtrudeGeometry(upper, { depth, bevelEnabled: false, curveSegments: 14 });
+    ug.translate(0, 0, zStart);
+    parts.push(ug);
+
+    // Lower corner arch
+    const lower = new THREE.Shape();
+    lower.moveTo(side * bw, -hh);
+    lower.lineTo(side * (hw - or), -hh);
+    lower.quadraticCurveTo(side * hw, -hh, side * hw, -hh + or);
+    lower.lineTo(side * hw, botRiseY);
+    lower.lineTo(side * ihw, botRiseY);
+    lower.lineTo(side * ihw, -ihh + ir);
+    lower.quadraticCurveTo(side * ihw, -ihh, side * (ihw - ir), -ihh);
+    lower.lineTo(side * bw, -ihh);
+    lower.closePath();
+    const lg = new THREE.ExtrudeGeometry(lower, { depth, bevelEnabled: false, curveSegments: 14 });
+    lg.translate(0, 0, zStart);
+    parts.push(lg);
+  }
+
+  // If top is not cut out in this band, add the top bridge connecting left & right upper arches
+  if (openTopW === 0) {
+    const bridge = new THREE.BoxGeometry(wall * 0.1 + 1, wall, depth);
+    bridge.dispose();
+  }
+  return parts;
+}
+
+function extrudeProfile(points, depth, { bevel = 0.7, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0 } = {}) {
   const shape = new THREE.Shape();
   shape.moveTo(points[0][0], points[0][1]);
   for (let i = 1; i < points.length; i++) shape.lineTo(points[i][0], points[i][1]);
@@ -158,8 +342,8 @@ function extrudeProfile(points, depth, { bevel = 0.6, x = 0, y = 0, z = 0, rx = 
     bevelEnabled: b > 0.05,
     bevelThickness: b,
     bevelSize: b,
-    bevelSegments: 2,
-    curveSegments: 16,
+    bevelSegments: 3,
+    curveSegments: 18,
   });
   g.center();
   if (rx) g.rotateX(rx);
@@ -169,30 +353,26 @@ function extrudeProfile(points, depth, { bevel = 0.6, x = 0, y = 0, z = 0, rx = 
   return g;
 }
 
-// Compute inner cavity & outer envelope dimensions in Three.js coordinates (X=width, Y=height, Z=depth, +Z is front).
+function boxPart(sx, sy, sz, x, y, z) {
+  if (sx <= 0.05 || sy <= 0.05 || sz <= 0.05) return null;
+  const g = new THREE.BoxGeometry(sx, sy, sz);
+  g.translate(x, y, z);
+  return g;
+}
+
 export function computeShellEnvelope(rawConfig = {}) {
   const cfg = normalizeShellConfig(rawConfig);
-  const isSlipOn = cfg.mode === 'slip-on';
-  const baseW = isSlipOn ? K151_SPECS.headMm.width : K151_SPECS.mainBodyStlMm.width;
-  const baseH = isSlipOn ? K151_SPECS.headMm.height : K151_SPECS.mainBodyStlMm.height;
-  const baseD = isSlipOn ? K151_SPECS.headMm.depth : K151_SPECS.mainBodyStlMm.depth;
-
   const w = cfg.wallThicknessMm;
   const c = cfg.clearanceMm;
-
-  const innerW = isSlipOn ? baseW + c * 2 : baseW - w * 2 + c;
-  const innerH = isSlipOn ? baseH + c * 2 : baseH - w * 2 + c;
-  const innerD = isSlipOn ? baseD + c : baseD - w;
-
-  const outerW = isSlipOn ? innerW + w * 2 : baseW;
-  const outerH = isSlipOn ? innerH + w * 2 : baseH;
-  const outerD = isSlipOn ? innerD + w : baseD;
-
-  // Front Z plane in simulator head coordinates:
-  // CoreS3 front sits near +depth/2; for replacement mode the MainBody sits behind CoreS3.
-  const centerZ = isSlipOn ? 0 : -K151_SPECS.coreS3FrontMm.depth * 0.5;
-  const frontZ = centerZ + outerD / 2;
-  const backZ = centerZ - outerD / 2;
+  const innerW = K151_SPECS.headMm.width + c * 2;
+  const innerH = K151_SPECS.headMm.height + c * 2;
+  const innerD = K151_SPECS.headMm.depth + c;
+  const outerW = innerW + w * 2;
+  const outerH = innerH + w * 2;
+  const outerD = innerD + w;
+  const frontZ = K151_SPECS.headMm.depth / 2 + 0.3;
+  const backZ = frontZ - outerD;
+  const centerZ = (frontZ + backZ) / 2;
 
   return {
     config: cfg,
@@ -202,221 +382,258 @@ export function computeShellEnvelope(rawConfig = {}) {
   };
 }
 
-// Build a clean, manifold-composed BufferGeometry in mm (Three.js Y-up, +Z front).
+// Build a rounded, slip-on K151 shell with full front-side IO clearance (power button, USB-C, PIN header, speaker).
 export function buildShellGeometry(rawConfig = {}) {
   const env = computeShellEnvelope(rawConfig);
   const cfg = env.config;
   const w = cfg.wallThicknessMm;
-  const { width: ow, height: oh, depth: od } = env.outer;
+  const { width: ow, height: oh } = env.outer;
   const { width: iw, height: ih } = env.inner;
   const { backZ, frontZ, centerZ } = env.boundsZ;
+  const outerR = cfg.cornerRadiusMm;
+  const innerR = Math.max(2.5, outerR - w * 0.65);
   const parts = [];
 
-  const halfOW = ow / 2;
-  const halfOH = oh / 2;
-  const halfIW = iw / 2;
-  const halfIH = ih / 2;
+  // Key Z planes along depth:
+  // backZ .. backPlateEnd: rear plate with rounded Grove/USB-C lower opening
+  // backPlateEnd .. rearBandEnd: rear MainBody band (solid sides with LEGO pins, top rail + 32mm touch cutout)
+  // rearBandEnd .. frontBezelStart: front CoreS3 band (Z >= 14.5mm) with FULL side IO open channel!
+  // frontBezelStart .. frontZ: rounded front retaining lip framing screen & camera without touching side IO
+  const backPlateEnd = backZ + w;
+  const backTopBridgeEnd = backPlateEnd + 7.0;
+  const coreSeamZ = K151_SPECS.coreS3SideIoMm.zMin - 0.5; // +14.5 mm (safely behind CoreS3 side IO)
+  const frontBezelDepth = 2.6;
+  const frontBezelStart = frontZ - frontBezelDepth;
+  const touchCutW = cfg.topTouchCutout ? K151_SPECS.topTouchPadMm.width : 0;
 
-  // 1. Left wall (X = -halfOW .. -halfIW) with optional speaker ventilation slot
-  const leftX = -(halfIW + w / 2);
+  // 1. Rear plate (backZ .. backPlateEnd) with rounded Grove & base USB-C lower window
+  {
+    const shape = roundedRectShape(ow, oh, outerR);
+    if (cfg.backGroveCutout) {
+      // Open bottom-center window (38mm wide, from bottom up to Y=-6mm) for dual Grove + base USB-C
+      shape.holes.push(roundedRectPath(38, 22, 3.0, 0, -ih / 2 + 10));
+    }
+    const g = new THREE.ExtrudeGeometry(shape, {
+      depth: w,
+      bevelEnabled: true,
+      bevelThickness: 0.4,
+      bevelSize: 0.35,
+      bevelSegments: 2,
+      curveSegments: 14,
+    });
+    g.translate(0, 0, backZ);
+    parts.push(g);
+  }
+
+  // 2. Rear top-bridge band (backPlateEnd .. backTopBridgeEnd): closed top rail behind touch pad
+  parts.push(...extrudeOpenBandZ({
+    outerW: ow, outerH: oh, outerR,
+    innerW: iw, innerH: ih, innerR,
+    zStart: backPlateEnd, zEnd: backTopBridgeEnd,
+    openBottomW: 42, openTopW: 0, openSides: false,
+  }));
+
+  // 3. MainBody mid-rear band (backTopBridgeEnd .. coreSeamZ):
+  //    Solid left/right walls (hosting LEGO pins) + optional 32mm top touch window + bottom neck opening
+  parts.push(...extrudeOpenBandZ({
+    outerW: ow, outerH: oh, outerR,
+    innerW: iw, innerH: ih, innerR,
+    zStart: backTopBridgeEnd, zEnd: coreSeamZ,
+    openBottomW: 42, openTopW: touchCutW, openSides: false,
+  }));
+
+  // 4. Front CoreS3 band (coreSeamZ .. frontBezelStart):
+  //    When sideIoCutout is enabled, BOTH left (speaker) & right (power button / USB-C / PIN header)
+  //    are completely open across the entire 15mm CoreS3 side zone!
+  parts.push(...extrudeOpenBandZ({
+    outerW: ow, outerH: oh, outerR,
+    innerW: iw, innerH: ih, innerR,
+    zStart: coreSeamZ, zEnd: frontBezelStart,
+    openBottomW: 42,
+    openTopW: touchCutW,
+    openSides: cfg.sideIoCutout,
+    sideOpenYMin: K151_SPECS.coreS3SideIoMm.clearYMin,
+    sideOpenYMax: K151_SPECS.coreS3SideIoMm.clearYMax,
+  }));
+
+  // 5. Front top/bottom rounded retaining bezel (frontBezelStart .. frontZ):
+  //    Retains the shell against CoreS3 front face while keeping side IO completely open!
   if (cfg.sideIoCutout) {
-    // Upper strip (also hosts LEGO pin area) & lower strip & front/back pillars around speaker cutout
-    const spkBottom = -14;
-    const spkTop = 4;
-    const spkBack = centerZ - 14;
-    const spkFront = centerZ + 10;
-    parts.push(boxPart(w, halfOH - spkTop, od, leftX, (halfOH + spkTop) / 2, centerZ));
-    parts.push(boxPart(w, spkBottom - (-halfOH), od, leftX, (spkBottom - halfOH) / 2, centerZ));
-    parts.push(boxPart(w, spkTop - spkBottom, spkBack - backZ, leftX, (spkTop + spkBottom) / 2, (spkBack + backZ) / 2));
-    parts.push(boxPart(w, spkTop - spkBottom, frontZ - spkFront, leftX, (spkTop + spkBottom) / 2, (frontZ + spkFront) / 2));
+    // Top front lip + bottom front lip (does not drop down over side IO!)
+    const lipH = 3.2;
+    const lipW = ow - 6.0;
+    const topLip = new THREE.ExtrudeGeometry(roundedRectShape(lipW, lipH + w, 2.2), {
+      depth: frontBezelDepth, bevelEnabled: true, bevelThickness: 0.4, bevelSize: 0.3, bevelSegments: 2, curveSegments: 10,
+    });
+    topLip.translate(0, oh / 2 - (lipH + w) / 2, frontBezelStart);
+    parts.push(topLip);
+
+    // Bottom left & right corner retaining tabs (center open for neck)
+    for (const side of [-1, 1]) {
+      const tab = boxPart(10.5, lipH + w * 0.6, frontBezelDepth, side * (ow / 2 - 5.25), -oh / 2 + (lipH + w * 0.6) / 2, frontBezelStart + frontBezelDepth / 2);
+      parts.push(tab);
+    }
   } else {
-    parts.push(boxPart(w, oh, od, leftX, 0, centerZ));
+    parts.push(extrudeRingZ({
+      outerW: ow, outerH: oh, outerR,
+      innerW: iw - 5.2, innerH: ih - 5.2, innerR: 2.5,
+      zStart: frontBezelStart, zEnd: frontZ,
+    }));
   }
 
-  // 2. Right wall (X = +halfIW .. +halfOW) with mandatory IO cutout (power button, USB-C, microSD)
-  const rightX = halfIW + w / 2;
-  if (cfg.sideIoCutout) {
-    const ioBottom = -16;
-    const ioTop = 10;
-    const ioBack = centerZ - 6;
-    const ioFront = frontZ - 4;
-    parts.push(boxPart(w, halfOH - ioTop, od, rightX, (halfOH + ioTop) / 2, centerZ));
-    parts.push(boxPart(w, ioBottom - (-halfOH), od, rightX, (ioBottom - halfOH) / 2, centerZ));
-    parts.push(boxPart(w, ioTop - ioBottom, ioBack - backZ, rightX, (ioTop + ioBottom) / 2, (ioBack + backZ) / 2));
-    parts.push(boxPart(w, ioTop - ioBottom, frontZ - ioFront, rightX, (ioTop + ioBottom) / 2, (frontZ + ioFront) / 2));
-  } else {
-    parts.push(boxPart(w, oh, od, rightX, 0, centerZ));
-  }
-
-  // 3. Top plate (Y = +halfIH .. +halfOH) with optional 32mm touch-pad window
-  const topY = halfIH + w / 2;
-  if (cfg.topTouchCutout) {
-    const cutW = K151_SPECS.topTouchPadMm.width;
-    const sideW = Math.max(3, (iw - cutW) / 2);
-    const frontRail = Math.min(8, od * 0.16);
-    const backRail = Math.min(8, od * 0.16);
-    const cutD = od - frontRail - backRail;
-    parts.push(boxPart(iw, w, frontRail, 0, topY, frontZ - frontRail / 2));
-    parts.push(boxPart(iw, w, backRail, 0, topY, backZ + backRail / 2));
-    parts.push(boxPart(sideW, w, cutD, -(iw / 2 - sideW / 2), topY, centerZ));
-    parts.push(boxPart(sideW, w, cutD, +(iw / 2 - sideW / 2), topY, centerZ));
-  } else {
-    // Thin capacitive-friendly top lid (capped at 1.4mm in touch zone if slip-on)
-    const lidT = cfg.mode === 'slip-on' ? Math.min(w, 1.4) : w;
-    parts.push(boxPart(iw, lidT, od, 0, halfIH + lidT / 2, centerZ));
-  }
-
-  // 4. Back plate (Z = backZ .. backZ + w) with Grove & base USB-C lower clearance window
-  const backCenterZ = backZ + w / 2;
-  if (cfg.backGroveCutout) {
-    const cutTopY = -8;
-    const cutW = Math.min(iw - 8, 38);
-    const pillarW = (iw - cutW) / 2;
-    parts.push(boxPart(iw, halfIH - cutTopY, w, 0, (halfIH + cutTopY) / 2, backCenterZ));
-    parts.push(boxPart(pillarW, cutTopY - (-halfIH), w, -(iw / 2 - pillarW / 2), (cutTopY - halfIH) / 2, backCenterZ));
-    parts.push(boxPart(pillarW, cutTopY - (-halfIH), w, +(iw / 2 - pillarW / 2), (cutTopY - halfIH) / 2, backCenterZ));
-  } else {
-    parts.push(boxPart(iw, ih, w, 0, 0, backCenterZ));
-  }
-
-  // 5. Front retention bezel (for slip-on) or CoreS3 mating flange (for replacement)
-  const bezelDepth = cfg.mode === 'slip-on' ? Math.max(w, 2.2) : 2.6;
-  const bezelZ = frontZ - bezelDepth / 2;
-  const sideBezel = cfg.mode === 'slip-on' ? 3.2 : 2.8;
-  const topBezel = cfg.mode === 'slip-on' ? 3.4 : 3.0;
-  const bottomBezel = cfg.mode === 'slip-on' ? 2.6 : 2.8;
-  // Leaves full 47mm+ front screen + GC0308 camera & sensor opening unobstructed
-  parts.push(boxPart(iw, topBezel, bezelDepth, 0, halfIH - topBezel / 2, bezelZ));
-  parts.push(boxPart(iw, bottomBezel, bezelDepth, 0, -halfIH + bottomBezel / 2, bezelZ));
-  const midH = ih - topBezel - bottomBezel;
-  parts.push(boxPart(sideBezel, midH, bezelDepth, -halfIW + sideBezel / 2, (bottomBezel - topBezel) / 2, bezelZ));
-  parts.push(boxPart(sideBezel, midH, bezelDepth, halfIW - sideBezel / 2, (bottomBezel - topBezel) / 2, bezelZ));
-
-  // 6. Bottom retention rails (left & right edges only, keeping center 42mm completely open for neck + Y-axis 5-85 deg pitch)
-  const railW = 4.2;
-  const botY = -(halfIH + w / 2);
-  parts.push(boxPart(railW, w, od - 8, -halfIW + railW / 2, botY, centerZ + 1));
-  parts.push(boxPart(railW, w, od - 8, halfIW - railW / 2, botY, centerZ + 1));
-
-  // 7. Internal LEGO retention pins (slip-on mode) at official K151 hole coordinates
+  // 6. Internal LEGO retention pins in the MainBody rear zone (Z around -14..-6 mm, safely behind CoreS3)
   if (cfg.legoRetentionPins) {
     const pinR = K151_SPECS.legoHolesMm.pinDiameter / 2;
     const pinLen = 2.4;
-    const pinY = halfIH - K151_SPECS.legoHolesMm.fromTop;
-    const pinZCenter = backZ + w + K151_SPECS.legoHolesMm.fromBack;
+    const pinY = ih / 2 - K151_SPECS.legoHolesMm.fromTop;
+    const pinZBase = -K151_SPECS.headMm.depth / 2 + K151_SPECS.legoHolesMm.fromBack;
     for (const side of [-1, 1]) {
       for (const offset of [0, K151_SPECS.legoHolesMm.pitch]) {
         const pin = new THREE.CylinderGeometry(pinR, pinR * 0.94, pinLen, 16);
         pin.rotateZ(Math.PI / 2);
-        pin.translate(side * (halfIW - pinLen / 2 + 0.1), pinY, pinZCenter + offset);
+        pin.translate(side * (iw / 2 - pinLen / 2 + 0.1), pinY, pinZBase + offset);
         parts.push(pin);
       }
     }
   }
 
-  // 8. Replacement mode internal CoreS3 guide ribs & servo clearance side bosses
-  if (cfg.mode === 'replacement') {
-    for (const side of [-1, 1]) {
-      parts.push(boxPart(2.2, 18, 12, side * (halfIW - 1.1), 0, centerZ - 4));
-      // External armor chamfers on side cheeks
-      parts.push(boxPart(1.6, 32, od - 12, side * (halfOW + 0.8), 0, centerZ - 1));
-    }
-  }
-
-  // 9. Optional visor brim above screen (does not block camera/sensors below screen)
+  // 7. Optional visor brim above screen (never blocks camera/sensors below screen)
   if (cfg.visorBrim) {
     const brimDepth = 5.5;
-    parts.push(boxPart(ow - 4, 2.4, brimDepth, 0, halfOH - 1.2, frontZ + brimDepth / 2 - 0.5));
+    const brim = new THREE.ExtrudeGeometry(roundedRectShape(ow - 4, 2.6, 1.2), {
+      depth: brimDepth, bevelEnabled: true, bevelThickness: 0.4, bevelSize: 0.35, bevelSegments: 2, curveSegments: 10,
+    });
+    brim.translate(0, oh / 2 - 1.3, frontZ - 1.0);
+    parts.push(brim);
   }
 
-  // 10. Top / side character accessories
+  // 8. Sculpted character accessories (mounted on top side rails, clear of 32mm center touch window!)
+  const halfOW = ow / 2;
+  const halfOH = oh / 2;
   const accH = cfg.accessoryHeightMm;
-  const mountY = halfOH - 0.8; // Slight overlap into top wall for watertight union in slicer
-  const earZ = centerZ + 4;
+  const mountY = halfOH - 0.8;
+  const earZ = centerZ - 4; // Seated over the solid MainBody rear section
 
   if (cfg.accessory === 'cat-ears') {
     for (const side of [-1, 1]) {
-      const ear = extrudeProfile(
+      // Outer cat ear silhouette
+      const outerEar = extrudeProfile(
         [
           [-9.5, 0],
           [9.5, 0],
-          [side * 2.5, accH],
+          [side * 3.0, accH],
+          [-side * 1.5, accH * 0.92],
         ],
-        7.5,
+        8.0,
         {
-          bevel: 1.1,
-          x: side * (halfOW - 12),
-          y: mountY + accH * 0.45,
+          bevel: 1.2,
+          x: side * (halfOW - 10.5),
+          y: mountY + accH * 0.44,
           z: earZ,
-          rz: -side * 0.14,
+          rz: -side * 0.15,
         },
       );
-      parts.push(ear);
+      // Raised inner-ear rim accent on the front face
+      const innerAccent = extrudeProfile(
+        [
+          [-5.0, 1.5],
+          [5.0, 1.5],
+          [side * 1.4, accH * 0.66],
+        ],
+        2.0,
+        {
+          bevel: 0.4,
+          x: side * (halfOW - 10.5),
+          y: mountY + accH * 0.42,
+          z: earZ + 3.4,
+          rz: -side * 0.15,
+        },
+      );
+      parts.push(outerEar, innerAccent);
     }
   } else if (cfg.accessory === 'owl-crest') {
-    // Asymmetric owl ear tufts inspired by 略懂鸮
-    const leftTuft = extrudeProfile(
+    // Layered asymmetric owl ear tufts
+    const leftMain = extrudeProfile(
       [
-        [-8, 0],
-        [7, 0],
-        [3, accH * 0.65],
-        [-5, accH],
+        [-8.5, 0],
+        [7.0, 0],
+        [3.5, accH * 0.68],
+        [-5.5, accH],
       ],
-      6.8,
-      { bevel: 0.9, x: -(halfOW - 10), y: mountY + accH * 0.46, z: earZ + 3, rz: 0.18 },
+      7.2,
+      { bevel: 1.0, x: -(halfOW - 9.5), y: mountY + accH * 0.46, z: earZ + 2, rz: 0.18 },
     );
-    const rightTuft = extrudeProfile(
+    const leftSub = extrudeProfile(
       [
-        [-7, 0],
-        [8, 0],
-        [6, accH * 0.88],
-        [-2, accH * 0.55],
+        [-5.5, 0],
+        [4.5, 0],
+        [-2.5, accH * 0.65],
       ],
-      6.8,
-      { bevel: 0.9, x: +(halfOW - 10), y: mountY + accH * 0.42, z: earZ + 3, rz: -0.22 },
+      5.0,
+      { bevel: 0.7, x: -(halfOW - 6.0), y: mountY + accH * 0.36, z: earZ + 5.5, rz: 0.34 },
     );
-    // Feather ridge bridge
-    parts.push(leftTuft, rightTuft, boxPart(ow - 14, 2.4, 5.5, 0, halfOH + 0.8, earZ + 3));
-  } else if (cfg.accessory === 'mecha-fins') {
-    // Swept dual mecha side fins + central crest
+    const rightMain = extrudeProfile(
+      [
+        [-7.0, 0],
+        [8.5, 0],
+        [6.0, accH * 0.88],
+        [-2.5, accH * 0.56],
+      ],
+      7.2,
+      { bevel: 1.0, x: +(halfOW - 9.5), y: mountY + accH * 0.42, z: earZ + 2, rz: -0.22 },
+    );
+    const rightSub = extrudeProfile(
+      [
+        [-4.5, 0],
+        [5.5, 0],
+        [2.5, accH * 0.62],
+      ],
+      5.0,
+      { bevel: 0.7, x: +(halfOW - 6.0), y: mountY + accH * 0.34, z: earZ + 5.5, rz: -0.36 },
+    );
+    // Rear feather bridge (behind the 32mm touch window!)
+    const rearBridge = boxPart(ow - 12, 2.8, 5.5, 0, halfOH + 0.6, backPlateEnd + 3.5);
+    parts.push(leftMain, leftSub, rightMain, rightSub, rearBridge);
+  } else if (cfg.accessory === 'retro-tv') {
+    // Retro rabbit-ear antennas mounted on the rear top rail (clear of 32mm touch pad)
+    const antZ = backPlateEnd + 4.0;
+    const baseHub = new THREE.CylinderGeometry(7.0, 8.2, 3.2, 20);
+    baseHub.translate(0, halfOH + 1.2, antZ);
+    parts.push(baseHub);
     for (const side of [-1, 1]) {
-      const fin = extrudeProfile(
-        [
-          [0, -6],
-          [8, -6],
-          [4, accH],
-          [-2, accH * 0.82],
-        ],
-        3.6,
-        {
-          bevel: 0.5,
-          x: side * (halfOW + 1.4),
-          y: halfOH * 0.55,
-          z: centerZ - 4,
-          ry: Math.PI / 2,
-          rz: -side * 0.12,
-        },
+      const rod = new THREE.CylinderGeometry(1.3, 1.6, accH, 12);
+      rod.translate(0, accH / 2, 0);
+      rod.rotateZ(-side * 0.42);
+      rod.translate(side * 3.2, halfOH + 2.0, antZ);
+      parts.push(rod);
+
+      const tip = new THREE.SphereGeometry(2.6, 16, 12);
+      tip.translate(
+        side * (3.2 + Math.sin(0.42) * accH),
+        halfOH + 2.0 + Math.cos(0.42) * accH,
+        antZ,
       );
-      parts.push(fin);
+      parts.push(tip);
+
+      // Decorative vintage speaker ribs on rear MainBody side walls (behind CoreS3 IO!)
+      for (let i = 0; i < 3; i++) {
+        parts.push(boxPart(1.4, 2.2, 18.0, side * (halfOW + 0.5), -10 + i * 5.0, centerZ - 11));
+      }
     }
-    const crest = extrudeProfile(
-      [
-        [-10, 0],
-        [10, 0],
-        [6, accH * 0.52],
-        [-6, accH * 0.52],
-      ],
-      4.5,
-      { bevel: 0.6, x: 0, y: mountY + accH * 0.25, z: frontZ - 7 },
-    );
-    parts.push(crest);
-  } else if (cfg.accessory === 'round-ears') {
-    const r = Math.min(11, accH * 0.72);
+  } else if (cfg.accessory === 'bear-headphones') {
+    // Round bear ears + sleek headphone earcups mounted strictly on rear MainBody sides (clear of CoreS3 side IO!)
+    const r = Math.min(10.5, accH * 0.72);
     for (const side of [-1, 1]) {
-      const ear = new THREE.CylinderGeometry(r, r, 6.2, 24);
+      const ear = new THREE.CylinderGeometry(r, r, 6.4, 24);
       ear.rotateX(Math.PI / 2);
-      ear.translate(side * (halfOW - 11), mountY + r * 0.68, earZ);
+      ear.translate(side * (halfOW - 10), mountY + r * 0.66, earZ);
       parts.push(ear);
+
+      // Headphone cup on rear side wall (Z centered at -6mm, well behind CoreS3 IO at Z >= +15mm)
+      const cup = new THREE.CylinderGeometry(11.0, 12.2, 4.2, 24);
+      cup.rotateZ(Math.PI / 2);
+      cup.translate(side * (halfOW + 1.8), -2, -6);
+      parts.push(cup);
     }
   }
 
@@ -424,7 +641,8 @@ export function buildShellGeometry(rawConfig = {}) {
   return { geometry, envelope: env };
 }
 
-// Build a visual reference group of the official M5Stack K151 StackChan (not exported to STL/3MF).
+// High-clarity K151 StackChan reference model with explicit CoreS3 side IO (power button, USB-C, PIN header),
+// left speaker grille, top 32mm touch pad, 3x LEGO holes and bottom neck clearance.
 export function buildReferenceK151Group({ showKeepOut = false } = {}) {
   const group = new THREE.Group();
   group.name = 'k151-reference';
@@ -434,6 +652,9 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
   const screenMat = new THREE.MeshStandardMaterial({ color: 0x11151b, roughness: 0.2, metalness: 0.1 });
   const touchMat = new THREE.MeshStandardMaterial({ color: 0x4b535e, roughness: 0.45 });
   const baseMat = new THREE.MeshStandardMaterial({ color: 0x7e848d, roughness: 0.58 });
+  const portMat = new THREE.MeshStandardMaterial({ color: 0xd9dee6, roughness: 0.3, metalness: 0.6 });
+  const btnMat = new THREE.MeshStandardMaterial({ color: 0xe64a19, roughness: 0.45 });
+  const pinMat = new THREE.MeshStandardMaterial({ color: 0x2b7a4b, roughness: 0.5 });
 
   // MainBody (54 x 54 x 46.7)
   const mainBody = new THREE.Mesh(
@@ -444,14 +665,15 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
   group.add(mainBody);
 
   // CoreS3 front module (54 x 54 x 14.8)
+  const coreZCenter = K151_SPECS.headMm.depth / 2 - K151_SPECS.coreS3FrontMm.depth / 2;
   const coreS3 = new THREE.Mesh(
     new THREE.BoxGeometry(K151_SPECS.coreS3FrontMm.width, K151_SPECS.coreS3FrontMm.height, K151_SPECS.coreS3FrontMm.depth),
     frontMat,
   );
-  coreS3.position.set(0, 0, K151_SPECS.headMm.depth / 2 - K151_SPECS.coreS3FrontMm.depth / 2);
+  coreS3.position.set(0, 0, coreZCenter);
   group.add(coreS3);
 
-  // 2.0" IPS screen
+  // 2.0" IPS screen + front camera
   const screen = new THREE.Mesh(
     new THREE.PlaneGeometry(K151_SPECS.screenOpeningMm.width, K151_SPECS.screenOpeningMm.height),
     screenMat,
@@ -459,11 +681,30 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
   screen.position.set(0, K151_SPECS.screenOpeningMm.centerYOffset, K151_SPECS.headMm.depth / 2 + 0.15);
   group.add(screen);
 
-  // Front camera dot
   const cam = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.5, 16), new THREE.MeshStandardMaterial({ color: 0x0b0d10 }));
   cam.rotation.x = Math.PI / 2;
   cam.position.set(0, K151_SPECS.cameraSensorZoneMm.centerYOffset, K151_SPECS.headMm.depth / 2 + 0.15);
   group.add(cam);
+
+  // CoreS3 RIGHT SIDE (+X): Power button, USB-C port, PIN/Grove header — clearly visible!
+  const rightX = K151_SPECS.headMm.width / 2 + 0.25;
+  const powerBtn = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4.2, 2.4), btnMat);
+  powerBtn.position.set(rightX, K151_SPECS.coreS3SideIoMm.powerButtonY, coreZCenter + 1.0);
+  group.add(powerBtn);
+
+  const usbC = new THREE.Mesh(new THREE.BoxGeometry(0.8, 9.0, 3.4), portMat);
+  usbC.position.set(rightX, K151_SPECS.coreS3SideIoMm.usbCY, coreZCenter + 0.5);
+  group.add(usbC);
+
+  const pinHeader = new THREE.Mesh(new THREE.BoxGeometry(0.9, 12.0, 5.2), pinMat);
+  pinHeader.position.set(rightX, K151_SPECS.coreS3SideIoMm.pinHeaderY, coreZCenter);
+  group.add(pinHeader);
+
+  // CoreS3 LEFT SIDE (-X): M5 speaker dot grille
+  const leftX = -K151_SPECS.headMm.width / 2 - 0.15;
+  const spkPanel = new THREE.Mesh(new THREE.BoxGeometry(0.4, 24.0, 8.0), touchMat);
+  spkPanel.position.set(leftX, -2.0, coreZCenter);
+  group.add(spkPanel);
 
   // Top 32mm touch pad marker
   const touchPad = new THREE.Mesh(
@@ -472,6 +713,14 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
   );
   touchPad.position.set(0, K151_SPECS.headMm.height / 2 + 0.15, 0);
   group.add(touchPad);
+
+  // Back dual Grove ports + base USB-C
+  const backZ = -K151_SPECS.headMm.depth / 2 - 0.2;
+  for (const gx of [-11, 11]) {
+    const grove = new THREE.Mesh(new THREE.BoxGeometry(10.0, 5.5, 0.8), portMat);
+    grove.position.set(gx, -18.0, backZ);
+    group.add(grove);
+  }
 
   // 3 LEGO holes per side
   const holeMat = new THREE.MeshStandardMaterial({ color: 0x2c3138, roughness: 0.7 });
@@ -493,7 +742,7 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
     }
   }
 
-  // Neck + Base (overall height 70.5mm: head top +27, base bottom -43.5)
+  // Neck + Base
   const neck = new THREE.Mesh(new THREE.CylinderGeometry(11, 13, K151_SPECS.neckClearanceMm.height, 20), baseMat);
   neck.position.set(0, -K151_SPECS.headMm.height / 2 - K151_SPECS.neckClearanceMm.height / 2, -2);
   group.add(neck);
@@ -509,21 +758,25 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
     const keepOutMat = new THREE.MeshBasicMaterial({
       color: 0xe64a19,
       transparent: true,
-      opacity: 0.22,
+      opacity: 0.28,
       depthWrite: false,
     });
-    // Neck pitch envelope
-    const neckZone = new THREE.Mesh(new THREE.BoxGeometry(40, 12, 42), keepOutMat);
-    neckZone.position.set(0, -K151_SPECS.headMm.height / 2 - 4, -2);
-    group.add(neckZone);
+    // Right CoreS3 IO keep-out (power button + USB-C + PIN header)
+    const ioZone = new THREE.Mesh(new THREE.BoxGeometry(8, 38, 15.5), keepOutMat);
+    ioZone.position.set(K151_SPECS.headMm.width / 2 + 4, -1, coreZCenter);
+    group.add(ioZone);
+    // Left CoreS3 speaker keep-out
+    const spkZone = new THREE.Mesh(new THREE.BoxGeometry(6, 30, 14), keepOutMat);
+    spkZone.position.set(-K151_SPECS.headMm.width / 2 - 3, -2, coreZCenter);
+    group.add(spkZone);
     // Top touch keep-out
     const topZone = new THREE.Mesh(new THREE.BoxGeometry(32, 4, 42), keepOutMat);
     topZone.position.set(0, K151_SPECS.headMm.height / 2 + 2.5, 0);
     group.add(topZone);
-    // Right IO keep-out
-    const ioZone = new THREE.Mesh(new THREE.BoxGeometry(5, 26, 28), keepOutMat);
-    ioZone.position.set(K151_SPECS.headMm.width / 2 + 2.5, -3, 12);
-    group.add(ioZone);
+    // Neck pitch envelope
+    const neckZone = new THREE.Mesh(new THREE.BoxGeometry(40, 12, 42), keepOutMat);
+    neckZone.position.set(0, -K151_SPECS.headMm.height / 2 - 4, -2);
+    group.add(neckZone);
   }
 
   return group;

@@ -23,7 +23,7 @@ if (!filePath) {
 const fullPath = resolve(process.cwd(), filePath);
 const bytes = readFileSync(fullPath);
 const geometry = await parseShellFile(fullPath, bytes);
-const report = validateShellGeometry(geometry, { mode, orientation });
+const report = validateShellGeometry(geometry, { orientation });
 geometry.dispose();
 
 console.log(JSON.stringify({ file: filePath, ...report }, null, 2));

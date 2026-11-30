@@ -27,13 +27,13 @@
 
   <main class="studio shell-studio">
     <section class="intro">
-      <h1>给小家伙，换身新装。</h1>
+      <h1>给小家伙，套层新装。</h1>
       <div class="role-actions">
-        <nav class="character-switch" id="preset-switch" aria-label="切换外壳预设">
+        <nav class="character-switch" id="preset-switch" aria-label="切换套壳预设">
           <button type="button" data-preset="cat-slipon" class="active" aria-pressed="true">猫耳套壳</button>
           <button type="button" data-preset="owl-crest" aria-pressed="false">略懂鸮羽冠</button>
-          <button type="button" data-preset="mecha-replace" aria-pressed="false">机甲替换壳</button>
-          <button type="button" data-preset="capsule-replace" aria-pressed="false">圆润替换壳</button>
+          <button type="button" data-preset="retro-tv" aria-pressed="false">复古小电视</button>
+          <button type="button" data-preset="bear-headphones" aria-pressed="false">圆耳耳机壳</button>
           <button type="button" data-preset="uploaded" id="uploaded-preset" aria-pressed="false" hidden>已上传模型</button>
         </nav>
         <label class="upload-button shell-upload-label" for="shell-file-input">
@@ -44,7 +44,7 @@
       </div>
     </section>
 
-    <section class="workbench shell-workbench" aria-label="外壳设计工作台">
+    <section class="workbench shell-workbench" aria-label="套壳设计工作台">
       <div class="preview-column">
         <section class="preview-panel" aria-label="外壳三维预览">
           <div class="preview-header">
@@ -60,12 +60,12 @@
           <div class="stage shell-stage" id="shell-stage">
             <canvas id="shell-viewport" aria-label="Stack-chan 外壳三维预览"></canvas>
             <div class="shell-hud" id="shell-hud" aria-live="polite">
-              <span id="hud-dims">58.8 × 73.5 × 63.9 mm</span>
-              <span id="hud-weight">约 26.7 g</span>
+              <span id="hud-dims">58.8 × 74.5 × 63.9 mm</span>
+              <span id="hud-weight">约 24.0 g</span>
             </div>
           </div>
           <div class="preview-footer">
-            <span class="shell-spec-note" id="shell-spec-note">M5Stack K151 基准 · 54.0 × 70.5 × 61.5 mm</span>
+            <span class="shell-spec-note" id="shell-spec-note">原生壳叠加套壳 · 右侧标红/银/绿为电源键、USB-C 与 PIN 口</span>
             <div class="footer-actions">
               <button type="button" id="shell-clear-upload" hidden>移除导入</button>
               <button type="button" id="shell-reset-camera">重置视角 ↺</button>
@@ -73,10 +73,10 @@
           </div>
         </section>
 
-        <section class="shell-checks-panel" aria-label="结构与模型校验">
+        <section class="shell-checks-panel" aria-label="结构与避让校验">
           <div class="shell-checks-head">
-            <h2>结构与模型校验</h2>
-            <span>导出后直接导入拓竹 Bambu Studio 切片打印</span>
+            <h2>结构与避让校验</h2>
+            <span>导出后直接导入拓竹 Bambu Studio 打印</span>
           </div>
           <ul class="shell-check-list" id="shell-check-list"></ul>
         </section>
@@ -85,20 +85,13 @@
       <aside class="control-panel shell-controls">
         <form id="shell-form" class="shell-form">
           <div class="field">
-            <label for="shell-mode">结构模式</label>
-            <select id="shell-mode" name="mode">
-              <option value="slip-on">套壳外观（套在原装外壳外）</option>
-              <option value="replacement">兼容替换外壳（替代 MainBody）</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="shell-accessory">头饰造型</label>
+            <label for="shell-accessory">外观造型</label>
             <select id="shell-accessory" name="accessory">
-              <option value="cat-ears">猫耳</option>
+              <option value="cat-ears">猫耳（双层耳廓）</option>
               <option value="owl-crest">略懂鸮羽冠</option>
-              <option value="mecha-fins">机甲侧鳍</option>
-              <option value="round-ears">圆润双耳</option>
-              <option value="none">简约无饰</option>
+              <option value="retro-tv">复古电视双天线</option>
+              <option value="bear-headphones">圆耳 + 后侧耳机罩</option>
+              <option value="none">极简圆角基础壳</option>
             </select>
           </div>
           <div class="range-grid">
@@ -111,22 +104,26 @@
               <input type="range" id="shell-clearance" min="0.2" max="0.65" step="0.05" value="0.4">
             </div>
             <div class="field">
-              <label for="shell-acc-height">头饰高度 <output id="out-acc-height">15.5 mm</output></label>
-              <input type="range" id="shell-acc-height" min="8" max="24" step="0.5" value="15.5">
+              <label for="shell-radius">外圆角 <output id="out-radius">5.5 mm</output></label>
+              <input type="range" id="shell-radius" min="3.0" max="7.5" step="0.5" value="5.5">
+            </div>
+            <div class="field">
+              <label for="shell-acc-height">头饰高度 <output id="out-acc-height">16.5 mm</output></label>
+              <input type="range" id="shell-acc-height" min="8" max="24" step="0.5" value="16.5">
             </div>
           </div>
           <div class="swatch-row" role="group" aria-label="外观预览色">
             <button type="button" class="swatch active" data-color="#f4f2ec" style="background:#f4f2ec" aria-label="哑光白"></button>
             <button type="button" class="swatch" data-color="#d8e0c8" style="background:#d8e0c8" aria-label="鼠尾草绿"></button>
             <button type="button" class="swatch" data-color="#ddf65c" style="background:#ddf65c" aria-label="工坊黄绿"></button>
-            <button type="button" class="swatch" data-color="#343942" style="background:#343942" aria-label="炭黑机甲"></button>
+            <button type="button" class="swatch" data-color="#343942" style="background:#343942" aria-label="炭黑"></button>
             <button type="button" class="swatch" data-color="#e5dcd1" style="background:#e5dcd1" aria-label="暖沙色"></button>
           </div>
           <div class="shell-toggles">
+            <label><input type="checkbox" id="opt-side-io" checked>前段侧边退让（电源键 / C口 / PIN口 / 扬声）</label>
             <label><input type="checkbox" id="opt-top-touch" checked>顶部 32mm 触控开窗</label>
-            <label><input type="checkbox" id="opt-side-io" checked>侧面接口与扬声避让</label>
             <label><input type="checkbox" id="opt-back-grove" checked>背面 Grove / USB-C 避让</label>
-            <label><input type="checkbox" id="opt-lego-pins" checked>两侧 LEGO 孔定位销</label>
+            <label><input type="checkbox" id="opt-lego-pins" checked>后段两侧 LEGO 孔定位销</label>
             <label><input type="checkbox" id="opt-visor-brim">额前眉檐</label>
           </div>
           <p id="shell-upload-error" class="form-error" role="alert" hidden></p>
@@ -135,7 +132,7 @@
     </section>
 
     <section class="takeaway" id="takeaway">
-      <h2>带走你的外壳模型。</h2>
+      <h2>带走你的套壳模型。</h2>
       <div class="download-actions">
         <a id="open-in-studio" class="source-link" href="./?view=3d&shell=cat-slipon">在创作台 3D 联动预览</a>
         <button type="button" id="download-stl" class="secondary">下载 .stl</button>
@@ -150,12 +147,12 @@
       <div class="diy-layout">
         <form class="diy-form" id="shell-diy-form">
           <div class="field">
-            <label for="shell-idea">你想给 Stack-chan 做什么外观？</label>
+            <label for="shell-idea">你想给 Stack-chan 套上什么外观？</label>
             <textarea id="shell-idea" rows="3" maxlength="3000"></textarea>
           </div>
           <div class="field">
             <label for="shell-refs">参考图或外部结构链接（可选）</label>
-            <input id="shell-refs" maxlength="2000" placeholder="如：复古 CRT 外壳参考图、自定义 STL 链接">
+            <input id="shell-refs" maxlength="2000" placeholder="如：手办外观参考图、Blender 导出的 STL">
           </div>
           <div class="diy-actions">
             <button type="button" id="copy-shell-prompt" class="primary">
@@ -177,7 +174,7 @@
             <ul class="deliverables">
               <li>标准毫米 .3mf（可导入拓竹打印）</li>
               <li>通用二进制 .stl 模型文件</li>
-              <li>可复现建模脚本与结构校验报告</li>
+              <li>可复现建模脚本与避让校验报告</li>
             </ul>
           </section>
           <section>

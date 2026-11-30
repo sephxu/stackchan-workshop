@@ -41,7 +41,7 @@ async function emitOne({ geometry, name, mode, orientation, outDir }) {
   mkdirSync(outDir, { recursive: true });
   const stlBytes = exportBinarySTL(geometry, { orientation, header: `StackChan K151 ${name} (${mode}) mm` });
   const threemfBytes = exportBambu3MF(geometry, { name, mode, orientation });
-  const report = validateShellGeometry(geometry, { mode, orientation });
+  const report = validateShellGeometry(geometry, { orientation, checkSideIoGeometry: !args.input });
 
   const stlPath = resolve(outDir, `${name}.stl`);
   const threemfPath = resolve(outDir, `${name}.3mf`);
