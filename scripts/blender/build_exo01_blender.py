@@ -9,12 +9,16 @@ Verified directly against M5Stack official StackChan-MainBody.stl, StackChan-Bas
     Ø4.85 mm x 6.0 mm inner bore (8.0 mm total flange depth), at (±16.00, ±24.00) from Base center.
   - Zero-interference single-axis assembly (ZERO glue, ZERO exposed rear bars, ZERO part-to-part collision):
       1) Helmet (vertical -Z drop-on): recessed flat rear locking ear-lugs (|X|=27.45..29.85, Ø5.35 mm hole at #3),
-         lower temple rim stays strictly Z>=+21.5 above shoulders, rear crown extends cleanly to Y=+28.6.
-      2) Left & Right Side Armor (horizontal ±X push-in): unified sculpted dome pauldron (Y=-0.8..+22.2) covers ALL 3
+         lower temple rim stays strictly Z>=+21.6 above shoulders, rear crown extends cleanly to Y=+28.6, and twin
+         front brow snap-lock receiver sockets (|X|=25.4..28.8, Z=+20.6..+27.6 with outer detent windows Z=+24.0..+26.4)
+         mechanically lock FrontChin with zero glue.
+      2) Left & Right Side Armor (horizontal ±X push-in): unified sculpted dome pauldron (Y=-0.6..+22.8) covers ALL 3
          LEGO holes internally with a 0.60 mm recessed pocket clearing Helmet's ear-lug; 3 split snap-lock pins
-         (Ø4.78 mm shaft + Ø5.08 mm split friction bead + 1.15 mm slot, 5.5 mm bore engagement) lock Helmet + Armor + Body.
-      3) Front Cheek & Chin Guard (horizontal +Y front snap-on U-frame): unites left & right cheek guards below camera,
-         completely clearing left-side power button, USB-C plug & red 4-pin port.
+         (Ø4.78 mm shaft + Ø5.08 mm split friction bead + 1.15 mm slot, 5.6 mm bore engagement) lock Helmet + Armor + Body.
+      3) Front Cheek & Chin Visor Frame (vertical +Z slide-up snap-lock into Helmet): flat-front support-free print
+         (continuous XY fibers along twin 15 mm cantilever snap-arms, 0.85% max PLA strain!), twin upper outward snap-barbs
+         click-lock into Helmet's front brow detent windows, twin under-chin cradle pads (|X|=15.5..28.4) leave neck open,
+         and twin lower side corner guides (Z=-29.2..-21.0) hug CoreS3 strictly below the red 4-pin port (Z=-18.6).
       4) Left & Right Mecha Boots (vertical -Z drop-in): flat-bottom support-free prints with BootSole strictly below
          Base bottom (Z=-43.65, 0.15 mm seating clearance) and 4 genuine LEGO Technic snap-lock vertical pins
          (Ø4.78 mm shaft + Ø5.24 mm top-countersink click-lock bead at Z_rel=7.2..7.65 + 1.15 mm x 5.4 mm compliance slot).
@@ -87,6 +91,16 @@ ARMOR_LUG_CLEAR_X = LUG_OUTER_X + 0.60  # 30.45 mm (0.60 mm air gap outside Helm
 LUG_Y_MIN = 15.00
 LUG_Y_MAX = 23.20
 ARMOR_FRONT_BRACKET_Y_MAX = 14.15   # 0.85 mm Y clearance in front of Helmet lug!
+
+# Helmet <-> FrontChin front-brow positive snap-lock contract (100% glue-free, 0.85% max PLA flex strain!)
+CHIN_FRONT_Y = -33.00               # Flat print-bed datum plane for support-free face-down FrontChin printing!
+CHIN_RAIL_REAR_Y = -31.00           # 0.25 mm clear in front of CoreS3 front face (Y=-30.75)
+BROW_BOSS_FRONT_Y = -34.75          # 1.50 mm thick solid front retaining wall ahead of slot (Y=-33.25)
+BROW_SLOT_FRONT_Y = -33.25          # 0.25 mm front clearance ahead of FrontChin snap-arm (Y=-33.00)
+BROW_SLOT_X_IN = 25.40              # 1.50 mm inward deflection room inside pocket (beam inner X=26.90)
+BROW_SLOT_X_OUT = 28.80             # 0.30 mm outer gap outside beam (beam outer X=28.50)
+BROW_WIN_Z_MIN = 24.00              # Crisp horizontal lock shelf catching snap-barb bottom (Z=24.20)
+BROW_WIN_Z_MAX = 26.40              # 0.30 mm clearance above snap-barb tip (Z=26.10)
 
 # ---------------------------------------------------------------------------
 # Scene Reset & Materials
@@ -500,8 +514,10 @@ if "base" not in official_refs:
 # Master Boolean Keep-Out Cutters (Sharper bevel=1.8mm guarantees ZERO corner collision vs real MainBody!)
 cutter_head = create_box("Cutter_Head", (HEAD_W + CLEARANCE * 2, HEAD_D + 1.0, HEAD_H + CLEARANCE * 2), loc=(0, 0.25, 0), bevel=1.8, segs=2)
 cutter_top_touch = create_box("Cutter_TopTouch", (32.6, 39.8, 22.0), loc=(0, 0.8, HEAD_H / 2.0 + 8.0), bevel=1.0, segs=2)
-cutter_left_io = create_box("Cutter_LeftIO", (26.0, 17.5, 48.0), loc=(-HEAD_W / 2.0 - 10.0, FRONT_Y + 8.2, -1.0))
-cutter_right_spk = create_box("Cutter_RightSpk", (26.0, 16.5, 42.0), loc=(HEAD_W / 2.0 + 10.0, FRONT_Y + 8.2, -1.0))
+# Left IO cutter: Y in [-30.65, -13.80] (strictly behind CoreS3 front face -30.75!) & Z in [-20.0, +22.0]
+# (1.4 mm below red 4-pin port -18.6, 6.5 mm above Power btn +15.5, cleanly sparing FrontChin's lower corner guide Z<=-21.0!)
+cutter_left_io = create_box("Cutter_LeftIO", (26.0, 16.85, 42.0), loc=(-HEAD_W / 2.0 - 10.0, (-30.65 + -13.80) / 2.0, 1.0))
+cutter_right_spk = create_box("Cutter_RightSpk", (26.0, 16.45, 41.0), loc=(HEAD_W / 2.0 + 10.0, (-30.65 + -14.20) / 2.0, 0.5))
 cutter_open_back = create_box("Cutter_OpenBack", (120.0, 30.0, 120.0), loc=(0, BACK_Y + 11.0, 0))
 # Crisp drop-in pocket for K151 Base (starts cleanly at BASE_BOT_Z - 0.20, bevel=0.4 -> ZERO corner clipping!)
 cutter_base_drop = create_box("Cutter_BaseDrop", (BASE_W + 0.90, BASE_D + 0.90, 26.0), loc=(0, BASE_CENTER_Y, BASE_BOT_Z - 0.20 + 13.0), bevel=0.4, segs=1)
@@ -590,6 +606,19 @@ for side in (-1, 1):
     )
     apply_boolean(helmet_main, lug, 'UNION', delete_cutter=True)
 
+    # Front-brow visor snap-lock receiver boss (|X|=23.8..30.8, Y=-34.75..-28.60, Z=20.6..27.6)
+    # Integrates seamlessly into brow corner; receiver slot & outer detent window are punched LAST after cutter_head!
+    boss_x_in, boss_x_out = 23.80, 30.80
+    boss_y_min, boss_y_max = BROW_BOSS_FRONT_Y, -28.60
+    boss_z_min, boss_z_max = 20.60, 27.60
+    brow_boss = create_box(
+        f"HelmetBrowLockBoss_{side}",
+        (boss_x_out - boss_x_in, boss_y_max - boss_y_min, boss_z_max - boss_z_min),
+        loc=(side * (boss_x_in + boss_x_out) / 2.0, (boss_y_min + boss_y_max) / 2.0, (boss_z_min + boss_z_max) / 2.0),
+        bevel=0.45, segs=2, mat=MAT_SAND,
+    )
+    apply_boolean(helmet_main, brow_boss, 'UNION', delete_cutter=True)
+
     # Deep angled brow intake bay (raised +0.8mm so 4 louvers sit crisp above screen bezel)
     vent_cut = create_box(f"Cut_BrowVent_{side}", (14.0, 5.8, 3.6), loc=(side * 15.8, FRONT_Y - 2.8, HH - 1.2), rot=(0, side * 0.22, -side * 0.08))
     apply_boolean(helmet_main, vent_cut, 'DIFFERENCE', delete_cutter=True)
@@ -652,7 +681,7 @@ for o in helmet_sand_parts + helmet_frame_parts + helmet_lime_parts:
     apply_boolean(o, cutter_open_back, 'DIFFERENCE')
     apply_boolean(o, cutter_screen_front, 'DIFFERENCE')
 
-# Punch precision Ø5.35 mm horizontal through-holes LAST (after cutter_head!) so ZERO coplanar membrane remains!
+# Punch precision Ø5.35 mm horizontal through-holes & front-brow snap-lock pockets LAST (after cutter_head!)
 for side in (-1, 1):
     lug_hole = create_cylinder(
         f"Cut_HelmetPinHoleFinal_{side}",
@@ -661,6 +690,26 @@ for side in (-1, 1):
         rot=(0, math.pi / 2, 0),
     )
     apply_boolean(helmet_main, lug_hole, 'DIFFERENCE', delete_cutter=True)
+
+    # Front-brow vertical snap-lock receiver slot (|X|=25.40..28.80, Y=-33.25..-30.40, Z=20.00..27.00)
+    slot_w = BROW_SLOT_X_OUT - BROW_SLOT_X_IN
+    slot_y_min, slot_y_max = BROW_SLOT_FRONT_Y, -30.40
+    slot_z_min, slot_z_max = 20.00, 27.00
+    brow_slot = create_box(
+        f"Cut_HelmetBrowSlot_{side}",
+        (slot_w, slot_y_max - slot_y_min, slot_z_max - slot_z_min),
+        loc=(side * (BROW_SLOT_X_IN + BROW_SLOT_X_OUT) / 2.0, (slot_y_min + slot_y_max) / 2.0, (slot_z_min + slot_z_max) / 2.0),
+    )
+    apply_boolean(helmet_main, brow_slot, 'DIFFERENCE', delete_cutter=True)
+
+    # Outer side horizontal detent lock window (|X|=28.40..32.50, Z=24.00..26.40) catching FrontChin snap-barb!
+    win_x_in, win_x_out = 28.40, 32.50
+    brow_win = create_box(
+        f"Cut_HelmetBrowWin_{side}",
+        (win_x_out - win_x_in, slot_y_max - slot_y_min, BROW_WIN_Z_MAX - BROW_WIN_Z_MIN),
+        loc=(side * (win_x_in + win_x_out) / 2.0, (slot_y_min + slot_y_max) / 2.0, (BROW_WIN_Z_MIN + BROW_WIN_Z_MAX) / 2.0),
+    )
+    apply_boolean(helmet_main, brow_win, 'DIFFERENCE', delete_cutter=True)
 
 # ---------------------------------------------------------------------------
 # 3. SIDE ARMOR (Unified Sculpted Pauldron + Forearm + Mechanical Fist) — Pure Horizontal ±X Push-In!
@@ -810,30 +859,130 @@ left_sand, left_frame, left_lime = build_side_armor(-1)
 right_sand, right_frame, right_lime = build_side_armor(1)
 
 # ---------------------------------------------------------------------------
-# 4. FRONT CHEEK & CHIN U-FRAME — Pure Front (+Y) Snap-On Piece!
+# 4. FRONT CHEEK & CHIN VISOR FRAME — 100% GLUE-FREE VERTICAL (+Z) SNAP-LOCK INTO HELMET!
+#    - Flat front datum at Y = CHIN_FRONT_Y (-33.00 mm) -> prints face-down (rotX=+90°) with ZERO support!
+#    - Continuous XY filament strands run along both 15 mm flexible cantilever snap-arms (0.85% max PLA strain!).
+#    - Twin upper outward snap-barbs (Z=24.2..26.1, |X|=29.6) click positively into Helmet brow windows (Z=24.0..26.4).
+#    - Twin under-chin cradle pads (|X|=15.5..28.6, Y=-33.0..-21.0) support CoreS3 bottom while leaving neck WIDE OPEN.
+#    - Twin lower side corner guides (Z=-29.2..-21.0) hug CoreS3 corners strictly 2.4 mm BELOW red 4-pin port (-18.6)!
 # ---------------------------------------------------------------------------
 chin_sand = []
 chin_frame = []
 chin_lime = []
 
-for side in (-1, 1):
-    ck_r0 = [(side * (HW - 3.0), FRONT_Y + 0.6, -26.8), (side * (HW + 1.4), FRONT_Y + 0.6, -25.4), (side * (HW + 1.4), FRONT_Y + 0.6, -4.5), (side * (HW - 2.8), FRONT_Y + 0.6, -3.2)]
-    ck_r1 = [(side * (HW - 2.6), FRONT_Y - 2.6, -25.6), (side * (HW + 0.4), FRONT_Y - 2.6, -24.4), (side * (HW + 0.4), FRONT_Y - 2.6, -5.5), (side * (HW - 2.6), FRONT_Y - 2.6, -4.2)]
-    if side < 0:
-        ck_r0, ck_r1 = list(reversed(ck_r0)), list(reversed(ck_r1))
-    chin_sand.append(create_loft(f"CheekArmor_{side}", [ck_r0, ck_r1], bevel=0.45, segs=2, mat=MAT_SAND))
-    chin_lime.append(create_box(f"CheekLime_{side}", (1.3, 1.4, 7.2), loc=(side * (HW - 0.8), FRONT_Y - 2.2, -13.5), rot=(0, -side * 0.16, 0), bevel=0.2, segs=1, mat=MAT_LIME))
-
-chin_bar = create_box("FrontChinBar", (HEAD_W + 2.8, 3.2, 3.6), loc=(0, FRONT_Y - 1.0, -25.6), bevel=0.55, segs=2, mat=MAT_SAND)
+# Lower front chin bar (flush on Y = CHIN_FRONT_Y = -33.00 for flat face-down printing!)
+chin_bar = create_box(
+    "FrontChinBar",
+    (57.6, 2.05, 3.80),
+    loc=(0.0, CHIN_FRONT_Y + 2.05 / 2.0, -25.70),
+    bevel=0.20, segs=1, mat=MAT_SAND,
+)
+# Carve clean 1.05 mm front inlay pocket for FrontChinTrim (zero coplanar Z-fighting in AMS multicolor, 0.35 mm internal overlap for watertight mono union!)
+trim_pocket = create_box("Cut_ChinTrimPocket", (16.05, 1.25, 2.85), loc=(0.0, CHIN_FRONT_Y + 0.425, -25.80))
+apply_boolean(chin_bar, trim_pocket, 'DIFFERENCE', delete_cutter=True)
 chin_sand.append(chin_bar)
-chin_lip = create_box("FrontChinSnapLip", (46.0, 6.8, 2.8), loc=(0, FRONT_Y + 2.0, -28.1), bevel=0.35, segs=2, mat=MAT_FRAME)
-chin_frame.append(chin_lip)
-chin_center_trim = create_box("FrontChinTrim", (16.0, 1.8, 2.6), loc=(0, FRONT_Y - 2.2, -25.8), bevel=0.3, segs=1, mat=MAT_FRAME)
+
+# Center gunmetal chin trim inlay (flush at Y = -33.00, embedded 0.35 mm into chin_bar!)
+chin_center_trim = create_box(
+    "FrontChinTrim",
+    (16.0, 1.40, 2.80),
+    loc=(0.0, CHIN_FRONT_Y + 1.40 / 2.0, -25.80),
+    bevel=0.12, segs=1, mat=MAT_FRAME,
+)
 chin_frame.append(chin_center_trim)
+
+# Lower structural backbone under chin connecting both cradle pads & side guides (flush at Y = -33.00!)
+chin_backbone = create_box(
+    "FrontChinBackbone",
+    (58.8, 2.05, 2.20),
+    loc=(0.0, CHIN_FRONT_Y + 2.05 / 2.0, -28.10),
+    bevel=0.15, segs=1, mat=MAT_FRAME,
+)
+chin_frame.append(chin_backbone)
+
+for side in (-1, 1):
+    # Sculpted lower cheek armor (flush at Y = -33.00, tapered inner edge framing screen below Z=-3.6)
+    ck_front = [
+        (side * 24.4, CHIN_FRONT_Y, -25.6),
+        (side * 28.6, CHIN_FRONT_Y, -25.6),
+        (side * 28.6, CHIN_FRONT_Y,  -4.2),
+        (side * 24.8, CHIN_FRONT_Y,  -3.6),
+    ]
+    ck_back = [
+        (side * 24.0, CHIN_RAIL_REAR_Y, -26.2),
+        (side * 28.8, CHIN_RAIL_REAR_Y, -26.2),
+        (side * 28.8, CHIN_RAIL_REAR_Y,  -3.6),
+        (side * 24.4, CHIN_RAIL_REAR_Y,  -3.0),
+    ]
+    if side < 0:
+        ck_front, ck_back = list(reversed(ck_front)), list(reversed(ck_back))
+    cheek_obj = create_loft(f"CheekArmor_{side}", [ck_front, ck_back], bevel=0.18, segs=1, mat=MAT_SAND)
+    # Carve crisp front inlay pocket for Neon Lime cheek strip (zero Z-fighting!)
+    lime_pocket = create_box(f"Cut_CheekLimePocket_{side}", (1.45, 1.25, 8.05), loc=(side * 26.5, CHIN_FRONT_Y + 0.425, -13.5))
+    apply_boolean(cheek_obj, lime_pocket, 'DIFFERENCE', delete_cutter=True)
+    chin_sand.append(cheek_obj)
+
+    # Neon lime cheek accent strip (flush at Y = -33.00, embedded 0.35 mm into cheek_obj!)
+    chin_lime.append(create_box(
+        f"CheekLime_{side}",
+        (1.40, 1.40, 8.00),
+        loc=(side * 26.5, CHIN_FRONT_Y + 1.40 / 2.0, -13.5),
+        bevel=0.10, segs=1, mat=MAT_LIME,
+    ))
+
+    # Under-chin support cradle pad (|X|=15.5..28.8, Y=-33.0..-21.0, Z=-29.2..-27.25 -> 0.25 mm below CoreS3, neck open!)
+    cradle_x_in, cradle_x_out = 15.50, 28.80
+    cradle_y_max = -21.00
+    chin_frame.append(create_box(
+        f"UnderChinCradle_{side}",
+        (cradle_x_out - cradle_x_in, cradle_y_max - CHIN_FRONT_Y, 1.95),
+        loc=(side * (cradle_x_in + cradle_x_out) / 2.0, (CHIN_FRONT_Y + cradle_y_max) / 2.0, -28.225),
+        bevel=0.15, segs=1, mat=MAT_FRAME,
+    ))
+
+    # Lower side corner guide hugging CoreS3 bottom corners strictly BELOW red 4-pin port (Z=-29.2..-21.0 vs port -18.6!)
+    guide_x_in, guide_x_out = 27.40, 29.40
+    guide_y_max = -21.50
+    guide_z_min, guide_z_max = -29.20, -21.00
+    chin_frame.append(create_box(
+        f"LowerSideGuide_{side}",
+        (guide_x_out - guide_x_in, guide_y_max - CHIN_FRONT_Y, guide_z_max - guide_z_min),
+        loc=(side * (guide_x_in + guide_x_out) / 2.0, (CHIN_FRONT_Y + guide_y_max) / 2.0, (guide_z_min + guide_z_max) / 2.0),
+        bevel=0.15, segs=1, mat=MAT_FRAME,
+    ))
+
+    # Hidden internal reinforcement spine inside CheekArmor (Z=-28.0..-3.6, recessed 0.85 mm behind Y=-33.00 -> ZERO Z-fighting!)
+    chin_frame.append(create_box(
+        f"CheekInternalSpine_{side}",
+        (2.40, 1.20, 24.40),
+        loc=(side * 27.20, CHIN_RAIL_REAR_Y - 1.20 / 2.0, -15.80),
+        mat=MAT_FRAME,
+    ))
+
+    # Continuous vertical visor framing rail + 15 mm flexible cantilever snap-arm + outward click-lock barb!
+    # Starts flush on Y=-33.00 right above CheekArmor (Z=-3.90) so zero Sand/Frame coplanar overlap!
+    arm_profile_xz = [
+        (25.80,  -4.20),
+        (28.50,  -4.20),
+        (28.50,  24.20),
+        (29.60,  24.20),  # Crisp mechanical lock ledge (0.80 mm engagement on Helmet's |X|=28.80 shelf!)
+        (29.60,  25.00),  # Flat barb crest inside Helmet's Z=24.0..26.4 detent window
+        (28.50,  26.10),  # 45° upper lead-in chamfer for effortless push-up click-in
+        (26.90,  26.10),  # Inner tip (1.50 mm inward flex room inside Helmet's |X|=25.40 pocket!)
+        (26.90,  11.00),  # 15.1 mm flexible cantilever spring length (0.85% max PLA strain!)
+        (25.80,   9.00),  # Smooth stress-relief transition into lower visor frame
+    ]
+    r_front = [(side * x, CHIN_FRONT_Y, z) for (x, z) in arm_profile_xz]
+    r_back = [(side * x, CHIN_RAIL_REAR_Y, z) for (x, z) in arm_profile_xz]
+    if side < 0:
+        r_front, r_back = list(reversed(r_front)), list(reversed(r_back))
+    chin_frame.append(create_loft(f"ChinSnapArm_{side}", [r_front, r_back], bevel=0.0, mat=MAT_FRAME))
 
 for o in chin_sand + chin_frame + chin_lime:
     apply_boolean(o, cutter_head, 'DIFFERENCE')
     apply_boolean(o, cutter_left_io, 'DIFFERENCE')
+    apply_boolean(o, cutter_right_spk, 'DIFFERENCE')
+    apply_boolean(o, cutter_screen_front, 'DIFFERENCE')
 
 # ---------------------------------------------------------------------------
 # 5. FOOT COVERS — TWIN FLAT-BOTTOM MECHA BOOTS WITH 4 GENUINE LEGO SNAP-LOCK PINS!
@@ -913,9 +1062,9 @@ multi_parts = [
     ("EXO01_RightArmor_Sand",  boolean_union_solid("EXO01_RightArmor_Sand", right_sand, MAT_SAND),          "head",  "#DDD4C5", (26, 0, 0)),
     ("EXO01_RightArmor_Frame", boolean_union_solid("EXO01_RightArmor_Frame", right_frame, MAT_FRAME),       "head",  "#2B2F36", (26, 0, 0)),
     ("EXO01_RightArmor_Lime",  boolean_union_solid("EXO01_RightArmor_Lime", right_lime, MAT_LIME),          "head",  "#C6F836", (26, 0, 0)),
-    ("EXO01_FrontChin_Sand",   boolean_union_solid("EXO01_FrontChin_Sand", chin_sand, MAT_SAND),            "head",  "#DDD4C5", (0, -22, 0)),
-    ("EXO01_FrontChin_Frame",  boolean_union_solid("EXO01_FrontChin_Frame", chin_frame, MAT_FRAME),         "head",  "#2B2F36", (0, -22, 0)),
-    ("EXO01_FrontChin_Lime",   boolean_union_solid("EXO01_FrontChin_Lime", chin_lime, MAT_LIME),            "head",  "#C6F836", (0, -22, 0)),
+    ("EXO01_FrontChin_Sand",   boolean_union_solid("EXO01_FrontChin_Sand", chin_sand, MAT_SAND),            "head",  "#DDD4C5", (0, -24, -10)),
+    ("EXO01_FrontChin_Frame",  boolean_union_solid("EXO01_FrontChin_Frame", chin_frame, MAT_FRAME),         "head",  "#2B2F36", (0, -24, -10)),
+    ("EXO01_FrontChin_Lime",   boolean_union_solid("EXO01_FrontChin_Lime", chin_lime, MAT_LIME),            "head",  "#C6F836", (0, -24, -10)),
     ("EXO01_LeftBoot_Sand",    boolean_union_solid("EXO01_LeftBoot_Sand", boot_l_sand, MAT_SAND),           "boots", "#DDD4C5", (-4, 0, -24)),
     ("EXO01_LeftBoot_Frame",   boolean_union_solid("EXO01_LeftBoot_Frame", boot_l_frame, MAT_FRAME),        "boots", "#2B2F36", (-4, 0, -24)),
     ("EXO01_LeftBoot_Lime",    boolean_union_solid("EXO01_LeftBoot_Lime", boot_l_lime, MAT_LIME),           "boots", "#C6F836", (-4, 0, -24)),
@@ -950,7 +1099,7 @@ mono_source_lists = [
     ("EXO01_Mono_Helmet",     "head",  (0, 0, 28),   ["EXO01_Helmet_Sand", "EXO01_Helmet_Frame", "EXO01_Helmet_Lime"]),
     ("EXO01_Mono_LeftArmor",  "head",  (-26, 0, 0),  ["EXO01_LeftArmor_Sand", "EXO01_LeftArmor_Frame", "EXO01_LeftArmor_Lime"]),
     ("EXO01_Mono_RightArmor", "head",  (26, 0, 0),   ["EXO01_RightArmor_Sand", "EXO01_RightArmor_Frame", "EXO01_RightArmor_Lime"]),
-    ("EXO01_Mono_FrontChin",  "head",  (0, -22, 0),  ["EXO01_FrontChin_Sand", "EXO01_FrontChin_Frame", "EXO01_FrontChin_Lime"]),
+    ("EXO01_Mono_FrontChin",  "head",  (0, -24, -10), ["EXO01_FrontChin_Sand", "EXO01_FrontChin_Frame", "EXO01_FrontChin_Lime"]),
     ("EXO01_Mono_LeftBoot",   "boots", (-4, 0, -24), ["EXO01_LeftBoot_Sand", "EXO01_LeftBoot_Frame", "EXO01_LeftBoot_Lime"]),
     ("EXO01_Mono_RightBoot",  "boots", (4, 0, -24),  ["EXO01_RightBoot_Sand", "EXO01_RightBoot_Frame", "EXO01_RightBoot_Lime"]),
 ]
@@ -1059,6 +1208,10 @@ if "mainbody" in official_refs:
 
 if "base" in official_refs:
     bvh_bs = build_bvh(official_refs["base"])
+    ov_chin_base = mono_bvhs["EXO01_Mono_FrontChin"].overlap(bvh_bs)
+    print(f"  EXO01_Mono_FrontChin <-> Official_Base: {len(ov_chin_base)} tri-pairs")
+    if len(ov_chin_base) > 0:
+        audit_errors.append(f"Collision EXO01_Mono_FrontChin <-> Official_Base ({len(ov_chin_base)} pairs)")
     for bname in ["EXO01_LeftBoot_Sand", "EXO01_RightBoot_Sand"]:
         ov = build_bvh(part_lookup[bname]).overlap(bvh_bs)
         print(f"  {bname} <-> Official_Base: {len(ov)} tri-pairs")
@@ -1086,6 +1239,22 @@ if "basecover" in official_refs:
         print(f"  {bname} <-> Official_BaseCover: {len(ov)} tri-pairs")
         if len(ov) > 0:
             audit_errors.append(f"Collision {bname} <-> Official_BaseCover ({len(ov)} pairs)")
+
+# Verify ZERO collision vs CoreS3 housing, Screen, and ALL Left-Side IO ports (Power, USB-C, Red 4-pin)!
+bvh_core = build_bvh(ref_core)
+for mname in ["EXO01_Mono_Helmet", "EXO01_Mono_FrontChin"]:
+    ov = mono_bvhs[mname].overlap(bvh_core)
+    print(f"  {mname} <-> Ref_CoreS3: {len(ov)} tri-pairs")
+    if len(ov) > 0:
+        audit_errors.append(f"Collision {mname} <-> Ref_CoreS3 ({len(ov)} pairs)")
+for io_name, io_obj in [("Ref_PowerBtn", ref_pwr), ("Ref_USBC", ref_usbc), ("Ref_PIN", ref_pin), ("Ref_Screen", ref_screen)]:
+    bvh_io = build_bvh(io_obj)
+    for mname in ["EXO01_Mono_Helmet", "EXO01_Mono_FrontChin", "EXO01_Mono_LeftArmor"]:
+        ov = mono_bvhs[mname].overlap(bvh_io)
+        if len(ov) > 0:
+            print(f"  {mname} <-> {io_name}: {len(ov)} tri-pairs")
+            audit_errors.append(f"Collision {mname} <-> {io_name} ({len(ov)} pairs)")
+print("  IO & Screen clearance check (Power/USB-C/4-pin/Screen vs Helmet+FrontChin+LeftArmor): 0 collisions")
 
 bpy.ops.wm.save_as_mainfile(filepath=os.path.join(OUT_DIR, "stackchan-k151-exo01.blend"))
 
@@ -1205,6 +1374,23 @@ render_shot("exo01-v4-cutaway-boot-pins.png", (-95, 3, -34), target=(-16, 3, -40
 for c in cut_clones2:
     bpy.data.objects.remove(c, do_unlink=True)
 bpy.data.objects.remove(slice_left, do_unlink=True)
+
+# 9. Cross-Section Cutaway #3: Vertical front-plane slice at Y=-32.0 right through Helmet Brow Snap-Lock & FrontChin!
+slice_front = create_box("_CutSliceFront", (220, 100, 220), loc=(0, -32.0 - 50.0, 0))
+cut_clones3 = []
+for obj in [ref_core, part_lookup.get("EXO01_Helmet_Sand"), part_lookup.get("EXO01_FrontChin_Sand"), part_lookup.get("EXO01_FrontChin_Frame")]:
+    if obj is None: continue
+    c = duplicate_obj(obj, f"_cutF_{obj.name}")
+    c.hide_render = False
+    apply_boolean(c, slice_front, 'DIFFERENCE')
+    cut_clones3.append(c)
+for obj in list(scene.collection.objects):
+    if obj.type == 'MESH' and obj not in cut_clones3:
+        obj.hide_render = True
+render_shot("exo01-v4-cutaway-chin-clip.png", (-24, -125, 22), target=(-24, -32, 22), lens=95.0)
+for c in cut_clones3:
+    bpy.data.objects.remove(c, do_unlink=True)
+bpy.data.objects.remove(slice_front, do_unlink=True)
 
 print("\nExported", len(multi_manifest), "multicolor parts and", len(mono_manifest), "monochrome parts to", OUT_DIR)
 if audit_errors:

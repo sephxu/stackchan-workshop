@@ -586,8 +586,8 @@ async function rebuildScene() {
       const note = state.viewMode === 'plate' && plateInfo
         ? `${plateInfo.name} · ${plateInfo.supportSummary}${hasSup ? '（橙色底框标示树状支撑区域）' : ''}`
         : state.printMode === 'monochrome'
-          ? 'Blender 实模 · 单色一盘 6 件（内置逐件支撑与打印参数）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插'
-          : 'Blender 实模 · 3 色 18 件分 2 盘（AMS/分色）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插';
+          ? 'Blender 实模 · 单色一盘 6 件（内置逐件支撑与打印参数）· 机身 3 孔串锁头盔 + 前下巴面罩框卡锁头盔 + 底座 4 乐高孔直插'
+          : 'Blender 实模 · 3 色 18 件分 2 盘（AMS/分色）· 机身 3 孔串锁头盔 + 前下巴面罩框卡锁头盔 + 底座 4 乐高孔直插';
       mountSceneParts({
         parts: loaded.parts,
         plateParts: loaded.plateParts,

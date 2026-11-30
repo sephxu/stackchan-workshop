@@ -90,11 +90,11 @@
       ],
       "bedPos": [
         128,
-        166
+        168
       ],
       "monoBedPos": [
         128,
-        176
+        170
       ],
       "sizeMm": [
         66.5,
@@ -122,7 +122,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕"
+      "note": "后背切面贴床，双天线自支撑，前眉双卡槽 3.4 mm 小桥无支撑，内腔树状支撑不留外观疤痕"
     },
     "EXO01_Mono_Helmet": {
       "key": "Helmet",
@@ -136,11 +136,11 @@
       ],
       "bedPos": [
         128,
-        166
+        168
       ],
       "monoBedPos": [
         128,
-        176
+        170
       ],
       "sizeMm": [
         66.5,
@@ -168,7 +168,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕"
+      "note": "后背切面贴床，双天线自支撑，前眉双卡槽 3.4 mm 小桥无支撑，内腔树状支撑不留外观疤痕"
     },
     "EXO01_Mono_Helmet.stl": {
       "key": "Helmet",
@@ -182,11 +182,11 @@
       ],
       "bedPos": [
         128,
-        166
+        168
       ],
       "monoBedPos": [
         128,
-        176
+        170
       ],
       "sizeMm": [
         66.5,
@@ -214,7 +214,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕"
+      "note": "后背切面贴床，双天线自支撑，前眉双卡槽 3.4 mm 小桥无支撑，内腔树状支撑不留外观疤痕"
     },
     "EXO01_LeftArmor": {
       "key": "LeftArmor",
@@ -227,12 +227,12 @@
         0
       ],
       "bedPos": [
-        72,
-        100
+        64,
+        128
       ],
       "monoBedPos": [
-        103,
-        82
+        62,
+        80
       ],
       "sizeMm": [
         21.2,
@@ -273,12 +273,12 @@
         0
       ],
       "bedPos": [
-        72,
-        100
+        64,
+        128
       ],
       "monoBedPos": [
-        103,
-        82
+        62,
+        80
       ],
       "sizeMm": [
         21.2,
@@ -319,12 +319,12 @@
         0
       ],
       "bedPos": [
-        72,
-        100
+        64,
+        128
       ],
       "monoBedPos": [
-        103,
-        82
+        62,
+        80
       ],
       "sizeMm": [
         21.2,
@@ -365,12 +365,12 @@
         0
       ],
       "bedPos": [
-        184,
-        100
+        192,
+        128
       ],
       "monoBedPos": [
-        153,
-        82
+        194,
+        80
       ],
       "sizeMm": [
         21.2,
@@ -411,12 +411,12 @@
         0
       ],
       "bedPos": [
-        184,
-        100
+        192,
+        128
       ],
       "monoBedPos": [
-        153,
-        82
+        194,
+        80
       ],
       "sizeMm": [
         21.2,
@@ -457,12 +457,12 @@
         0
       ],
       "bedPos": [
-        184,
-        100
+        192,
+        128
       ],
       "monoBedPos": [
-        153,
-        82
+        194,
+        80
       ],
       "sizeMm": [
         21.2,
@@ -494,13 +494,13 @@
     },
     "EXO01_FrontChin": {
       "key": "FrontChin",
-      "label": "前下巴 U 框",
+      "label": "前下巴面罩框",
       "plate": 1,
       "group": "head",
       "explode": [
         0,
-        0,
-        22
+        -10,
+        24
       ],
       "bedPos": [
         128,
@@ -508,20 +508,20 @@
       ],
       "monoBedPos": [
         128,
-        124
+        90
       ],
       "sizeMm": [
-        57.2,
-        8.5,
-        25.9
+        59.2,
+        55.3,
+        12
       ],
-      "rotXRad": 0,
+      "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        0.1126,
-        -29.6,
-        -29.5
+        0,
+        1.55,
+        -33
       ],
-      "orientationLabel": "底卡沿正放贴床",
+      "orientationLabel": "正面全平贴床（卡钩水平走线）",
       "support": {
         "enable": false,
         "label": "免支撑"
@@ -531,17 +531,17 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起"
+      "note": "正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长"
     },
     "EXO01_Mono_FrontChin": {
       "key": "FrontChin",
-      "label": "前下巴 U 框",
+      "label": "前下巴面罩框",
       "plate": 1,
       "group": "head",
       "explode": [
         0,
-        0,
-        22
+        -10,
+        24
       ],
       "bedPos": [
         128,
@@ -549,20 +549,20 @@
       ],
       "monoBedPos": [
         128,
-        124
+        90
       ],
       "sizeMm": [
-        57.2,
-        8.5,
-        25.9
+        59.2,
+        55.3,
+        12
       ],
-      "rotXRad": 0,
+      "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        0.1126,
-        -29.6,
-        -29.5
+        0,
+        1.55,
+        -33
       ],
-      "orientationLabel": "底卡沿正放贴床",
+      "orientationLabel": "正面全平贴床（卡钩水平走线）",
       "support": {
         "enable": false,
         "label": "免支撑"
@@ -572,17 +572,17 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起"
+      "note": "正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长"
     },
     "EXO01_Mono_FrontChin.stl": {
       "key": "FrontChin",
-      "label": "前下巴 U 框",
+      "label": "前下巴面罩框",
       "plate": 1,
       "group": "head",
       "explode": [
         0,
-        0,
-        22
+        -10,
+        24
       ],
       "bedPos": [
         128,
@@ -590,20 +590,20 @@
       ],
       "monoBedPos": [
         128,
-        124
+        90
       ],
       "sizeMm": [
-        57.2,
-        8.5,
-        25.9
+        59.2,
+        55.3,
+        12
       ],
-      "rotXRad": 0,
+      "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        0.1126,
-        -29.6,
-        -29.5
+        0,
+        1.55,
+        -33
       ],
-      "orientationLabel": "底卡沿正放贴床",
+      "orientationLabel": "正面全平贴床（卡钩水平走线）",
       "support": {
         "enable": false,
         "label": "免支撑"
@@ -613,7 +613,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起"
+      "note": "正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长"
     },
     "EXO01_LeftBoot": {
       "key": "LeftBoot",
@@ -630,8 +630,8 @@
         128
       ],
       "monoBedPos": [
-        68,
-        146
+        62,
+        158
       ],
       "sizeMm": [
         28,
@@ -654,7 +654,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长"
     },
     "EXO01_Mono_LeftBoot": {
       "key": "LeftBoot",
@@ -671,8 +671,8 @@
         128
       ],
       "monoBedPos": [
-        68,
-        146
+        62,
+        158
       ],
       "sizeMm": [
         28,
@@ -695,7 +695,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长"
     },
     "EXO01_Mono_LeftBoot.stl": {
       "key": "LeftBoot",
@@ -712,8 +712,8 @@
         128
       ],
       "monoBedPos": [
-        68,
-        146
+        62,
+        158
       ],
       "sizeMm": [
         28,
@@ -736,7 +736,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长"
     },
     "EXO01_RightBoot": {
       "key": "RightBoot",
@@ -753,8 +753,8 @@
         128
       ],
       "monoBedPos": [
-        188,
-        146
+        194,
+        158
       ],
       "sizeMm": [
         28,
@@ -794,8 +794,8 @@
         128
       ],
       "monoBedPos": [
-        188,
-        146
+        194,
+        158
       ],
       "sizeMm": [
         28,
@@ -835,8 +835,8 @@
         128
       ],
       "monoBedPos": [
-        188,
-        146
+        194,
+        158
       ],
       "sizeMm": [
         28,
@@ -865,8 +865,8 @@
   "headValidation": {
     "status": "pass",
     "mode": "slip-on",
-    "triangleCount": 12322,
-    "degenerateTriangles": 8,
+    "triangleCount": 13402,
+    "degenerateTriangles": 14,
     "sideIoBlockedTris": 0,
     "frontScreenBlockedTris": 0,
     "topTouchBlockedTris": 0,
@@ -874,23 +874,23 @@
     "topology": null,
     "boundsMm": {
       "x": 85.25,
-      "y": 76.38,
+      "y": 76.08,
       "z": 63.35
     },
-    "volumeCm3": 35.76,
-    "estimatedWeightG": 36.4,
+    "volumeCm3": 36.38,
+    "estimatedWeightG": 37,
     "checks": [
       {
         "id": "mesh",
         "status": "pass",
         "label": "网格完整性",
-        "detail": "12322 个有效三角形，无非法顶点或退化面。"
+        "detail": "13402 个有效三角形，无非法顶点或退化面。"
       },
       {
         "id": "units",
         "status": "pass",
         "label": "毫米尺寸单位",
-        "detail": "85.25 × 76.38 × 63.35 mm（已归零贴底）。"
+        "detail": "85.25 × 76.08 × 63.35 mm（已归零贴底）。"
       },
       {
         "id": "k151-fit",
@@ -908,15 +908,15 @@
         "id": "weight",
         "status": "pass",
         "label": "舵机负载预估",
-        "detail": "预估约 36.4 g（35.76 cm³），符合舵机轻量建议（≤ 45 g）。"
+        "detail": "预估约 37 g（36.38 cm³），符合舵机轻量建议（≤ 45 g）。"
       }
     ]
   },
   "files": {
     "plate1Multi3mf": {
       "file": "stackchan-k151-exo01-plate1-head-multicolor.3mf",
-      "bytes": 962722,
-      "sha256": "151777e25daba3be9d4bbc72a6fd0013cc7b8a1ac8faba8e668312b5a3cfc2db"
+      "bytes": 1040330,
+      "sha256": "6792da4d576a4de1f18337b86219394098806f9e2a7c2d070addfa3f309e9ec2"
     },
     "plate2Multi3mf": {
       "file": "stackchan-k151-exo01-plate2-boots-multicolor.3mf",
@@ -925,18 +925,18 @@
     },
     "multicolor3mf": {
       "file": "stackchan-k151-exo01-multicolor.3mf",
-      "bytes": 1195739,
-      "sha256": "89141c4ad7120ff929e2bd0d945f336aa0c67003081abfc292ca21894a9d5093"
+      "bytes": 1273347,
+      "sha256": "02d94051d172ab1302319572024c42a563054d1a5630d865fd8c0ca21f039753"
     },
     "monochrome3mf": {
       "file": "stackchan-k151-exo01-monochrome.3mf",
-      "bytes": 309964,
-      "sha256": "a8f578f30822d34dbd30841290db0439bda5ea318a28587b5babe878e5367025"
+      "bytes": 317503,
+      "sha256": "95c8db65cd2a7f122ade544b6b5cc39a721c1c7686632ee5cf111fb431ac7d5c"
     },
     "monochromeStl": {
       "file": "stackchan-k151-exo01-monochrome.stl",
-      "bytes": 994284,
-      "sha256": "73f3d06a53016e9cba247df87f0229398d55d2a1fb5a2d6635832cfb00d747c4"
+      "bytes": 1055984,
+      "sha256": "ff61e3245f753172ca8f24cf774d5f5769a5ac46650fb48f1ca49fdf1639e540"
     }
   }
 }

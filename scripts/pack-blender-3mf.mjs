@@ -37,10 +37,10 @@ const MODULE_PRINT_PLAN = [
     plate: 1,
     group: 'head',
     explode: [0, 28, 0],
-    rotXRad: -Math.PI / 2, // Rear flat rim down (374 mm² bed contact, halves overhang, clean Ø5.05 mm LEGO skirt holes)
+    rotXRad: -Math.PI / 2, // Rear flat rim down (374 mm² bed contact, halves overhang, clean Ø5.35 mm LEGO lug holes & brow pockets)
     orientationLabel: '后背齐平面朝下',
-    bedPos: [90 + BED_OFFSET_MM, 128 + BED_OFFSET_MM],     // AMS Plate 1 position centered on 256x256
-    monoBedPos: [90 + BED_OFFSET_MM, 138 + BED_OFFSET_MM], // Monochrome single-plate position centered on 256x256
+    bedPos: [128, 168],     // AMS Plate 1 position centered on 256x256
+    monoBedPos: [128, 170], // Monochrome single-plate position centered on 256x256 (Y: 139..201)
     support: {
       enable: true,
       type: 'tree(auto)',
@@ -51,7 +51,7 @@ const MODULE_PRINT_PLAN = [
       label: '树状支撑（自动 · 仅热床 · 30°）',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '后背切面贴床，双天线自支撑，内腔树状支撑不留外观疤痕',
+    note: '后背切面贴床，双天线自支撑，前眉双卡槽 3.4 mm 小桥无支撑，内腔树状支撑不留外观疤痕',
   },
   {
     key: 'LeftArmor',
@@ -61,8 +61,8 @@ const MODULE_PRINT_PLAN = [
     explode: [-26, 0, 0],
     rotXRad: Math.PI / 2, // Side-back down so 3 LEGO split-pins print horizontally along XY (5x bending strength!)
     orientationLabel: '后侧平躺（插销水平走线）',
-    bedPos: [34 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
-    monoBedPos: [65 + BED_OFFSET_MM, 44 + BED_OFFSET_MM],
+    bedPos: [64, 128],
+    monoBedPos: [62, 80],
     support: {
       enable: true,
       type: 'tree(auto)',
@@ -83,8 +83,8 @@ const MODULE_PRINT_PLAN = [
     explode: [26, 0, 0],
     rotXRad: Math.PI / 2,
     orientationLabel: '后侧平躺（插销水平走线）',
-    bedPos: [146 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
-    monoBedPos: [115 + BED_OFFSET_MM, 44 + BED_OFFSET_MM],
+    bedPos: [192, 128],
+    monoBedPos: [194, 80],
     support: {
       enable: true,
       type: 'tree(auto)',
@@ -99,20 +99,20 @@ const MODULE_PRINT_PLAN = [
   },
   {
     key: 'FrontChin',
-    label: '前下巴 U 框',
+    label: '前下巴面罩框',
     plate: 1,
     group: 'head',
-    explode: [0, 0, 22],
-    rotXRad: 0, // Upright on wide 258 mm² chin lip flat bottom -> 0 support!
-    orientationLabel: '底卡沿正放贴床',
-    bedPos: [90 + BED_OFFSET_MM, 52 + BED_OFFSET_MM],
-    monoBedPos: [90 + BED_OFFSET_MM, 86 + BED_OFFSET_MM],
+    explode: [0, -10, 24],
+    rotXRad: Math.PI / 2, // Flat front datum (Y=-33.0) down on bed -> 0 support & continuous XY fibers along twin snap-arms!
+    orientationLabel: '正面全平贴床（卡钩水平走线）',
+    bedPos: [128, 90],
+    monoBedPos: [128, 90],
     support: {
       enable: false,
       label: '免支撑',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '底卡沿平贴热床免支撑，加 5 mm Brim 防窄边翘起',
+    note: '正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长',
   },
   {
     key: 'LeftBoot',
@@ -122,14 +122,14 @@ const MODULE_PRINT_PLAN = [
     explode: [-4, -24, 0],
     rotXRad: 0, // Huge 1810 mm² flat sole directly on bed, 2 LEGO pins grow vertically up -> 0 support!
     orientationLabel: '鞋底全平贴床',
-    bedPos: [64 + BED_OFFSET_MM, 90 + BED_OFFSET_MM],
-    monoBedPos: [30 + BED_OFFSET_MM, 108 + BED_OFFSET_MM],
+    bedPos: [102, 128],
+    monoBedPos: [62, 158],
     support: {
       enable: false,
       label: '免支撑',
     },
     brim: { type: 'no_brim', width: 0, label: '无需 Brim' },
-    note: '1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长',
+    note: '1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长',
   },
   {
     key: 'RightBoot',
@@ -139,8 +139,8 @@ const MODULE_PRINT_PLAN = [
     explode: [4, -24, 0],
     rotXRad: 0,
     orientationLabel: '鞋底全平贴床',
-    bedPos: [116 + BED_OFFSET_MM, 90 + BED_OFFSET_MM],
-    monoBedPos: [150 + BED_OFFSET_MM, 108 + BED_OFFSET_MM],
+    bedPos: [154, 128],
+    monoBedPos: [194, 158],
     support: {
       enable: false,
       label: '免支撑',
