@@ -41,9 +41,9 @@ try {
   page = await context.newPage();
   page.on('pageerror', e => errors.push(e.message));
 
-  await page.goto(new URL('shell.html', baseUrl).href);
-  await page.waitForSelector('#shell-viewport');
-  await page.waitForTimeout(600);
+  await page.goto(new URL('shell.html', baseUrl).href, { waitUntil: 'networkidle' });
+  await page.waitForSelector('#shell-check-list li', { timeout: 20000 });
+  await page.waitForTimeout(450);
 
   assert.equal(await page.locator('#shell-title').innerText(), '猫耳套壳');
   assert.equal(await page.locator('#shell-status-text').innerText(), '校验通过');
