@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { K151_SPECS } from './shell-spec.js';
+import { buildExo01ArmorParts } from './shell-exo01.js';
 
 export const SHELL_DEFAULTS = Object.freeze({
   preset: 'cat-slipon',
@@ -18,6 +19,22 @@ export const SHELL_DEFAULTS = Object.freeze({
 });
 
 export const SHELL_PRESETS = Object.freeze({
+  'exo-01': Object.freeze({
+    id: 'exo-01',
+    name: 'EXO-01 机甲外骨骼',
+    mode: 'slip-on',
+    accessory: 'exo-01',
+    wallThicknessMm: 2.0,
+    clearanceMm: 0.4,
+    cornerRadiusMm: 4.5,
+    accessoryHeightMm: 16.5,
+    topTouchCutout: true,
+    sideIoCutout: true,
+    backGroveCutout: true,
+    legoRetentionPins: true,
+    visorBrim: false,
+    color: '#d8d1c5',
+  }),
   'cat-slipon': Object.freeze({
     id: 'cat-slipon',
     name: '猫耳套壳',
@@ -93,7 +110,7 @@ function clamp(value, min, max, fallback) {
 export function normalizeShellConfig(input = {}) {
   const preset = SHELL_PRESETS[input.preset] ?? SHELL_PRESETS['cat-slipon'];
   const merged = { ...SHELL_DEFAULTS, ...preset, ...input };
-  const validAccessories = ['none', 'cat-ears', 'owl-crest', 'retro-tv', 'bear-headphones'];
+  const validAccessories = ['none', 'exo-01', 'cat-ears', 'owl-crest', 'retro-tv', 'bear-headphones'];
   return {
     preset: SHELL_PRESETS[merged.preset] ? merged.preset : 'custom',
     mode: 'slip-on',
@@ -514,7 +531,15 @@ export function buildShellGeometry(rawConfig = {}) {
   const mountY = halfOH - 0.8;
   const earZ = centerZ - 4; // Seated over the solid MainBody rear section
 
-  if (cfg.accessory === 'cat-ears') {
+  if (cfg.accessory === 'exo-01') {
+    parts.push(...buildExo01ArmorParts({
+      outerW: ow,
+      outerH: oh,
+      backZ,
+      frontZ,
+      accH,
+    }));
+  } else if (cfg.accessory === 'cat-ears') {
     for (const side of [-1, 1]) {
       // Outer cat ear silhouette
       const outerEar = extrudeProfile(
