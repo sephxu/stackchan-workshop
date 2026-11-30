@@ -686,24 +686,24 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
   cam.position.set(0, K151_SPECS.cameraSensorZoneMm.centerYOffset, K151_SPECS.headMm.depth / 2 + 0.15);
   group.add(cam);
 
-  // CoreS3 RIGHT SIDE (+X): Power button, USB-C port, PIN/Grove header — clearly visible!
-  const rightX = K151_SPECS.headMm.width / 2 + 0.25;
+  // CoreS3 LEFT SIDE (-X, when facing screen): Power button, USB-C port, PIN/Grove header
+  const leftX = -K151_SPECS.headMm.width / 2 - 0.25;
   const powerBtn = new THREE.Mesh(new THREE.BoxGeometry(0.8, 4.2, 2.4), btnMat);
-  powerBtn.position.set(rightX, K151_SPECS.coreS3SideIoMm.powerButtonY, coreZCenter + 1.0);
+  powerBtn.position.set(leftX, K151_SPECS.coreS3SideIoMm.powerButtonY, coreZCenter + 1.0);
   group.add(powerBtn);
 
   const usbC = new THREE.Mesh(new THREE.BoxGeometry(0.8, 9.0, 3.4), portMat);
-  usbC.position.set(rightX, K151_SPECS.coreS3SideIoMm.usbCY, coreZCenter + 0.5);
+  usbC.position.set(leftX, K151_SPECS.coreS3SideIoMm.usbCY, coreZCenter + 0.5);
   group.add(usbC);
 
   const pinHeader = new THREE.Mesh(new THREE.BoxGeometry(0.9, 12.0, 5.2), pinMat);
-  pinHeader.position.set(rightX, K151_SPECS.coreS3SideIoMm.pinHeaderY, coreZCenter);
+  pinHeader.position.set(leftX, K151_SPECS.coreS3SideIoMm.pinHeaderY, coreZCenter);
   group.add(pinHeader);
 
-  // CoreS3 LEFT SIDE (-X): M5 speaker dot grille
-  const leftX = -K151_SPECS.headMm.width / 2 - 0.15;
+  // CoreS3 RIGHT SIDE (+X, when facing screen): M5 speaker dot grille
+  const rightX = K151_SPECS.headMm.width / 2 + 0.15;
   const spkPanel = new THREE.Mesh(new THREE.BoxGeometry(0.4, 24.0, 8.0), touchMat);
-  spkPanel.position.set(leftX, -2.0, coreZCenter);
+  spkPanel.position.set(rightX, -2.0, coreZCenter);
   group.add(spkPanel);
 
   // Top 32mm touch pad marker
@@ -761,13 +761,13 @@ export function buildReferenceK151Group({ showKeepOut = false } = {}) {
       opacity: 0.28,
       depthWrite: false,
     });
-    // Right CoreS3 IO keep-out (power button + USB-C + PIN header)
+    // Left CoreS3 IO keep-out (power button + USB-C + PIN header, -X side when facing screen)
     const ioZone = new THREE.Mesh(new THREE.BoxGeometry(8, 38, 15.5), keepOutMat);
-    ioZone.position.set(K151_SPECS.headMm.width / 2 + 4, -1, coreZCenter);
+    ioZone.position.set(-K151_SPECS.headMm.width / 2 - 4, -1, coreZCenter);
     group.add(ioZone);
-    // Left CoreS3 speaker keep-out
+    // Right CoreS3 speaker keep-out (+X side when facing screen)
     const spkZone = new THREE.Mesh(new THREE.BoxGeometry(6, 30, 14), keepOutMat);
-    spkZone.position.set(-K151_SPECS.headMm.width / 2 - 3, -2, coreZCenter);
+    spkZone.position.set(K151_SPECS.headMm.width / 2 + 3, -2, coreZCenter);
     group.add(spkZone);
     // Top touch keep-out
     const topZone = new THREE.Mesh(new THREE.BoxGeometry(32, 4, 42), keepOutMat);

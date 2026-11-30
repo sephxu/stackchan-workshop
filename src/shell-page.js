@@ -53,9 +53,9 @@ scene.add(fillLight);
 const contentGroup = new THREE.Group();
 scene.add(contentGroup);
 
-// Default camera clearly showcases both the front screen and the right-side CoreS3 IO cutout (power, USB-C, PIN)
+// Default camera looks from front-left-top so the user sees the screen + left-side CoreS3 IO (power, USB-C, PIN)
 function resetCamera() {
-  camera.position.set(96, 46, 122);
+  camera.position.set(-96, 46, 122);
   controls.target.set(0, 0, 0);
   controls.update();
 }

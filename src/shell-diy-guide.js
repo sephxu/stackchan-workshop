@@ -46,7 +46,7 @@ export function makeShellDiyPrompt(input = {}) {
     `- 内腔配合公差：单边 ${s.clearanceMm} mm，外壳壁厚 ${s.wallThicknessMm} mm；依靠后段 MainBody 两侧 LEGO 孔定位销（Φ${K151_SPECS.legoHolesMm.pinDiameter} mm）与前上/下挡沿固定，免拆机直套。`,
     `- 正面避让：不得遮挡 2.0 寸 IPS 触控屏（约 ${K151_SPECS.screenOpeningMm.width}×${K151_SPECS.screenOpeningMm.height} mm）以及屏幕下方的 GC0308 摄像头、双麦克风与光感传感器。`,
     s.keepSideIo
-      ? '- 屏幕侧边接口（核心）：前段 15mm（CoreS3 主机段）左右侧必须做大通道退让——右侧完整避让电源键、USB-C 插头空间与 PIN / 扩展口，左侧完整避让 M5 扬声器声孔。'
+      ? '- 屏幕侧边接口（核心）：前段 15mm（CoreS3 主机段）左右侧必须做大通道退让——正对屏幕左侧完整避让电源键、USB-C 插头空间与 PIN / 扩展口，右侧完整避让 M5 扬声器声孔。'
       : '- 屏幕侧边接口：若局部包覆前段侧面，须确保电源键、USB-C 线材插拔与 PIN 口不受阻。',
     s.keepTopTouch
       ? '- 顶部触控板：必须对中心 32mm 触控区完全开窗（或遮盖厚度严格 ≤ 1.4mm），确保摸头交互灵敏。'

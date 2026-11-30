@@ -23,10 +23,10 @@ export function validateShellGeometry(sourceGeometry, {
   let sideIoBlockedTris = 0;
 
   if (checkSideIoGeometry && posRaw) {
-    // CoreS3 right-side IO keep-out box in head-centered coordinates (power button, USB-C, PIN header)
+    // CoreS3 left-side IO keep-out box when facing screen (-X side: power button, USB-C, PIN header)
     const ioBox = new THREE.Box3(
-      new THREE.Vector3(K151_SPECS.headMm.width / 2 - 0.2, K151_SPECS.coreS3SideIoMm.clearYMin + 2.0, K151_SPECS.coreS3SideIoMm.zMin + 1.0),
-      new THREE.Vector3(K151_SPECS.headMm.width / 2 + 6.0, K151_SPECS.coreS3SideIoMm.clearYMax - 2.0, K151_SPECS.coreS3SideIoMm.zMax - 1.5),
+      new THREE.Vector3(-K151_SPECS.headMm.width / 2 - 6.0, K151_SPECS.coreS3SideIoMm.clearYMin + 2.0, K151_SPECS.coreS3SideIoMm.zMin + 1.0),
+      new THREE.Vector3(-K151_SPECS.headMm.width / 2 + 0.2, K151_SPECS.coreS3SideIoMm.clearYMax - 2.0, K151_SPECS.coreS3SideIoMm.zMax - 1.5),
     );
     const a = new THREE.Vector3();
     const b = new THREE.Vector3();
@@ -155,8 +155,8 @@ export function validateShellGeometry(sourceGeometry, {
       status: sideIoBlockedTris > 0 ? 'fail' : 'pass',
       label: '屏幕侧边接口避让',
       detail: sideIoBlockedTris > 0
-        ? `检测到 ${sideIoBlockedTris} 个面片侵入右侧电源键 / USB-C / PIN 口禁区，请开启侧边避让。`
-        : '前段 15mm 侧边通道完全避让电源键、USB-C 口与 PIN 扩展口。',
+        ? `检测到 ${sideIoBlockedTris} 个面片侵入左侧电源键 / USB-C / PIN 口禁区，请开启侧边避让。`
+        : '正对屏幕左侧前段 15mm 通道完全避让电源键、USB-C 口与 PIN 扩展口。',
     });
   }
 

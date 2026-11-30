@@ -23,9 +23,10 @@ export const K151_SPECS = Object.freeze({
   screenOpeningMm: Object.freeze({ width: 43.0, height: 34.0, centerYOffset: 4.5 }),
   cameraSensorZoneMm: Object.freeze({ width: 32.0, height: 10.0, centerYOffset: -16.5 }),
   topTouchPadMm: Object.freeze({ width: 32.0, depth: 44.0, sideMargin: 11.0, maxCoverThickness: 1.4 }),
-  // CoreS3 right-side IO (front 14.8 mm band, Z from +15.95 to +30.75):
+  // CoreS3 left-side IO when facing screen (-X side, front 14.8 mm band, Z from +15.95 to +30.75):
   // Power button (upper), USB-C port (middle), 16-pin / Grove IO header (lower).
   coreS3SideIoMm: Object.freeze({
+    side: 'left',
     zMin: 15.0,
     zMax: 30.75,
     powerButtonY: 13.0,
@@ -34,8 +35,9 @@ export const K151_SPECS = Object.freeze({
     clearYMin: -21.0,
     clearYMax: 19.5,
   }),
-  // CoreS3 left-side speaker grille (front 14.8 mm band)
+  // CoreS3 right-side speaker grille when facing screen (+X side, front 14.8 mm band)
   coreS3SpeakerMm: Object.freeze({
+    side: 'right',
     zMin: 15.5,
     zMax: 29.0,
     clearYMin: -18.0,
@@ -60,8 +62,8 @@ export const K151_SPECS = Object.freeze({
 export const K151_KEEP_OUT_ZONES = Object.freeze([
   { id: 'front-screen', label: '正面 2.0 寸屏与电容触控', face: 'front', required: true },
   { id: 'front-camera', label: '前置 GC0308 摄像头、双麦与光感', face: 'front', required: true },
-  { id: 'right-cores3-io', label: '屏幕右侧电源键、USB-C 口与 PIN / 扩展口（前段 15mm 全退让）', face: 'right', required: true },
-  { id: 'left-speaker', label: '屏幕左侧 M5 扬声器声孔（前段 15mm 开窗）', face: 'left', required: true },
+  { id: 'left-cores3-io', label: '屏幕左侧电源键、USB-C 口与 PIN / 扩展口（前段 15mm 全退让）', face: 'left', required: true },
+  { id: 'right-speaker', label: '屏幕右侧 M5 扬声器声孔（前段 15mm 开窗）', face: 'right', required: true },
   { id: 'top-touch', label: '顶部 32mm 三区电容触控板 (Si12T)', face: 'top', required: true },
   { id: 'back-grove', label: '背面双 Grove 与底座 USB-C 口', face: 'back', required: true },
   { id: 'bottom-neck', label: '底部颈部与 Y 轴 5~85° 舵机摆动包络', face: 'bottom', required: true },
