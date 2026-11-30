@@ -22,9 +22,22 @@ for (const [name,info] of Object.entries(manifest.files)) {
 }
 const activity = resolve(projectRoot,'resources/activity/2026-11-25');
 const profile = JSON.parse(readFileSync(resolve(activity,'profile.json')));
+const evidence = JSON.parse(readFileSync(resolve(activity,'evidence.json')));
 if (hash(readFileSync(resolve(activity,'app-header.bin'))) !== profile.appHeaderSha256)
   throw new Error('Activity Host header fingerprint mismatch');
+const hostDir = resolve(projectRoot,'public/downloads/host/2026-11-25');
+const hostManifest = JSON.parse(readFileSync(resolve(hostDir,'manifest.json')));
+if (hostManifest.appHeaderSha256 !== profile.appHeaderSha256)
+  throw new Error('Published Host manifest appHeaderSha256 mismatch');
+for (const part of hostManifest.parts) {
+  const bytes = readFileSync(resolve(hostDir, part.file));
+  const expected = evidence.host.files[part.file];
+  if (!expected || bytes.length !== part.bytes || bytes.length !== expected.bytes || hash(bytes) !== part.sha256 || part.sha256 !== expected.sha256)
+    throw new Error('Published Host binary integrity mismatch: ' + part.file);
+  if (part.file === 'xs_esp32.bin' && hash(bytes.subarray(0, 256)) !== profile.appHeaderSha256)
+    throw new Error('Published Host xs_esp32.bin header differs from accepted app-header.bin');
+}
 const provenance = JSON.parse(readFileSync(resolve(projectRoot,'public/runtime/provenance.json')));
 for (const [name,sha] of Object.entries(provenance.hashes))
   if (hash(readFileSync(resolve(projectRoot,'public/runtime',name))) !== sha) throw new Error('Runtime integrity: '+name);
-console.log('Verified accepted templates, public Host identity and official WASM snapshot.');
+console.log('Verified accepted templates, public Host binaries & identity, and official WASM snapshot.');

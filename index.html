@@ -22,26 +22,50 @@
       </div>
       <aside class="control-panel"><div class="event-buttons" id="workshop-events"><button id="event-pet" data-event="pet" disabled><span>摸摸头</span><kbd>A</kbd></button><button id="event-shake" data-event="shake" disabled><span>轻晃一下</span><kbd>B</kbd></button><button id="event-sleep" data-event="sleep" disabled><span>让它打个盹</span><kbd>C</kbd></button><button id="event-tap" data-event="tap" disabled>戳一下脸<svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></button></div><div id="generic-events" class="generic-events" hidden><h2>角色互动</h2><div><button data-button="a" disabled><span>功能未声明</span><kbd>A</kbd></button><button data-button="b" disabled><span>功能未声明</span><kbd>B</kbd></button><button data-button="c" disabled><span>功能未声明</span><kbd>C</kbd></button></div><p id="generic-note">按键功能由 MOD 定义，当前文件未提供说明。</p></div><p class="idle-note" id="idle-note">闲置 15 秒后犯困，点脸唤醒。</p><a class="diy-card" href="./diy.html"><span>做一个自己的角色</span><svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg></a></aside>
     </section>
-    <section class="takeaway" id="takeaway"><h2>带走你的角色。</h2><div class="download-actions"><a class="source-link" href="https://stack-chan.github.io/stack-chan/web/flash/" target="_blank" rel="noopener">刷入基础固件 (Host)</a><a id="download-source" class="source-link" href="./downloads/grok/grok-template.zip" download>源码工程</a><a id="download-mod" class="primary download" href="./downloads/grok/grok.xsa" download>下载 MOD<svg class="icon" aria-hidden="true"><use href="#download"></use></svg></a></div></section>
+    <section class="takeaway" id="takeaway"><h2>带走你的角色。</h2><div class="download-actions"><button type="button" id="open-host-flash" class="source-link host-trigger">刷入定制 Host</button><a id="download-source" class="source-link" href="./downloads/grok/grok-template.zip" download>源码工程</a><a id="download-mod" class="primary download" href="./downloads/grok/grok.xsa" download>下载 MOD<svg class="icon" aria-hidden="true"><use href="#download"></use></svg></a></div></section>
     <details class="runtime-details"><summary>运行记录</summary><div class="runtime-meta"><span id="validation-info">官方 WASM · 本机预览</span><a href="./runtime/provenance.json" target="_blank" rel="noopener">运行时来源</a><a id="open-editor" href="./tools/editor/index.html" target="_blank" rel="noopener">官方编辑器</a><a href="https://stack-chan.github.io/stack-chan/web/flash/" target="_blank" rel="noopener">官方 Host 一键刷入</a><a href="https://github.com/sephxu/stackchan-workshop/tree/main/firmware/face-tracking" target="_blank" rel="noopener">工坊扩展 Host 源码</a><span id="archive-info"></span></div><pre id="firmware-log" aria-label="固件日志"></pre></details>
     <footer>AI 摸鱼社区 · 11 月形象工作坊</footer>
   </main>
   <dialog id="upload-dialog" aria-labelledby="upload-title"><form id="upload-form"><div class="dialog-header"><h2 id="upload-title">上传 MOD</h2><button type="button" id="close-upload" class="close-button" aria-label="关闭上传">×</button></div><div id="drop-zone" class="drop-zone"><svg class="icon" aria-hidden="true"><use href="#upload"></use></svg><label for="mod-file">选择文件或拖入</label><span>.xsa · 预览上限 8 MB</span><input type="file" id="mod-file" accept=".xsa" aria-label="选择 MOD 运行包"></div><div id="pending-mod" class="pending-mod" hidden><strong id="pending-name"></strong><span id="pending-meta"></span></div><p id="upload-error" class="form-error" role="alert" hidden></p><div class="dialog-actions"><button type="submit" id="run-mod" class="primary" disabled>运行 MOD</button><button type="button" id="clear-file" class="secondary" hidden>移除文件</button></div><div class="dialog-links"><a href="./downloads/blueberry/blueberry.xsa" download>下载蓝莓示例</a><a href="./diy.html">制作自己的 MOD →</a></div></form></dialog>
   <dialog id="device-dialog" aria-labelledby="device-title">
     <div class="dialog-header"><h2 id="device-title">刷入当前 MOD</h2><button id="device-close" class="close-button" aria-label="关闭设备安装">×</button></div>
+    <div class="device-tabs" role="tablist" aria-label="刷入内容">
+      <button type="button" id="device-tab-mod" role="tab" aria-selected="true" class="active">刷入角色 MOD</button>
+      <button type="button" id="device-tab-host" role="tab" aria-selected="false">刷入定制 Host</button>
+    </div>
     <p id="device-status" class="device-status" role="status" aria-live="polite"></p>
     <progress id="device-progress" max="1" hidden aria-label="设备安装进度"></progress>
-    <label id="device-custom-review" class="device-review" hidden><input id="device-review" type="checkbox">我已核对该 MOD 的模块依赖与动作范围</label>
-    <div class="dialog-actions"><button id="device-install" class="primary">连接并刷入</button><button id="device-confirm" class="secondary" hidden>屏幕已显示角色</button></div>
-    <div id="device-host-bar" class="device-host-bar">
-      <span>新机基础固件（Host）</span>
-      <div class="device-host-links">
-        <a href="https://stack-chan.github.io/stack-chan/web/flash/" target="_blank" rel="noopener">官方 Host 一键刷入 ↗</a>
-        <a href="https://github.com/sephxu/stackchan-workshop/tree/main/firmware/face-tracking" target="_blank" rel="noopener">工坊扩展 Host（视觉跟随版）↗</a>
+    <div id="device-mod-pane">
+      <label id="device-custom-review" class="device-review" hidden><input id="device-review" type="checkbox">我已核对该 MOD 的模块依赖与动作范围</label>
+      <div class="dialog-actions"><button id="device-install" class="primary">连接并刷入</button><button id="device-confirm" class="secondary" hidden>屏幕已显示角色</button></div>
+      <div id="device-host-bar" class="device-host-bar">
+        <span>新机先刷基础固件（Host）</span>
+        <div class="device-host-links">
+          <button type="button" id="device-switch-host" class="link-button">刷入工坊定制 Host →</button>
+          <a href="https://stack-chan.github.io/stack-chan/web/flash/" target="_blank" rel="noopener">官方标准 Host ↗</a>
+        </div>
+      </div>
+      <fieldset id="device-checks" class="device-checks" hidden><legend>体验后勾选</legend><label><input type="checkbox">摸头开心</label><label><input type="checkbox">点脸被打扰 / 唤醒</label><label><input type="checkbox">轻晃被打扰</label><label id="device-follow-check"><input type="checkbox">眼睛与头部左右跟随</label></fieldset>
+    </div>
+    <div id="device-host-pane" hidden>
+      <ul class="host-feature-pills" aria-label="定制 Host 扩展特性">
+        <li>板载人脸检测（略懂鸮跟随）</li>
+        <li>IMU 轻晃配置</li>
+        <li>16ms 短触 + 600ms 舵机窗口</li>
+        <li>仅写 3 段 Host · 保留 NVS</li>
+      </ul>
+      <label class="device-review"><input id="device-host-confirm" type="checkbox">我确认设备为 M5StackChan CoreS3 成品（3.3V 启动板），仅更新 bootloader / 分区表 / factory 应用</label>
+      <div class="dialog-actions"><button id="device-host-install" class="primary">连接并刷入定制 Host</button><button id="device-host-next-mod" class="secondary" hidden>继续刷入当前角色 MOD →</button></div>
+      <div class="device-host-bar">
+        <span>其他方式与源码</span>
+        <div class="device-host-links">
+          <a href="https://stack-chan.github.io/stack-chan/web/flash/" target="_blank" rel="noopener">官方标准 Host ↗</a>
+          <a href="https://github.com/sephxu/stackchan-workshop/tree/main/firmware/face-tracking" target="_blank" rel="noopener">扩展 Host 源码 ↗</a>
+          <a href="./downloads/host/2026-11-25/manifest.json" target="_blank" rel="noopener">镜像 SHA-256 ↗</a>
+        </div>
       </div>
     </div>
-    <fieldset id="device-checks" class="device-checks" hidden><legend>体验后勾选</legend><label><input type="checkbox">摸头开心</label><label><input type="checkbox">点脸被打扰 / 唤醒</label><label><input type="checkbox">轻晃被打扰</label><label id="device-follow-check"><input type="checkbox">眼睛与头部左右跟随</label></fieldset>
-    <details class="device-details"><summary>兼容与运行记录</summary><p id="device-info"></p><p>仅更新 MOD。页面按钮控制模拟器；安装过程中设备暂不可交互。无法恢复时交由维护人员处理。</p><p>先确认角色显示，再体验；写入校验不等于实机功能通过。相机跟随仅在配套活动固件中运行。</p><pre id="device-log"></pre><a href="?character=owl">打开活动基线模板</a></details>
+    <details class="device-details"><summary>兼容与运行记录</summary><p id="device-info"></p><p>MOD 模式仅写入 xs 分区；定制 Host 模式仅写入 bootloader、分区表与 factory 应用（eraseAll=false），均保留 NVS。安装过程中设备暂不可交互，无法恢复时交由维护人员处理。</p><p>先确认设备画面再体验；写入校验不等于实机功能全部通过。板载人脸跟随与轻晃配置需工坊定制 Host。</p><pre id="device-log"></pre><a href="?character=owl">打开活动基线模板</a></details>
   </dialog>
   <script type="module" src="/src/main.js"></script>
 </body>

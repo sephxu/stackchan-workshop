@@ -1,0 +1,41 @@
+{
+  "id": "cores3-workshop-20261125-async",
+  "name": "Stack-chan 工坊扩展 Host（后台视觉版）",
+  "version": "2026-11-25",
+  "chipFamily": "ESP32-S3",
+  "target": "M5StackChan CoreS3",
+  "sdk": "10.1.0",
+  "hostApi": 2,
+  "xs": "17.9.2",
+  "descriptor": "10.1.0+stackchan.2",
+  "appHeaderSha256": "c7da63247a363ad542285739c10fe0a55e0167c20308e63af4004da0ec379ed7",
+  "features": [
+    "ESP-DL 后台单槽原生人脸检测（face-detector.begin/poll/copyPixels）",
+    "可选 IMU 轻晃配置（input.imu.configure）",
+    "短触空闲轮询 16ms 优化与舵机 600ms 响应窗口",
+    "M5StackChan CoreS3 成品 3.3V 启动保护（不改 eFuse，保留 NVS 与 xs 分区）"
+  ],
+  "parts": [
+    {
+      "name": "bootloader",
+      "file": "bootloader.bin",
+      "offset": 0,
+      "bytes": 13104,
+      "sha256": "b4cb8ef7e12bc41c485e9f81fcaca9cee50607dff6af9b460c9adabcbe71965c"
+    },
+    {
+      "name": "partition-table",
+      "file": "partition-table.bin",
+      "offset": 32768,
+      "bytes": 3072,
+      "sha256": "5150c0619b8d0467983ab64faa89fdb5109efe51ef6442687bc7b9cb40e7fddd"
+    },
+    {
+      "name": "app",
+      "file": "xs_esp32.bin",
+      "offset": 65536,
+      "bytes": 8980640,
+      "sha256": "cb82acb166f7fb0091abcccc695b3392d152203a52f59d5369534ac840e9e604"
+    }
+  ]
+}

@@ -8,13 +8,13 @@ import { ACTIVITY } from '../src/workshop-config.js';
 const {chromium}=createRequire(resolve(upstreamWeb,'package.json'))('playwright-core');
 const out=resolve(workspaceRoot,process.env.STACKCHAN_TEST_OUTPUT||'outputs/2026-11-25-stackchan-workshop-ready');mkdirSync(out,{recursive:true});
 const header=Array.from(readFileSync(resolve(workspaceRoot,'resources/activity/2026-11-25/app-header.bin')).subarray(0,256));
-// Mock the serial boundary, while retaining the real official installer.
-const fixture=`export {installModToDevice} from './esptool-installer.mjs?official-fixture';
+// Mock the serial boundary, while retaining the real official installer and helpers.
+const fixture=`export {installModToDevice,bytesToBinaryString,equalBytes,parsePartitionTable,findAppPartition,findXsPartition,parseEspAppDescriptor,PARTITION_TABLE_OFFSET,PARTITION_TABLE_SIZE,ESP_APP_HEADER_SIZE} from './esptool-installer.mjs?official-fixture';
 export async function createEsptoolLoader(){
-  const calls=window.deviceCalls=[];let stored;const table=new Uint8Array(3072).fill(255),view=new DataView(table.buffer);
+  const calls=window.deviceCalls=[];const writtenMap=new Map();const table=new Uint8Array(3072).fill(255),view=new DataView(table.buffer);
   for(const [i,t,st,o,size,label] of [[0,0,0,65536,0xa00000,'factory'],[1,64,1,0xb00000,262144,'xs']]){const p=i*32;view.setUint16(p,0x50aa,true);view.setUint8(p+2,t);view.setUint8(p+3,st);view.setUint32(p+4,o,true);view.setUint32(p+8,size,true);table.fill(0,p+12,p+28);for(let j=0;j<label.length;j++)table[p+12+j]=label.charCodeAt(j);}
   const delay=()=>new Promise(r=>setTimeout(r,150));
-  return {async main(){calls.push('connect');await delay();return 'ESP32-S3';},async readFlash(address,length){await delay();calls.push('read');if(address===32768)return table;if(address===65536){const h=Uint8Array.from(${JSON.stringify(header)});if(window.wrongHost)h[176]^=1;return h;}return stored.slice();},async writeFlash(opts){calls.push({write:opts.fileArray[0].address,eraseAll:opts.eraseAll});stored=Uint8Array.from(opts.fileArray[0].data,c=>c.charCodeAt(0));opts.reportProgress(0,1,2);await new Promise(resolve=>window.releaseDeviceWrite=resolve);opts.reportProgress(0,2,2);},async resetToRunApp(){calls.push('reset');await delay();},transport:{async disconnect(){calls.push('disconnect');}}};
+  return {async main(){calls.push('connect');await delay();return 'ESP32-S3';},async readFlash(address,length){await delay();calls.push('read');if(writtenMap.has(address))return writtenMap.get(address).subarray(0,length).slice();if(address===32768)return table;if(address===65536){const h=Uint8Array.from(${JSON.stringify(header)});if(window.wrongHost)h[176]^=1;return h;}return new Uint8Array(length);},async writeFlash(opts){calls.push({write:opts.fileArray.length===1?opts.fileArray[0].address:opts.fileArray.map(f=>f.address),eraseAll:opts.eraseAll});for(let i=0;i<opts.fileArray.length;i++){const entry=opts.fileArray[i];writtenMap.set(entry.address,Uint8Array.from(entry.data,c=>c.charCodeAt(0)));}opts.reportProgress(0,1,2);await new Promise(resolve=>window.releaseDeviceWrite=resolve);opts.reportProgress(opts.fileArray.length-1,2,2);},async resetToRunApp(){calls.push('reset');await delay();},transport:{async disconnect(){calls.push('disconnect');}}};
 }`;
 const browser=await chromium.launch({channel:'chrome',headless:true,args:['--use-angle=swiftshader','--enable-unsafe-swiftshader']});
 const errors=[],checks=[];let page;
@@ -70,6 +70,22 @@ try {
   assert.ok(await page.locator('#device-follow-check').isHidden());
   await page.locator('#device-close').click();
   checks.push('Same SDK/Host API with a different Host build installs cleanly with a non-blocking generic Host notice.');
+  await page.locator('#open-host-flash').click();
+  assert.ok(await page.locator('#device-host-pane').isVisible());
+  await page.locator('#device-host-install').click();
+  assert.match(await page.locator('#device-status').textContent(),/先勾选确认/);
+  await page.locator('#device-host-confirm').check();
+  await page.locator('#device-host-install').click();
+  await page.waitForFunction(()=>document.querySelector('#device-status').dataset.stage==='writing',undefined,{timeout:30000});
+  await page.evaluate(()=>window.releaseDeviceWrite());
+  await page.waitForFunction(()=>document.querySelector('#device-status').dataset.stage==='ready',undefined,{timeout:30000});
+  const hostCalls=await page.evaluate(()=>window.deviceCalls);
+  assert.deepEqual(hostCalls.find(x=>typeof x==='object'),{write:[0x0,0x8000,0x10000],eraseAll:false});
+  assert.equal(hostCalls.at(-1),'disconnect');
+  assert.ok(await page.locator('#device-host-next-mod').isVisible());
+  await page.screenshot({path:resolve(out,'host-ready.png'),fullPage:true});
+  await page.locator('#device-close').click();
+  checks.push('Custom Workshop Host flash verifies all 3 SHA-256 images, writes only 0x0/0x8000/0x10000 with eraseAll=false, verifies readback and unlocks MOD step.');
   await page.screenshot({path:resolve(out,'owl-desktop.png'),fullPage:true});
   await page.getByRole('link',{name:'Agent DIY',exact:true}).click();
   await page.waitForFunction(()=>document.querySelector('#agent-prompt')?.value.length>0);

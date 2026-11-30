@@ -4,12 +4,15 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { upstreamWeb, workspaceRoot } from '../scripts/paths.mjs';
-import { installActivityMod } from '../src/device-install.js';
+import { installActivityMod, installWorkshopHost } from '../src/device-install.js';
 import { ACTIVITY } from '../src/workshop-config.js';
-const { installModToDevice } = await import(pathToFileURL(resolve(upstreamWeb,'editor/esptool-installer.mjs')));
+const esptoolHelpers = await import(pathToFileURL(resolve(upstreamWeb,'editor/esptool-installer.mjs')));
+const { installModToDevice } = esptoolHelpers;
 const profile = JSON.parse(readFileSync(new URL('../public/downloads/activity/profile.json',import.meta.url)));
 const archive = new Uint8Array(readFileSync(new URL('../public/downloads/owl/owl.xsa',import.meta.url)));
 const originalHeader = new Uint8Array(readFileSync(resolve(workspaceRoot,'resources/activity/2026-11-25/app-header.bin')).subarray(0,256));
+const hostManifest = JSON.parse(readFileSync(new URL('../public/downloads/host/2026-11-25/manifest.json',import.meta.url)));
+const hostImages = Object.fromEntries(hostManifest.parts.map(p => [p.file, new Uint8Array(readFileSync(new URL('../public/downloads/host/2026-11-25/' + p.file, import.meta.url)))]));
 
 function fake({ header=originalHeader, size=262144, chip='ESP32-S3', corrupt=false, failWrite=false }={}) {
   const calls=[],stages=[],table=new Uint8Array(3072).fill(255),view=new DataView(table.buffer);
@@ -67,4 +70,83 @@ test('readback corruption never produces an installed or ready state',async()=>{
 test('write failure releases the port and attempts restart without reporting success',async()=>{
   const f=fake({failWrite:true});await assert.rejects(f.run(),/USB disconnected/);
   assert.ok(!f.stages.includes('awaiting-screen'));assert.ok(f.calls.some(x=>x[0]==='reset'));assert.equal(f.calls.at(-1)[0],'disconnect');
+});
+
+function fakeHostLoader({ chip='ESP32-S3', corruptAppReadback=false }={}) {
+  const calls=[], stages=[];
+  const flash = new Map();
+  const loader = {
+    async main(){ calls.push(['connect']); return chip; },
+    async readFlash(address, length){
+      calls.push(['read', address, length]);
+      const buf = flash.get(address);
+      if (buf) {
+        const slice = buf.subarray(0, length).slice();
+        if (corruptAppReadback && address === 0x10000) slice[12] ^= 1;
+        return slice;
+      }
+      return new Uint8Array(length).fill(0xff);
+    },
+    async writeFlash(options){
+      calls.push(['write', { addresses: options.fileArray.map(f => f.address), eraseAll: options.eraseAll, compress: options.compress }]);
+      options.fileArray.forEach((entry, idx) => {
+        const bytes = Uint8Array.from(entry.data, c => c.charCodeAt(0));
+        flash.set(entry.address, bytes);
+        options.reportProgress?.(idx, bytes.length, bytes.length);
+      });
+    },
+    async resetToRunApp(){ calls.push(['reset']); },
+    transport: { async disconnect(){ calls.push(['disconnect']); } },
+  };
+  const tools = { ...esptoolHelpers, createEsptoolLoader: async () => loader };
+  return { calls, stages, tools };
+}
+
+test('installWorkshopHost writes only bootloader, partition-table and factory app with eraseAll=false and verifies readback', async () => {
+  const f = fakeHostLoader();
+  const result = await installWorkshopHost({
+    manifest: hostManifest,
+    images: hostImages,
+    port: {},
+    tools: f.tools,
+    onStage: s => f.stages.push(s),
+  });
+  assert.equal(result.verified, true);
+  assert.equal(result.version, '10.1.0+stackchan.2');
+  const writeCall = f.calls.find(c => c[0] === 'write')[1];
+  assert.deepEqual(writeCall, { addresses: [0x0, 0x8000, 0x10000], eraseAll: false, compress: true });
+  assert.deepEqual(f.stages.filter((x, i, a) => x !== a[i - 1]), ['verifying-bundle', 'connecting', 'checking', 'writing', 'verifying', 'restarting', 'host-ready']);
+  assert.equal(f.calls.at(-1)[0], 'disconnect');
+});
+
+test('installWorkshopHost rejects corrupted SHA-256 image before connecting', async () => {
+  const f = fakeHostLoader();
+  const badImages = { ...hostImages, 'bootloader.bin': hostImages['bootloader.bin'].slice() };
+  badImages['bootloader.bin'][0] ^= 1;
+  await assert.rejects(
+    installWorkshopHost({ manifest: hostManifest, images: badImages, port: {}, tools: f.tools }),
+    /SHA-256/,
+  );
+  assert.equal(f.calls.length, 0);
+});
+
+test('installWorkshopHost rejects non-ESP32-S3 chip before writing', async () => {
+  const f = fakeHostLoader({ chip: 'ESP32' });
+  await assert.rejects(
+    installWorkshopHost({ manifest: hostManifest, images: hostImages, port: {}, tools: f.tools }),
+    /ESP32-S3/,
+  );
+  assert.ok(!f.calls.some(c => c[0] === 'write'));
+  assert.ok(f.calls.some(c => c[0] === 'reset'));
+  assert.equal(f.calls.at(-1)[0], 'disconnect');
+});
+
+test('installWorkshopHost rejects readback corruption and never reports ready', async () => {
+  const f = fakeHostLoader({ corruptAppReadback: true });
+  await assert.rejects(
+    installWorkshopHost({ manifest: hostManifest, images: hostImages, port: {}, tools: f.tools, onStage: s => f.stages.push(s) }),
+    /读回校验不一致/,
+  );
+  assert.ok(!f.stages.includes('host-ready'));
+  assert.equal(f.calls.at(-1)[0], 'disconnect');
 });

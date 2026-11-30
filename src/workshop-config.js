@@ -9,6 +9,8 @@ export const ACTIVITY = Object.freeze({
 });
 
 export const HOST_FIRMWARE = Object.freeze({
+  manifestUrl: './downloads/host/2026-11-25/manifest.json',
+  baseDir: './downloads/host/2026-11-25/',
   officialFlashUrl: 'https://stack-chan.github.io/stack-chan/web/flash/',
   officialDocsUrl: 'https://github.com/stack-chan/stack-chan/blob/v2.1.0/firmware/docs/flashing-firmware.md',
   extendedRepoUrl: 'https://github.com/sephxu/stackchan-workshop/tree/main/firmware/face-tracking',
