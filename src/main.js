@@ -13,7 +13,6 @@ import {
 import { buildShellAssembly, SHELL_PRESETS } from './shell-geometry.js';
 import { loadBlenderExo01 } from './shell-assets.js';
 import { grokFrame, eyeContour } from '../mods/grok/grok-geometry.js';
-import { kunkunFrame } from '../mods/kunkun/kunkun-geometry.js';
 import { inspectModArchive, MAX_MOD_BYTES } from './mod-archive.js';
 import { parseModMetadata, parseTraceJson } from './mod-controls.js';
 import { TEMPLATES } from './workshop-config.js';
@@ -307,16 +306,15 @@ for (const name of ['hd', 'flat', '3d']) {
 function updateSelectionUI() {
   const custom = character === 'custom';
   const grok = character === 'grok';
-  const flat = custom || character === 'owl';
+  const flat = !grok;
   document.title = (custom ? currentRecord.name : TEMPLATES[character].name) + ' · Stack-chan 形象工坊';
   $('character-name').textContent = custom ? currentRecord.name : TEMPLATES[character].name;
   $('view-hd').hidden = flat;
-  $('hd-face').setAttribute('viewBox', grok ? '55 27 210 210' : '35 42 250 190');
-  $('hd-face').setAttribute('aria-label', grok ? 'Grok Bot 高清形象' : '困困鱼 高清形象');
+  $('hd-face').setAttribute('viewBox', '55 27 210 210');
+  $('hd-face').setAttribute('aria-label', 'Grok Bot 高清形象');
   for (const id of ['hd-body', 'hd-eye-left', 'hd-eye-right']) {
     $(id).style.display = grok ? '' : 'none';
   }
-  $('hd-fish').style.display = character === 'kunkun' ? '' : 'none';
   for (const id of ['state-cards', 'workshop-events', 'idle-note']) {
     $(id).hidden = custom;
   }
@@ -339,17 +337,20 @@ function updateSelectionUI() {
   }
   const mod = $('download-mod');
   const source = $('download-source');
-  source.hidden = custom;
+  const sourceUrl = !custom ? TEMPLATES[character]?.source : null;
+  source.hidden = !sourceUrl;
   downloadUrl = URL.createObjectURL(new Blob([currentRecord.bytes], { type: 'application/octet-stream' }));
   mod.href = downloadUrl;
-  mod.download = custom ? currentRecord.name : character + '.xsa';
-  if (!custom) source.href = TEMPLATES[character].source;
+  mod.download = custom ? currentRecord.name : (TEMPLATES[character]?.downloadName ?? character + '.xsa');
+  if (sourceUrl) source.href = sourceUrl;
 
   $('validation-info').textContent = character === 'owl'
     ? '官方 WASM · 手动交互预览；当前精确包已在一台设备验收，Mac mini 自助流程待彩排'
     : character === 'grok'
       ? '官方 WASM · 当前包实机待验收；此前版本有官方 Host 实机记录'
-      : '官方 WASM · 当前文件不自动继承实机验收';
+      : character === 'void'
+        ? '官方 WASM · 手动交互预览；含板载人脸跟随，实机待验收'
+        : '官方 WASM · 当前文件不自动继承实机验收';
 
   const info = inspectModArchive(currentRecord.name, currentRecord.bytes);
   $('archive-info').textContent = `XS ${info.version.join('.')} · ${(info.size / 1024).toFixed(1)} KB`;
@@ -461,7 +462,7 @@ async function selectExample(kind) {
     if (!response.ok) throw new Error('示例 MOD 加载失败。');
     const bytes = new Uint8Array(await response.arrayBuffer());
     if (seq !== generation) return;
-    await runRecord(kind, { name: kind + '.xsa', bytes });
+    await runRecord(kind, { name: TEMPLATES[kind].downloadName ?? (kind + '.xsa'), bytes });
   } catch (error) {
     if (seq === generation) fail(error);
   }
@@ -577,39 +578,23 @@ function toPath(contour) {
   return contour.map(([op, ...points]) => op + points.join(' ')).join(' ');
 }
 
-const fishPaths = new Map();
-
 function renderHighDefinition(time) {
   const delta = Math.min(100, time - lastFrame);
   lastFrame = time;
-  if ((character === 'grok' || character === 'kunkun') && view === 'hd') {
+  if (character === 'grok' && view === 'hd') {
     const target = latestTick?.gaze ?? { x: 0, y: 0 };
     const alpha = 1 - Math.exp(-delta / 45);
     displayedGaze.x += (target.x - displayedGaze.x) * alpha;
     displayedGaze.y += (target.y - displayedGaze.y) * alpha;
     const clock = latestTick ? latestTick.time + Math.min(450, time - tickReceived) : 0;
-    if (character === 'grok') {
-      const frame = grokFrame(state, clock, Math.max(0, clock - enteredAt), displayedGaze);
-      const contours = [
-        ['hd-body', frame.body],
-        ['hd-eye-left', eyeContour(frame.eyes[0])],
-        ['hd-eye-right', eyeContour(frame.eyes[1])],
-      ];
-      for (const [id, contour] of contours) {
-        $(id).setAttribute('d', toPath(contour));
-      }
-    } else {
-      for (const layer of kunkunFrame(state, clock, Math.max(0, clock - enteredAt), displayedGaze).layers) {
-        let path = fishPaths.get(layer.id);
-        if (!path) {
-          path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          path.id = 'hd-fish-' + layer.id;
-          $('hd-fish').append(path);
-          fishPaths.set(layer.id, path);
-        }
-        path.setAttribute('d', toPath(layer.contour));
-        path.setAttribute('fill', layer.color);
-      }
+    const frame = grokFrame(state, clock, Math.max(0, clock - enteredAt), displayedGaze);
+    const contours = [
+      ['hd-body', frame.body],
+      ['hd-eye-left', eyeContour(frame.eyes[0])],
+      ['hd-eye-right', eyeContour(frame.eyes[1])],
+    ];
+    for (const [id, contour] of contours) {
+      $(id).setAttribute('d', toPath(contour));
     }
   }
   uiFrame = requestAnimationFrame(renderHighDefinition);

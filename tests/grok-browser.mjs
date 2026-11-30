@@ -60,9 +60,9 @@ try{
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
   checks.push('Reload, role package download and mobile layout passed.');
   await page.setViewportSize({width:1440,height:1150});
-  await page.getByRole('link',{name:'困困鱼',exact:true}).click();
+  await page.getByRole('link',{name:'虚空旅人',exact:true}).click();
   await page.waitForFunction(()=>!document.querySelector('#event-pet').disabled);await page.locator('#event-pet').click();await expectState('happy');
-  checks.push('Original Kunkun demo still boots and responds.');
+  checks.push('Void Watcher showcase demo boots and responds.');
   assert.ok(transitions.every(x=>Number.isFinite(x.enteredAt)&&Number.isFinite(x.lastActivity)));
   assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
   writeFileSync(resolve(out,'browser-results.json'),JSON.stringify({status:'PASS',checks,frames,errors,requests,transitions},null,2));

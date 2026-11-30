@@ -233,6 +233,7 @@ try {
   await page.waitForFunction(() => document.querySelector('#runtime-badge')?.dataset.status === 'ready', undefined, { timeout: 45000 });
   await page.waitForTimeout(800);
   assert.deepEqual(await navLabels(page), ['角色形象', '外观外壳', 'Agent DIY']);
+  assert.equal(await page.locator('#character-name').innerText(), '虚空旅人');
   assert.equal(await page.locator('#view-3d').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#studio-shell-select').inputValue(), 'exo-01');
   assert.ok(await page.locator('#shell-3d-bar').isVisible());

@@ -34,26 +34,25 @@ try{
     await page.locator('#view-hd').click();
   }
   checks.push('Grok disturbed mood uses two wide, half-lidded glances in the actual WASM frame, matching HD geometry.');
-  await page.getByRole('link',{name:'困困鱼',exact:true}).click();await ready();await expectState('idle');
-  assert.equal(await page.locator('#view-hd').getAttribute('aria-pressed'),'true');
-  assert.ok(await page.locator('#hd-fish-body').isVisible());assert.ok(await page.locator('#hd-body').isHidden());
-  frames.kunkun={};
+  await page.getByRole('link',{name:'虚空旅人',exact:true}).click();await ready();await expectState('idle');
+  assert.ok(await page.locator('#view-hd').isHidden());
+  frames.void={};
   for(const state of ['idle','happy','disturbed','sleepy']){
     if(state!=='idle')await page.locator('#event-'+{happy:'pet',disturbed:'shake',sleepy:'sleep'}[state]).click();
-    await expectState(state);await page.waitForTimeout(300);await page.locator('#view-hd').click();await shot('kunkun-hd-'+state);
-    await page.locator('#view-flat').click();await page.waitForTimeout(180);frames.kunkun[state]=await hash();await shot('kunkun-device-'+state);
+    await expectState(state);await page.waitForTimeout(300);
+    frames.void[state]=await hash();await shot('void-device-'+state);
   }
-  assert.equal(new Set(Object.values(frames.kunkun)).size,4);
-  await page.locator('#view-hd').click();await page.locator('#hd-interaction').click();await expectState('idle');
-  await page.locator('#hd-interaction').click();await expectState('disturbed');await expectState('idle');
+  assert.equal(new Set(Object.values(frames.void)).size,4);
+  await page.locator('#screen').click();await expectState('idle');
+  await page.locator('#screen').click();await expectState('disturbed');await expectState('idle');
   await expectState('sleepy');
-  checks.push('Mint fish has four distinct native frames and HD silhouettes; HD face tap disturbs/wakes; genuine 15-second inactivity sleeps.');
-  await page.locator('#view-flat').click();await page.locator('#screen').click();await expectState('idle');
+  checks.push('Void Watcher has four distinct native frames; face tap disturbs/wakes; genuine 15-second inactivity sleeps.');
+  await page.locator('#screen').click();await expectState('idle');
   await page.locator('#gaze-toggle').click();
   await page.locator('#view-3d').click();await page.locator('#event-sleep').click();await expectState('sleepy');
   const box=await page.locator('#viewport').boundingBox();await page.mouse.click(box.x+box.width*.48,box.y+box.height*.48);await expectState('idle');
-  await page.locator('#view-hd').click();await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);
-  await page.screenshot({path:resolve(out,'kunkun-mobile.png'),fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-  checks.push('Mint fish retains native flat/3D touch, view switching, follow toggle and mobile layout.');
+  await page.locator('#view-flat').click();await page.setViewportSize({width:390,height:844});await page.waitForTimeout(300);
+  await page.screenshot({path:resolve(out,'void-mobile.png'),fullPage:true});assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+  checks.push('Void Watcher retains native flat/3D touch, view switching, follow toggle and mobile layout.');
   assert.deepEqual(errors,[]);writeFileSync(resolve(out,'character-browser-results.json'),JSON.stringify({status:'PASS',checks,frames,errors},null,2));for(const file of ['failure.json','failure.png','native-debug.png'])rmSync(resolve(out,file),{force:true});console.log(JSON.stringify({status:'PASS',checks,frames},null,2));
 }catch(error){if(page)await page.screenshot({path:resolve(out,'failure.png'),fullPage:true}).catch(()=>{});console.error(error);writeFileSync(resolve(out,'failure.json'),JSON.stringify({error:String(error.stack),checks,errors},null,2));process.exitCode=1;}finally{await browser.close();}

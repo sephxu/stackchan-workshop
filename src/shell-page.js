@@ -121,8 +121,11 @@ function clearGroup(group) {
     child.traverse?.(obj => {
       if (obj.geometry) obj.geometry.dispose();
       if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-        else obj.material.dispose();
+        const mats = Array.isArray(obj.material) ? obj.material : [obj.material];
+        mats.forEach(m => {
+          m.map?.dispose();
+          m.dispose();
+        });
       }
     });
   }
@@ -534,6 +537,7 @@ function mountSceneParts({ parts, plateParts, report, title, specNote }) {
   }
 
   const studioUrl = new URL('./', document.baseURI);
+  studioUrl.searchParams.set('character', 'void');
   studioUrl.searchParams.set('view', '3d');
   if (!state.uploaded && SHELL_PRESETS[state.config.preset]) {
     studioUrl.searchParams.set('shell', state.config.preset);

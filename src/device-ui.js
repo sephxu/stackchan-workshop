@@ -13,7 +13,7 @@ export function mountDeviceInstall({ getRecord }) {
     verifying: '正在读回校验…',
     restarting: '正在重启设备…',
     'awaiting-screen': '写入已校验，等待屏幕显示角色。',
-    'host-ready': '定制 Host 写入已校验并重启。待屏幕点亮后，可直接切回「刷入角色 MOD」安装略懂鸮或 Grok Bot。',
+    'host-ready': '定制 Host 写入已校验并重启。待屏幕点亮后，可直接切回「刷入角色 MOD」安装略懂鸮、虚空旅人或 Grok Bot。',
   };
 
   function setBusy(value) {

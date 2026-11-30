@@ -22,5 +22,5 @@ export const TEMPLATES = Object.freeze({
     idea: '黑色正圆团，两只白色胶囊眼，无嘴。保留简洁轮廓，为四种心情设计不同眼神。' },
   owl: { name: '略懂鸮', archive: `./downloads/owl/owl.xsa?release=${ACTIVITY.id}`, source: `./downloads/owl/owl-template.zip?release=${ACTIVITY.id}`, onboard: true,
     idea: '沿用略懂鸮不对称的眼睛与小喙，保留辨识度，设计开心、被打扰和犯困的表情变化。' },
-  kunkun: { name: '困困鱼', archive: './downloads/kunkun.xsa', source: './downloads/kunkun-template.zip', onboard: false },
+  void: { name: '虚空旅人', archive: './downloads/void/void-watcher.xsa', downloadName: 'void-watcher.xsa', onboard: true },
 });
