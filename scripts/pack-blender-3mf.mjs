@@ -61,7 +61,7 @@ const MODULE_PRINT_PLAN = [
     explode: [-26, 0, 0],
     rotXRad: Math.PI / 2, // Side-back down so 3 LEGO split-pins print horizontally along XY (5x bending strength!)
     orientationLabel: '后侧平躺（插销水平走线）',
-    bedPos: [42 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
+    bedPos: [34 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
     monoBedPos: [65 + BED_OFFSET_MM, 44 + BED_OFFSET_MM],
     support: {
       enable: true,
@@ -83,7 +83,7 @@ const MODULE_PRINT_PLAN = [
     explode: [26, 0, 0],
     rotXRad: Math.PI / 2,
     orientationLabel: '后侧平躺（插销水平走线）',
-    bedPos: [138 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
+    bedPos: [146 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
     monoBedPos: [115 + BED_OFFSET_MM, 44 + BED_OFFSET_MM],
     support: {
       enable: true,

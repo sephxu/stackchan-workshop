@@ -98,14 +98,14 @@
       ],
       "sizeMm": [
         66.5,
-        34.1,
-        61.8
+        34.3,
+        63.3
       ],
       "rotXRad": -1.5707963267948966,
       "printOriginBlender": [
         0,
-        29.9662,
-        -24.2
+        29.7412,
+        -26.75
       ],
       "orientationLabel": "后背齐平面朝下",
       "support": {
@@ -144,14 +144,14 @@
       ],
       "sizeMm": [
         66.5,
-        34.1,
-        61.8
+        34.3,
+        63.3
       ],
       "rotXRad": -1.5707963267948966,
       "printOriginBlender": [
         0,
-        29.9662,
-        -24.2
+        29.7412,
+        -26.75
       ],
       "orientationLabel": "后背齐平面朝下",
       "support": {
@@ -190,14 +190,14 @@
       ],
       "sizeMm": [
         66.5,
-        34.1,
-        61.8
+        34.3,
+        63.3
       ],
       "rotXRad": -1.5707963267948966,
       "printOriginBlender": [
         0,
-        29.9662,
-        -24.2
+        29.7412,
+        -26.75
       ],
       "orientationLabel": "后背齐平面朝下",
       "support": {
@@ -227,7 +227,7 @@
         0
       ],
       "bedPos": [
-        80,
+        72,
         100
       ],
       "monoBedPos": [
@@ -235,15 +235,15 @@
         82
       ],
       "sizeMm": [
-        19.2,
-        43.4,
-        30.3
+        21.2,
+        41.3,
+        23.9
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        -32.6209,
-        0.1059,
-        -6.55
+        -32.0126,
+        0.7559,
+        -0.6
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -273,7 +273,7 @@
         0
       ],
       "bedPos": [
-        80,
+        72,
         100
       ],
       "monoBedPos": [
@@ -281,15 +281,15 @@
         82
       ],
       "sizeMm": [
-        19.2,
-        43.4,
-        30.3
+        21.2,
+        41.3,
+        23.9
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        -32.6209,
-        0.1059,
-        -6.55
+        -32.0126,
+        0.7559,
+        -0.6
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -319,7 +319,7 @@
         0
       ],
       "bedPos": [
-        80,
+        72,
         100
       ],
       "monoBedPos": [
@@ -327,15 +327,15 @@
         82
       ],
       "sizeMm": [
-        19.2,
-        43.4,
-        30.3
+        21.2,
+        41.3,
+        23.9
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        -32.6209,
-        0.1059,
-        -6.55
+        -32.0126,
+        0.7559,
+        -0.6
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -365,7 +365,7 @@
         0
       ],
       "bedPos": [
-        176,
+        184,
         100
       ],
       "monoBedPos": [
@@ -373,15 +373,15 @@
         82
       ],
       "sizeMm": [
-        19.2,
-        43.4,
-        30.3
+        21.2,
+        41.3,
+        23.9
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        32.6209,
-        0.1059,
-        -6.55
+        32.0126,
+        0.7559,
+        -0.6
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -411,7 +411,7 @@
         0
       ],
       "bedPos": [
-        176,
+        184,
         100
       ],
       "monoBedPos": [
@@ -419,15 +419,15 @@
         82
       ],
       "sizeMm": [
-        19.2,
-        43.4,
-        30.3
+        21.2,
+        41.3,
+        23.9
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        32.6209,
-        0.1059,
-        -6.55
+        32.0126,
+        0.7559,
+        -0.6
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -457,7 +457,7 @@
         0
       ],
       "bedPos": [
-        176,
+        184,
         100
       ],
       "monoBedPos": [
@@ -465,15 +465,15 @@
         82
       ],
       "sizeMm": [
-        19.2,
-        43.4,
-        30.3
+        21.2,
+        41.3,
+        23.9
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        32.6209,
-        0.1059,
-        -6.55
+        32.0126,
+        0.7559,
+        -0.6
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -511,7 +511,7 @@
         124
       ],
       "sizeMm": [
-        57.1,
+        57.2,
         8.5,
         25.9
       ],
@@ -519,7 +519,7 @@
       "printOriginBlender": [
         0.1126,
         -29.6,
-        -29.4
+        -29.5
       ],
       "orientationLabel": "底卡沿正放贴床",
       "support": {
@@ -552,7 +552,7 @@
         124
       ],
       "sizeMm": [
-        57.1,
+        57.2,
         8.5,
         25.9
       ],
@@ -560,7 +560,7 @@
       "printOriginBlender": [
         0.1126,
         -29.6,
-        -29.4
+        -29.5
       ],
       "orientationLabel": "底卡沿正放贴床",
       "support": {
@@ -593,7 +593,7 @@
         124
       ],
       "sizeMm": [
-        57.1,
+        57.2,
         8.5,
         25.9
       ],
@@ -601,7 +601,7 @@
       "printOriginBlender": [
         0.1126,
         -29.6,
-        -29.4
+        -29.5
       ],
       "orientationLabel": "底卡沿正放贴床",
       "support": {
@@ -636,13 +636,13 @@
       "sizeMm": [
         28,
         69.1,
-        14.4
+        14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         -16.4,
         0.35,
-        -46.7
+        -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
       "support": {
@@ -677,13 +677,13 @@
       "sizeMm": [
         28,
         69.1,
-        14.4
+        14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         -16.4,
         0.35,
-        -46.7
+        -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
       "support": {
@@ -718,13 +718,13 @@
       "sizeMm": [
         28,
         69.1,
-        14.4
+        14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         -16.4,
         0.35,
-        -46.7
+        -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
       "support": {
@@ -759,13 +759,13 @@
       "sizeMm": [
         28,
         69.1,
-        14.4
+        14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         16.4,
         0.35,
-        -46.7
+        -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
       "support": {
@@ -800,13 +800,13 @@
       "sizeMm": [
         28,
         69.1,
-        14.4
+        14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         16.4,
         0.35,
-        -46.7
+        -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
       "support": {
@@ -841,13 +841,13 @@
       "sizeMm": [
         28,
         69.1,
-        14.4
+        14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         16.4,
         0.35,
-        -46.7
+        -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
       "support": {
@@ -865,38 +865,38 @@
   "headValidation": {
     "status": "pass",
     "mode": "slip-on",
-    "triangleCount": 11706,
-    "degenerateTriangles": 1,
+    "triangleCount": 12322,
+    "degenerateTriangles": 8,
     "sideIoBlockedTris": 0,
     "frontScreenBlockedTris": 0,
     "topTouchBlockedTris": 0,
-    "legoAnchorHits": 3350,
+    "legoAnchorHits": 3162,
     "topology": null,
     "boundsMm": {
-      "x": 84.48,
-      "y": 76.43,
-      "z": 61.8
+      "x": 85.25,
+      "y": 76.38,
+      "z": 63.35
     },
-    "volumeCm3": 36.95,
-    "estimatedWeightG": 37.6,
+    "volumeCm3": 35.76,
+    "estimatedWeightG": 36.4,
     "checks": [
       {
         "id": "mesh",
         "status": "pass",
         "label": "网格完整性",
-        "detail": "11706 个有效三角形，无非法顶点或退化面。"
+        "detail": "12322 个有效三角形，无非法顶点或退化面。"
       },
       {
         "id": "units",
         "status": "pass",
         "label": "毫米尺寸单位",
-        "detail": "84.48 × 76.43 × 61.8 mm（已归零贴底）。"
+        "detail": "85.25 × 76.38 × 63.35 mm（已归零贴底）。"
       },
       {
         "id": "k151-fit",
         "status": "pass",
         "label": "K151 叠加套壳包络",
-        "detail": "外宽 84.48 mm 贴合原生壳 54.0 mm，处于安全包络内。"
+        "detail": "外宽 85.25 mm 贴合原生壳 54.0 mm，处于安全包络内。"
       },
       {
         "id": "side-io",
@@ -908,35 +908,35 @@
         "id": "weight",
         "status": "pass",
         "label": "舵机负载预估",
-        "detail": "预估约 37.6 g（36.95 cm³），符合舵机轻量建议（≤ 45 g）。"
+        "detail": "预估约 36.4 g（35.76 cm³），符合舵机轻量建议（≤ 45 g）。"
       }
     ]
   },
   "files": {
     "plate1Multi3mf": {
       "file": "stackchan-k151-exo01-plate1-head-multicolor.3mf",
-      "bytes": 916095,
-      "sha256": "7415e0ddd08159807d786a82345f589daf2c669fb0e011bc9783141475881d09"
+      "bytes": 962722,
+      "sha256": "151777e25daba3be9d4bbc72a6fd0013cc7b8a1ac8faba8e668312b5a3cfc2db"
     },
     "plate2Multi3mf": {
       "file": "stackchan-k151-exo01-plate2-boots-multicolor.3mf",
-      "bytes": 248808,
-      "sha256": "e828bfaad2daad8b800ee8d75a51a78a87cb3d5d715132efb2c56ef3aa85f0f4"
+      "bytes": 234713,
+      "sha256": "f6f7f3671dd6f3c96564e402289a33c4b1057d1353648c6187ebb1151f7f4ba6"
     },
     "multicolor3mf": {
       "file": "stackchan-k151-exo01-multicolor.3mf",
-      "bytes": 1163207,
-      "sha256": "06f014bf8e08680d3c6b9e424f7bce116fde15467e02b9371513fcfee4220203"
+      "bytes": 1195739,
+      "sha256": "89141c4ad7120ff929e2bd0d945f336aa0c67003081abfc292ca21894a9d5093"
     },
     "monochrome3mf": {
       "file": "stackchan-k151-exo01-monochrome.3mf",
-      "bytes": 283369,
-      "sha256": "ede0316b5ea72da580adb979187115920ae63542c3c9a3e9e3dc1438808af3f1"
+      "bytes": 309964,
+      "sha256": "a8f578f30822d34dbd30841290db0439bda5ea318a28587b5babe878e5367025"
     },
     "monochromeStl": {
       "file": "stackchan-k151-exo01-monochrome.stl",
-      "bytes": 894984,
-      "sha256": "51b9ecab421b982aa75d1ceb509e30f4cb9c3b98c5e4f42c160fe63c17937ae7"
+      "bytes": 994284,
+      "sha256": "73f3d06a53016e9cba247df87f0229398d55d2a1fb5a2d6635832cfb00d747c4"
     }
   }
 }

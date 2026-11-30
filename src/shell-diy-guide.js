@@ -58,20 +58,20 @@ export function makeShellDiyPrompt(input = {}) {
     `- 顶部三区触控板 (Si12T)：居中宽 ${K151_SPECS.topTouchPadMm.width} × 深 ${K151_SPECS.topTouchPadMm.depth} mm（左右各留 ${K151_SPECS.topTouchPadMm.sideMargin} mm）`,
     `- 底座外轮廓（Base STL 实测）：宽 ${K151_SPECS.baseMm.width} × 深 ${K151_SPECS.baseMm.depth} × 总高 ${K151_SPECS.baseMm.height} mm（四周乐高凸耳厚 ${K151_SPECS.baseMm.footHeight} mm），底座中心相对头部偏后 3.3 mm（背面基本齐平 MainBody 后壁）`,
     '',
-    '【全机 10 枚可利用的官方 LEGO® Technic 兼容孔（STL 实测精确坐标）】',
-    `- 机身两侧共 6 孔（StackChan-MainBody.stl 实测）：每侧 3 孔，内径 Φ${K151_SPECS.legoHolesMm.diameter} mm / 外沉孔 Φ${K151_SPECS.legoHolesMm.countersinkDiameter} mm / 深 ${K151_SPECS.legoHolesMm.boreDepth} mm，距机身顶边 ${K151_SPECS.legoHolesMm.fromTop} mm，距机身背面 ${K151_SPECS.legoHolesMm.fromBackList.join(' / ')} mm（标准 ${K151_SPECS.legoHolesMm.pitch} mm 乐高孔距）`,
-    `- 底座四角共 4 孔（StackChan-Base.stl & BaseCover.stl 实测）：4 枚竖向贯通孔（底盖四角避让、上下贯通），孔径 Φ${K151_SPECS.baseLegoHolesMm.diameter} mm × 深 ${K151_SPECS.baseLegoHolesMm.depth} mm，相对底座中心 (±16.0, ±24.0) mm（左右 32 mm = 4 格 × 前后 48 mm = 6 格乐高）`,
-    `- 推荐打印插销公差：弹性分叉乐高插销外径 Φ${K151_SPECS.legoHolesMm.pinDiameter} mm + 1.1 mm 弹性开口槽 + 0.5 mm 端部导向倒角 + 根部定位肩，免胶快拆。`,
+    '【全机 10 枚可利用的官方 LEGO® Technic 兼容孔（官方 STL 逐层剖切实测精确坐标）】',
+    `- 机身两侧共 6 孔（StackChan-MainBody.stl 实测）：每侧 3 孔，外沉孔 Φ${K151_SPECS.legoHolesMm.countersinkDiameter}×${K151_SPECS.legoHolesMm.countersinkDepth} mm + 内孔 Φ${K151_SPECS.legoHolesMm.diameter}×6.0 mm（总深 ${K151_SPECS.legoHolesMm.boreDepth} mm 通孔，完全高于内部舵机 Z≤+4.2），距机身顶边 ${K151_SPECS.legoHolesMm.fromTop} mm，距机身背面 ${K151_SPECS.legoHolesMm.fromBackList.join(' / ')} mm（标准 ${K151_SPECS.legoHolesMm.pitch} mm 乐高孔距）`,
+    `- 底座四角共 4 孔（StackChan-Base.stl & BaseCover.stl 实测）：4 枚竖向贯通孔，上下双面 Φ${K151_SPECS.baseLegoHolesMm.countersinkDiameter}×${K151_SPECS.baseLegoHolesMm.countersinkDepth} mm 沉孔 + 中段 Φ${K151_SPECS.baseLegoHolesMm.diameter}×6.0 mm 内孔（总深 ${K151_SPECS.baseLegoHolesMm.depth} mm，底盖四角避让），相对底座中心 (±16.0, ±24.0) mm（32 × 48 mm）`,
+    `- 推荐打印卡紧销公差（避免实机偏松）：紧配轴径 Φ${K151_SPECS.legoHolesMm.pinDiameter} mm + 1.15 mm 弹性开口槽 + 45° 端部导向倒角；机身侧销带 Φ${K151_SPECS.legoHolesMm.pinSnapDiameter} mm 弹性涨紧节（深入 5.6 mm）；底座竖销在 Z=7.20~7.65 mm 处带 Φ${K151_SPECS.baseLegoHolesMm.pinSnapDiameter} mm LEGO 倒扣卡环（扣入底座顶部沉孔防脱！），鞋底顶面比底座底面低 0.15 mm。`,
     '',
     '【结构约束、单向免胶装配与关键避让】',
-    `- 内腔配合公差：单边 ${s.clearanceMm} mm，外壳壁厚 ${s.wallThicknessMm} mm；免拆机直套，优先利用机身 6 孔与底座 4 孔机械定位。`,
-    '- 单向装配运动学（核心）：每个分体零件只允许单一清晰直插路径，严禁在一体顶壳上做双向硬插销，也严禁用细长跨轴悬臂连杆连接不同装配方向的部件（参考仓库 EXO-01：头盔垂直 -Z 套入且后裙开 Φ5.05 mm 过孔，左右侧甲水平 ±X 插入 3 销并通过第 3 销串锁头盔，前下巴 U 框从正面 +Y 扣入，双脚甲平底直插底座 4 乐高孔）。',
+    `- 内腔配合公差：单边 ${s.clearanceMm} mm（圆角切刀 ≤ R2.0 避免边角顶撞 MainBody），外壳壁厚 ${s.wallThicknessMm} mm；免拆机直套，优先利用机身 6 孔与底座 4 孔机械定位。`,
+    '- 单向装配运动学（核心）：每个分体零件只允许单一清晰直插路径，零件之间预留 ≥ 0.55 mm 间隙；参考仓库 EXO-01 v4：头盔垂直 -Z 套入且侧檐严控 Z≥+21.6 避让肩甲，后侧内缩平耳开 Φ5.35 mm 过孔，左右侧甲一体化肩甲穹顶内藏全部 3 枚插销并退让 0.60 mm 隐藏头盔锁耳，前下巴 U 框从正面 +Y 扣入，双脚甲平底直插底座 4 乐高孔自锁。',
     `- 正面避让：不得遮挡 2.0 寸 IPS 触控屏（${K151_SPECS.screenOpeningMm.width}×${K151_SPECS.screenOpeningMm.height} mm）以及屏幕下方的 GC0308 摄像头、双麦克风与光感传感器。`,
     s.keepSideIo
       ? '- 屏幕侧边接口（核心）：前段 15mm（CoreS3 主机段）左右侧必须做大通道退让——正对屏幕左侧完整避让电源键、USB-C 插头空间与 PIN / 扩展口，右侧完整避让 M5 扬声器声孔。'
       : '- 屏幕侧边接口：若局部包覆前段侧面，须确保电源键、USB-C 线材插拔与 PIN 口不受阻。',
     s.keepTopTouch
-      ? '- 顶部触控板：必须对中心 32mm 触控区完全开窗（或遮盖厚度严格 ≤ 1.4mm），确保摸头交互灵敏。'
+      ? '- 顶部触控板：必须对中心 32 mm 触控区完全开窗（或遮盖厚度严格 ≤ 1.4 mm），确保摸头交互灵敏。'
       : '- 顶部触控板：如做封闭顶盖，请控制顶壁 ≤ 1.4mm 并提醒用户实机测试电容触控灵敏度。',
     s.keepBackGrove
       ? '- 敞开后背与底部：建议后背敞开（减重、不干涉 Y 轴俯仰并保留背面双 Grove 与底座后侧 USB-C）；底部中心敞开，确保 Y 轴舵机 5~85° 俯仰运动不与底座干涉。'
@@ -80,7 +80,9 @@ export function makeShellDiyPrompt(input = {}) {
     '',
     '【建模、水密校验与拓竹摆盘交付要求】',
     '- 建模实现：可参考本仓库 `scripts/blender/build_exo01_blender.py`（Blender 5.x `bpy` 实体建模）与 `scripts/pack-blender-3mf.mjs`，或扩展 `src/shell-geometry.js` 参数化代码，也可使用 OpenSCAD / CadQuery。',
-    '- 实体水密铁律：每个可打印分体必须做真正的实体布尔并集（如 Blender `MANIFOLD` 布尔并集 + 清理退化边 + 重算朝外法线），严禁仅用 `join` 堆叠穿插网格；导出前核验每件 `非流形边 = 0`、`开放边 = 0`、`独立壳体 = 1`（无浮空小块）。',
+    '- 实体水密与真实官方 STL 装配校验铁律：',
+    '  * 每个可打印分体必须做真正的实体布尔并集（如 Blender `MANIFOLD` 布尔并集 + 清理退化边 + 重算朝外法线），严禁仅用 `join` 堆叠穿插网格；导出前核验每件 `非流形边 = 0`、`开放边 = 0`、`独立壳体 = 1`（无浮空小块）。',
+    '  * 必须将官方 `StackChan-MainBody.stl`、`StackChan-Base.stl`、`StackChan-BaseCover.stl` 导入建模环境做 **3D 网格碰撞检测（BVH / 布尔交集）** 与 **沿拆装轴线的扫掠干涉检查**：所有外壳分体两两之间 = `0` 碰撞、插入路径全程 = `0` 碰撞、非卡扣本体与官方机身/底座 = `0` 碰撞，并渲染横/纵剖面图核验插销卡扣与孔位对齐。',
     '- 拓竹 Bambu Studio 摆盘、分盘与支撑方案：',
     '  * 默认面向 Bambu Lab P1S / X1 / A1（`256×256 mm` 热床居中排布），单盘总占地尽量控制在 `180×180 mm` 内以向下兼容 A1 mini；所有零件按最优朝向平贴 `Z = 0`、件间净距 ≥ 12 mm；乐高插销优先沿 XY 水平走线或平底垂直生长以防层间断裂。',
     '  * 单色打印优先合并为单盘 `.3mf` 并内嵌完整打印参数（默认 P1S 0.4 mm 喷嘴、0.20 mm 层高、3 层壁厚、15% Gyroid 填充）及逐件支撑/Brim 覆盖（平底脚甲免支撑，悬空件启用有机树状自动支撑）。',

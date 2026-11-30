@@ -184,11 +184,12 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
 
   // Verified official StackChan-MainBody.stl & StackChan-Base.stl LEGO hole specs
   assert.deepEqual(K151_SPECS.legoHolesMm.fromBackList, [11.8, 19.8, 27.8]);
-  assert.equal(K151_SPECS.legoHolesMm.diameter, 4.8);
+  assert.equal(K151_SPECS.legoHolesMm.diameter, 4.85);
   assert.equal(K151_SPECS.legoHolesMm.countersinkDiameter, 6.1);
   assert.deepEqual(K151_SPECS.baseLegoHolesMm.xOffsets, [-16.0, 16.0]);
   assert.deepEqual(K151_SPECS.baseLegoHolesMm.zOffsets, [-24.0, 24.0]);
   assert.equal(K151_SPECS.baseLegoHolesMm.diameter, 4.85);
+  assert.equal(K151_SPECS.baseLegoHolesMm.countersinkDiameter, 6.2);
 });
 
 test('analyzeMeshTopology detects watertight solids, open holes, and floating islands', () => {
@@ -230,6 +231,7 @@ test('validateUploadedShell distinguishes 180x180 bed layouts from single assemb
   assert.equal(bedReport.topology.nonManifoldEdges, 0);
   assert.equal(bedReport.topology.openEdges, 0);
   assert.equal(bedReport.topology.floatingIslands, 0);
+  assert.equal(bedReport.checks.find(c => c.id === 'bed-gap')?.status, 'pass');
   monoParts.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
 
   const { geometry } = buildShellGeometry({ preset: 'owl-crest' });

@@ -25,7 +25,10 @@ export const K151_SPECS = Object.freeze({
   baseLegoHolesMm: Object.freeze({
     count: 4,
     diameter: 4.85,
-    pinDiameter: 4.65,
+    countersinkDiameter: 6.2,
+    countersinkDepth: 1.0,
+    pinDiameter: 4.78,
+    pinSnapDiameter: 5.24,
     depth: 8.0,
     xOffsets: Object.freeze([-16.0, 16.0]),
     zOffsets: Object.freeze([-24.0, 24.0]),
@@ -55,14 +58,16 @@ export const K151_SPECS = Object.freeze({
     clearYMax: 14.0,
   }),
   // Verified directly from official StackChan-MainBody.stl (54 x 46.7 x 54 mm):
-  // 3 symmetric LEGO Technic bores per side, Ø4.80mm inner bore, Ø6.10mm outer countersink,
-  // 4.4mm bore depth, 10.00mm below top edge, 8.00mm pitch at 11.80 / 19.80 / 27.80 mm from rear wall.
+  // 3 symmetric LEGO Technic through-bores per side, Ø6.10mm x 1.0mm outer countersink + Ø4.85mm x 6.0mm bore
+  // (7.0mm total wall depth, completely above internal ServoBody Z<=+4.2), 10.00mm below top edge, 8.00mm pitch.
   legoHolesMm: Object.freeze({
     countPerSide: 3,
-    diameter: 4.8,
+    diameter: 4.85,
     countersinkDiameter: 6.1,
-    boreDepth: 4.4,
-    pinDiameter: 4.65,
+    countersinkDepth: 1.0,
+    boreDepth: 7.0,
+    pinDiameter: 4.78,
+    pinSnapDiameter: 5.08,
     fromTop: 10.0,
     fromBack: 11.8,
     fromBackList: Object.freeze([11.8, 19.8, 27.8]),

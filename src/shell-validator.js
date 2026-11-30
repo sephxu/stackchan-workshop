@@ -504,6 +504,31 @@ export function validateUploadedShell(parts) {
     const fitsP1S = totalBox.min.x >= -0.5 && totalBox.min.y >= -0.5 && totalBox.max.x <= 256.5 && totalBox.max.y <= 256.5;
     const fitsA1MiniFootprint = spanX <= 178 && spanY <= 178;
     const fitsStandard = spanX <= 256 && spanY <= 256;
+
+    // Pairwise XY clearance check between modules on the build plate (catches overlapping or cramped parts!)
+    const modBoxes = [];
+    for (const [mKey, list] of moduleGroups.entries()) {
+      const mb = new THREE.Box3();
+      for (const p of list) mb.union(p.geometry.boundingBox);
+      modBoxes.push({ name: mKey, box: mb });
+    }
+    let minGapMm = Infinity;
+    let closestPair = '';
+    for (let i = 0; i < modBoxes.length; i++) {
+      for (let j = i + 1; j < modBoxes.length; j++) {
+        const b1 = modBoxes[i].box;
+        const b2 = modBoxes[j].box;
+        const dx = Math.max(0, b1.min.x - b2.max.x, b2.min.x - b1.max.x);
+        const dy = Math.max(0, b1.min.y - b2.max.y, b2.min.y - b1.max.y);
+        const g = Math.hypot(dx, dy);
+        if (g < minGapMm) {
+          minGapMm = g;
+          closestPair = `${modBoxes[i].name} 与 ${modBoxes[j].name}`;
+        }
+      }
+    }
+    const minGapRounded = Number.isFinite(minGapMm) ? Number(minGapMm.toFixed(1)) : 0;
+
     checks.push({
       id: 'bed-fit',
       status: (fitsP1S || fitsStandard) ? 'pass' : 'fail',
@@ -514,6 +539,18 @@ export function validateUploadedShell(parts) {
             : `识别为 ${moduleCount} 件热床摆盘文件（占地 ${spanX} × ${spanY} × ${spanZ} mm），适配 P1S / X1 / A1（256×256）热床。`)
         : `摆盘占地 ${spanX} × ${spanY} mm 超出 256×256 常规热床，建议分盘。`,
     });
+    if (modBoxes.length >= 2) {
+      checks.push({
+        id: 'bed-gap',
+        status: minGapMm <= 0.1 ? 'fail' : minGapMm < 4.0 ? 'warn' : 'pass',
+        label: '热床件间防碰撞净距',
+        detail: minGapMm <= 0.1
+          ? `检测到热床零件重叠碰撞（${closestPair}），请拉开摆盘间距。`
+          : minGapMm < 4.0
+            ? `最小件间距仅 ${minGapRounded} mm（${closestPair}），开启 Brim 时可能粘连，建议 ≥ 10 mm。`
+            : `热床最小件间净距 ${minGapRounded} mm，留足 Brim 与树状支撑生长空间。`,
+      });
+    }
     checks.push({
       id: 'bed-z0',
       status: Math.abs(totalBox.min.z) < 0.25 ? 'pass' : 'warn',
