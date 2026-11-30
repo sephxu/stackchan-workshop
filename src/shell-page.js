@@ -4,7 +4,6 @@ import {
   SHELL_PRESETS,
   buildReferenceK151Group,
   buildShellAssembly,
-  mergeGeometries,
   normalizeShellConfig,
 } from './shell-geometry.js';
 import {
@@ -18,7 +17,7 @@ import {
   loadBlenderExo01,
   loadBlenderExo01MonoStl,
 } from './shell-assets.js';
-import { validateShellGeometry } from './shell-validator.js';
+import { validateShellGeometry, validateUploadedShell } from './shell-validator.js';
 import {
   SHELL_DIY_DEFAULTS,
   SHELL_DIY_SOURCES,
@@ -28,11 +27,11 @@ import {
 const $ = id => document.getElementById(id);
 
 const state = {
-  config: normalizeShellConfig({ preset: 'cat-slipon' }),
+  config: normalizeShellConfig({ preset: 'exo-01' }),
   viewMode: 'assembled', // 'assembled' | 'exploded' | 'xray' | 'plate'
   activePlate: 1, // 1 | 2
   printMode: 'multicolor', // 'multicolor' | 'monochrome'
-  uploaded: null, // { name, parts, validationGeometry }
+  uploaded: null, // { name, parts, plateParts, report }
   currentAssembly: null,
   currentReport: null,
   blenderAsset: null,
@@ -149,7 +148,11 @@ function disposeAssembly(assembly) {
 function disposeUploaded(uploaded) {
   if (!uploaded) return;
   uploaded.parts?.forEach(p => p.geometry?.dispose());
-  uploaded.validationGeometry?.dispose();
+  if (uploaded.plateParts) {
+    for (const list of Object.values(uploaded.plateParts)) {
+      list?.forEach(p => p.geometry?.dispose());
+    }
+  }
 }
 
 function isBlenderExo01Active() {
@@ -190,30 +193,32 @@ function syncFormFromConfig() {
   }
 
   const exo = isBlenderExo01Active();
+  const hasUpload = Boolean(state.uploaded);
+  $('exo-info-panel').hidden = !exo;
+  $('upload-info-panel').hidden = !hasUpload;
+  $('parametric-controls').hidden = exo || hasUpload;
+
   const isTwoPlateMulti = exo && state.printMode === 'multicolor';
   $('download-plate1').hidden = !isTwoPlateMulti;
   $('download-plate2').hidden = !isTwoPlateMulti;
-  const dlLabel = $('download-3mf-label');
-  if (dlLabel) {
-    if (exo) {
-      dlLabel.textContent = state.printMode === 'monochrome' ? '导出单色一盘 .3mf' : '导出多色 .3mf';
-    } else {
-      dlLabel.textContent = '导出 .3mf';
-    }
-  }
+  const dlText = exo
+    ? (state.printMode === 'monochrome' ? '导出单色一盘 .3mf' : '导出多色 .3mf')
+    : '导出 .3mf';
+  if ($('download-3mf-label')) $('download-3mf-label').textContent = dlText;
+  if ($('sidebar-download-label')) $('sidebar-download-label').textContent = dlText;
+  if ($('sidebar-plate-row')) $('sidebar-plate-row').hidden = !isTwoPlateMulti;
 
-  const locked = Boolean(state.uploaded);
   for (const id of [
     'shell-accessory', 'shell-wall', 'shell-clearance', 'shell-radius', 'shell-acc-height',
     'opt-top-touch', 'opt-side-io', 'opt-back-grove', 'opt-lego-pins', 'opt-visor-brim',
   ]) {
-    $(id).disabled = locked;
+    $(id).disabled = hasUpload;
   }
 }
 
 function updatePrompt() {
   const prompt = makeShellDiyPrompt({
-    preset: SHELL_PRESETS[state.config.preset] ? state.config.preset : 'cat-slipon',
+    preset: SHELL_PRESETS[state.config.preset] ? state.config.preset : 'exo-01',
     idea: $('shell-idea').value,
     wallThicknessMm: state.config.wallThicknessMm,
     clearanceMm: state.config.clearanceMm,
@@ -240,7 +245,9 @@ function renderReport(report) {
   }
 
   $('hud-dims').textContent = `${report.boundsMm.x} × ${report.boundsMm.y} × ${report.boundsMm.z} mm`;
-  $('hud-weight').textContent = `头部负载约 ${report.estimatedWeightG} g`;
+  $('hud-weight').textContent = report.kind === 'bed-layout'
+    ? `整盘用料约 ${report.estimatedWeightG} g`
+    : `头部负载约 ${report.estimatedWeightG} g`;
 
   const list = $('shell-check-list');
   list.replaceChildren();
@@ -258,14 +265,18 @@ function renderReport(report) {
 
 function renderPrintPlan(asset) {
   const panel = $('shell-print-plan');
+  const checksPanel = $('shell-checks-panel');
   const list = $('shell-print-list');
-  if (!asset?.platesMeta?.length) {
+  const showPrintPlan = state.viewMode === 'plate' && Boolean(asset?.platesMeta?.length);
+  if (!showPrintPlan) {
     panel.hidden = true;
+    checksPanel.hidden = false;
     list.replaceChildren();
     return;
   }
 
   panel.hidden = false;
+  checksPanel.hidden = true;
   const isSinglePlate = asset.platesMeta.length === 1;
   const activePlateInfo = isSinglePlate
     ? asset.platesMeta[0]
@@ -514,16 +525,19 @@ async function rebuildScene() {
 
   if (state.uploaded) {
     const clonedParts = state.uploaded.parts.map(p => ({ ...p, geometry: p.geometry.clone() }));
-    const report = validateShellGeometry(state.uploaded.validationGeometry, {
-      orientation: 'back-down',
-      checkSideIoGeometry: false,
-    });
-    state.currentAssembly = { parts: clonedParts };
+    const clonedPlateParts = state.uploaded.plateParts
+      ? { 1: state.uploaded.plateParts[1].map(p => ({ ...p, geometry: p.geometry.clone() })) }
+      : null;
+    const report = state.uploaded.report;
+    state.currentAssembly = { parts: clonedParts, plateParts: clonedPlateParts };
     mountSceneParts({
       parts: clonedParts,
+      plateParts: clonedPlateParts,
       report,
       title: state.uploaded.name,
-      specNote: '已导入外部模型 · 可切换多色/单色视图、干涉透视与摆盘检查',
+      specNote: report.kind === 'bed-layout'
+        ? `已导入 ${report.moduleCount} 件热床摆盘模型 · 水密与 180×180 热床边界已体检`
+        : '已导入外部模型 · 水密、接口避让与 LEGO 定位孔已估算体检，可切至干涉透视复核',
     });
     return;
   }
@@ -612,6 +626,13 @@ for (const btn of document.querySelectorAll('#print-mode-switch button')) {
 }
 
 $('shell-reset-camera').addEventListener('click', resetCamera);
+$('quick-exploded')?.addEventListener('click', () => setViewMode('exploded'));
+$('quick-plate')?.addEventListener('click', () => setViewMode('plate'));
+$('quick-upload-xray')?.addEventListener('click', () => setViewMode('xray'));
+$('quick-upload-plate')?.addEventListener('click', () => setViewMode('plate'));
+$('sidebar-download-3mf')?.addEventListener('click', () => $('download-3mf')?.click());
+$('sidebar-download-p1')?.addEventListener('click', () => $('download-plate1')?.click());
+$('sidebar-download-p2')?.addEventListener('click', () => $('download-plate2')?.click());
 
 for (const btn of document.querySelectorAll('#preset-switch button')) {
   btn.addEventListener('click', () => {
@@ -682,6 +703,8 @@ $('shell-file-input').addEventListener('change', async event => {
       throw new Error('仅支持 .stl 或 .3mf 三维模型文件。');
     }
 
+    const report = validateUploadedShell(rawParts);
+
     const box = new THREE.Box3();
     for (const p of rawParts) {
       p.geometry.computeBoundingBox();
@@ -695,18 +718,46 @@ $('shell-file-input').addEventListener('change', async event => {
       return { ...p, group: /boot/i.test(p.name) ? 'boots' : 'head', explode: [0, 0, 0], geometry: g };
     });
 
-    const headOnly = rawParts.filter(p => !/boot/i.test(p.name));
-    const valSource = headOnly.length > 0 ? headOnly : rawParts;
-    const validationGeometry = mergeGeometries(valSource.map(p => p.geometry));
+    let plateParts = null;
+    if (report.kind === 'bed-layout') {
+      const fits180 = box.min.x >= -0.5 && box.min.y >= -0.5 && box.max.x <= 180.5 && box.max.y <= 180.5;
+      const bedCx = fits180 ? 90 : center.x;
+      const bedCy = fits180 ? 90 : center.y;
+      const minZ = Math.abs(box.min.z) < 0.25 ? 0 : box.min.z;
+      plateParts = {
+        1: rawParts.map(p => {
+          const g = p.geometry.clone();
+          g.translate(-bedCx, -bedCy, -minZ);
+          g.rotateX(-Math.PI / 2);
+          g.computeVertexNormals();
+          return { ...p, geometry: g, bedPos: [90, 90], sizeMm: [30, 30, 30], support: { enable: false }, brim: { width: 0 } };
+        }),
+      };
+    }
+
     rawParts.forEach(p => {
       p.geometry.dispose();
       p.localGeometry?.dispose();
     });
 
     disposeUploaded(state.uploaded);
-    state.uploaded = { name: file.name, parts: centeredParts, validationGeometry };
+    state.uploaded = { name: file.name, parts: centeredParts, plateParts, report };
+    const topo = report.topology;
+    const summaryEl = $('upload-summary');
+    if (summaryEl) {
+      const kindLabel = report.kind === 'bed-layout'
+        ? `${report.moduleCount} 件热床摆盘`
+        : '单件模型';
+      summaryEl.textContent = `${kindLabel}（${report.boundsMm.x}×${report.boundsMm.y}×${report.boundsMm.z} mm）· ${topo.nonManifoldEdges} 非流形边 / ${topo.openEdges} 开放边 / ${topo.floatingIslands} 浮空 · 约 ${report.estimatedWeightG} g`;
+    }
     syncFormFromConfig();
-    rebuildScene();
+    if (report.kind === 'bed-layout') {
+      setViewMode('plate');
+    } else if (state.viewMode === 'plate') {
+      setViewMode('assembled');
+    } else {
+      rebuildScene();
+    }
   } catch (error) {
     $('shell-upload-error').textContent = error.message || '模型解析失败。';
     $('shell-upload-error').hidden = false;
@@ -716,9 +767,13 @@ $('shell-file-input').addEventListener('change', async event => {
 $('shell-clear-upload').addEventListener('click', () => {
   disposeUploaded(state.uploaded);
   state.uploaded = null;
-  state.config = normalizeShellConfig({ preset: 'cat-slipon' });
+  state.config = normalizeShellConfig({ preset: 'exo-01' });
   syncFormFromConfig();
-  rebuildScene();
+  if (state.viewMode !== 'assembled') {
+    setViewMode('assembled');
+  } else {
+    rebuildScene();
+  }
 });
 
 function triggerDownload(bytes, filename, mime) {

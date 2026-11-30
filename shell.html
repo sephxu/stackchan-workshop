@@ -30,8 +30,8 @@
       <h1>给小家伙，套层新装。</h1>
       <div class="role-actions">
         <nav class="character-switch" id="preset-switch" aria-label="切换套壳预设">
-          <button type="button" data-preset="cat-slipon" class="active" aria-pressed="true">猫耳套壳</button>
-          <button type="button" data-preset="exo-01" aria-pressed="false">EXO-01 机甲</button>
+          <button type="button" data-preset="exo-01" class="active" aria-pressed="true">EXO-01 机甲</button>
+          <button type="button" data-preset="cat-slipon" aria-pressed="false">猫耳套壳</button>
           <button type="button" data-preset="owl-crest" aria-pressed="false">略懂鸮羽冠</button>
           <button type="button" data-preset="retro-tv" aria-pressed="false">复古小电视</button>
           <button type="button" data-preset="bear-headphones" aria-pressed="false">圆耳耳机壳</button>
@@ -50,7 +50,7 @@
         <section class="preview-panel" aria-label="外壳三维预览">
           <div class="preview-header">
             <div class="preview-name">
-              <strong id="shell-title">猫耳套壳</strong>
+              <strong id="shell-title">EXO-01 机甲外骨骼</strong>
               <span id="shell-status-badge" class="runtime-badge" data-status="ready"><i></i><span id="shell-status-text">校验通过</span></span>
             </div>
             <div class="view-tabs" aria-label="预览视角">
@@ -67,12 +67,12 @@
               <button type="button" id="plate-btn-2" data-plate="2" aria-pressed="false">第 2 盘 · 双脚 2 件</button>
             </div>
             <div class="shell-hud" id="shell-hud" aria-live="polite">
-              <span id="hud-dims">58.8 × 74.5 × 63.9 mm</span>
-              <span id="hud-weight">约 24.0 g</span>
+              <span id="hud-dims">84.48 × 76.43 × 61.8 mm</span>
+              <span id="hud-weight">头部负载约 37.6 g</span>
             </div>
           </div>
           <div class="preview-footer">
-            <span class="shell-spec-note" id="shell-spec-note">原生壳叠加套壳 · 正对屏幕左侧标红/银/绿为电源键、USB-C 与 PIN 口</span>
+            <span class="shell-spec-note" id="shell-spec-note">Blender 实模 · 3 色 18 件分 2 盘（AMS/分色）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插</span>
             <div class="footer-actions">
               <button type="button" id="shell-clear-upload" hidden>移除导入</button>
               <button type="button" id="shell-reset-camera">重置视角 ↺</button>
@@ -88,10 +88,10 @@
           <ul class="shell-check-list" id="shell-print-list"></ul>
         </section>
 
-        <section class="shell-checks-panel" aria-label="结构与避让校验">
+        <section class="shell-checks-panel" id="shell-checks-panel" aria-label="结构与避让校验">
           <div class="shell-checks-head">
             <h2>结构与避让校验</h2>
-            <span>导出后直接导入拓竹 Bambu Studio 打印</span>
+            <span>导出后可直接导入 Bambu Studio 切片</span>
           </div>
           <ul class="shell-check-list" id="shell-check-list"></ul>
         </section>
@@ -99,35 +99,6 @@
 
       <aside class="control-panel shell-controls">
         <form id="shell-form" class="shell-form">
-          <div class="field">
-            <label for="shell-accessory">外观造型</label>
-            <select id="shell-accessory" name="accessory">
-              <option value="exo-01">EXO-01 机甲外骨骼（头盔+肩甲+双拳）</option>
-              <option value="cat-ears">猫耳（双层耳廓）</option>
-              <option value="owl-crest">略懂鸮羽冠</option>
-              <option value="retro-tv">复古电视双天线</option>
-              <option value="bear-headphones">圆耳 + 后侧耳机罩</option>
-              <option value="none">极简圆角基础壳</option>
-            </select>
-          </div>
-          <div class="range-grid">
-            <div class="field">
-              <label for="shell-wall">壁厚 <output id="out-wall">2.0 mm</output></label>
-              <input type="range" id="shell-wall" min="1.6" max="3.2" step="0.2" value="2.0">
-            </div>
-            <div class="field">
-              <label for="shell-clearance">配合间隙 <output id="out-clearance">0.40 mm</output></label>
-              <input type="range" id="shell-clearance" min="0.2" max="0.65" step="0.05" value="0.4">
-            </div>
-            <div class="field">
-              <label for="shell-radius">外圆角 <output id="out-radius">5.5 mm</output></label>
-              <input type="range" id="shell-radius" min="3.0" max="7.5" step="0.5" value="5.5">
-            </div>
-            <div class="field">
-              <label for="shell-acc-height">头饰高度 <output id="out-acc-height">16.5 mm</output></label>
-              <input type="range" id="shell-acc-height" min="8" max="24" step="0.5" value="16.5">
-            </div>
-          </div>
           <div class="field">
             <label>打印版本</label>
             <div class="view-tabs print-mode-tabs" id="print-mode-switch" role="group" aria-label="打印配色版本">
@@ -142,13 +113,80 @@
             <button type="button" class="swatch" data-color="#343942" style="background:#343942" aria-label="炭黑"></button>
             <button type="button" class="swatch" data-color="#e5dcd1" style="background:#e5dcd1" aria-label="暖沙色"></button>
           </div>
-          <div class="shell-toggles">
-            <label><input type="checkbox" id="opt-side-io" checked>前段侧边退让（电源键 / C口 / PIN口 / 扬声）</label>
-            <label><input type="checkbox" id="opt-top-touch" checked>顶部 32mm 触控开窗</label>
-            <label><input type="checkbox" id="opt-back-grove" checked>敞开后背（免干涉更轻、保留 Grove）</label>
-            <label><input type="checkbox" id="opt-lego-pins" checked>后段两侧 LEGO 孔定位销</label>
-            <label><input type="checkbox" id="opt-visor-brim">额前眉檐</label>
+
+          <div id="exo-info-panel" class="sidebar-card">
+            <div class="sidebar-card-title">免胶单向装配（4 步）</div>
+            <ol class="assembly-steps">
+              <li><strong>头盔 ↓</strong><span>垂直套入，后裙过孔对齐第 3 乐高孔</span></li>
+              <li><strong>左右侧甲 →←</strong><span>横插 3 枚乐高销，第 3 销串锁头盔</span></li>
+              <li><strong>前下巴 U 框 →</strong><span>正面水平扣入，避让摄像头与左侧 IO</span></li>
+              <li><strong>双脚甲 ↑</strong><span>底座垂直压入 4 枚竖向乐高销</span></li>
+            </ol>
+            <div class="quick-view-row">
+              <button type="button" id="quick-exploded" class="secondary-pill">看爆炸拆解</button>
+              <button type="button" id="quick-plate" class="secondary-pill">看热床摆盘</button>
+            </div>
           </div>
+
+          <div id="upload-info-panel" class="sidebar-card" hidden>
+            <div class="sidebar-card-title">外部模型体检</div>
+            <p id="upload-summary" class="upload-summary"></p>
+            <div class="quick-view-row">
+              <button type="button" id="quick-upload-xray" class="secondary-pill">干涉透视</button>
+              <button type="button" id="quick-upload-plate" class="secondary-pill">热床摆盘</button>
+            </div>
+          </div>
+
+          <div id="parametric-controls" hidden>
+            <div class="field">
+              <label for="shell-accessory">外观造型</label>
+              <select id="shell-accessory" name="accessory">
+                <option value="exo-01">EXO-01 机甲外骨骼（参数化）</option>
+                <option value="cat-ears">猫耳（双层耳廓）</option>
+                <option value="owl-crest">略懂鸮羽冠</option>
+                <option value="retro-tv">复古电视双天线</option>
+                <option value="bear-headphones">圆耳 + 后侧耳机罩</option>
+                <option value="none">极简圆角基础壳</option>
+              </select>
+            </div>
+            <div class="range-grid">
+              <div class="field">
+                <label for="shell-wall">壁厚 <output id="out-wall">2.0 mm</output></label>
+                <input type="range" id="shell-wall" min="1.6" max="3.2" step="0.2" value="2.0">
+              </div>
+              <div class="field">
+                <label for="shell-clearance">配合间隙 <output id="out-clearance">0.40 mm</output></label>
+                <input type="range" id="shell-clearance" min="0.2" max="0.65" step="0.05" value="0.4">
+              </div>
+              <div class="field">
+                <label for="shell-radius">外圆角 <output id="out-radius">5.5 mm</output></label>
+                <input type="range" id="shell-radius" min="3.0" max="7.5" step="0.5" value="5.5">
+              </div>
+              <div class="field">
+                <label for="shell-acc-height">头饰高度 <output id="out-acc-height">16.5 mm</output></label>
+                <input type="range" id="shell-acc-height" min="8" max="24" step="0.5" value="16.5">
+              </div>
+            </div>
+            <div class="shell-toggles">
+              <label><input type="checkbox" id="opt-side-io" checked>前段侧边退让（电源键 / C口 / PIN口 / 扬声）</label>
+              <label><input type="checkbox" id="opt-top-touch" checked>顶部 32mm 触控开窗</label>
+              <label><input type="checkbox" id="opt-back-grove" checked>敞开后背（免干涉更轻、保留 Grove）</label>
+              <label><input type="checkbox" id="opt-lego-pins" checked>后段两侧 LEGO 孔定位销</label>
+              <label><input type="checkbox" id="opt-visor-brim">额前眉檐</label>
+            </div>
+          </div>
+
+          <div class="sidebar-actions" id="sidebar-actions">
+            <button type="button" id="sidebar-download-3mf" class="primary download sidebar-primary">
+              <span id="sidebar-download-label">导出多色 .3mf</span>
+              <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>
+            </button>
+            <div class="sidebar-plate-row" id="sidebar-plate-row">
+              <button type="button" id="sidebar-download-p1" class="secondary-pill">第 1 盘 .3mf</button>
+              <button type="button" id="sidebar-download-p2" class="secondary-pill">第 2 盘 .3mf</button>
+            </div>
+          </div>
+
           <p id="shell-upload-error" class="form-error" role="alert" hidden></p>
         </form>
       </aside>
@@ -157,11 +195,11 @@
     <section class="takeaway" id="takeaway">
       <h2>带走你的套壳模型。</h2>
       <div class="download-actions">
-        <a id="open-in-studio" class="source-link" href="./?view=3d&shell=cat-slipon">在创作台 3D 联动预览</a>
-        <button type="button" id="download-plate1" class="secondary" hidden>第 1 盘 .3mf</button>
-        <button type="button" id="download-plate2" class="secondary" hidden>第 2 盘 .3mf</button>
+        <a id="open-in-studio" class="source-link" href="./?view=3d&shell=exo-01">在创作台 3D 联动预览</a>
+        <button type="button" id="download-plate1" class="secondary">第 1 盘 .3mf</button>
+        <button type="button" id="download-plate2" class="secondary">第 2 盘 .3mf</button>
         <button type="button" id="download-stl" class="secondary">下载 .stl</button>
-        <button type="button" id="download-3mf" class="primary download"><span id="download-3mf-label">导出 .3mf</span><svg class="icon" aria-hidden="true"><use href="#download"></use></svg></button>
+        <button type="button" id="download-3mf" class="primary download"><span id="download-3mf-label">导出多色 .3mf</span><svg class="icon" aria-hidden="true"><use href="#download"></use></svg></button>
       </div>
     </section>
 

@@ -5,7 +5,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { buildShellGeometry, mergeGeometries, SHELL_PRESETS } from '../src/shell-geometry.js';
 import { exportBambu3MF, exportBinarySTL, parse3MF, parse3MFParts, parseSTL } from '../src/shell-codec.js';
-import { validateShellGeometry } from '../src/shell-validator.js';
+import { analyzeMeshTopology, validateShellGeometry, validateUploadedShell } from '../src/shell-validator.js';
 import { makeShellDiyPrompt } from '../src/shell-diy-guide.js';
 import { K151_SPECS } from '../src/shell-spec.js';
 
@@ -84,6 +84,10 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
   for (const needle of [
     'https://docs.m5stack.com/zh_CN/StackChan',
     'Model_Size.pdf',
+    '第一角投影',
+    'StackChan-MainBody.stl',
+    'StackChan-Base.stl',
+    'StackChan-BaseCover.stl',
     '原生壳叠加套壳',
     '电源键、USB-C 插头空间与 PIN',
     '32 mm',
@@ -181,4 +185,57 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
   assert.deepEqual(K151_SPECS.baseLegoHolesMm.xOffsets, [-16.0, 16.0]);
   assert.deepEqual(K151_SPECS.baseLegoHolesMm.zOffsets, [-24.0, 24.0]);
   assert.equal(K151_SPECS.baseLegoHolesMm.diameter, 4.85);
+});
+
+test('analyzeMeshTopology detects watertight solids, open holes, and floating islands', () => {
+  const box = new THREE.BoxGeometry(20, 20, 20);
+  const clean = analyzeMeshTopology(box);
+  assert.equal(clean.nonManifoldEdges, 0);
+  assert.equal(clean.openEdges, 0);
+  assert.equal(clean.shellCount, 1);
+  assert.equal(clean.floatingIslands, 0);
+
+  // Remove 1 triangle to create 3 open edges
+  const nonIdx = box.toNonIndexed();
+  const arr = nonIdx.getAttribute('position').array;
+  const openGeo = new THREE.BufferGeometry();
+  openGeo.setAttribute('position', new THREE.BufferAttribute(arr.slice(0, arr.length - 9), 3));
+  const openTopo = analyzeMeshTopology(openGeo);
+  assert.ok(openTopo.openEdges >= 3, `expected >=3 open edges, got ${openTopo.openEdges}`);
+
+  // Two disconnected boxes, one floating 25mm above the other
+  const low = new THREE.BoxGeometry(10, 10, 10);
+  const high = new THREE.BoxGeometry(10, 10, 10);
+  high.translate(0, 0, 25);
+  const merged = mergeGeometries([low, high]);
+  const floatTopo = analyzeMeshTopology(merged);
+  assert.equal(floatTopo.shellCount, 2);
+  assert.equal(floatTopo.floatingIslands, 1);
+
+  for (const g of [box, nonIdx, openGeo, low, high, merged]) g.dispose();
+});
+
+test('validateUploadedShell distinguishes 180x180 bed layouts from single assembled shells', async () => {
+  const dir = resolve(process.cwd(), 'public/downloads/shells');
+  const monoBytes = readFileSync(resolve(dir, 'stackchan-k151-exo01-monochrome.3mf'));
+  const monoParts = await parse3MFParts(monoBytes);
+  const bedReport = validateUploadedShell(monoParts);
+  assert.equal(bedReport.kind, 'bed-layout');
+  assert.equal(bedReport.status, 'pass', JSON.stringify(bedReport.checks));
+  assert.equal(bedReport.moduleCount, 6);
+  assert.equal(bedReport.topology.nonManifoldEdges, 0);
+  assert.equal(bedReport.topology.openEdges, 0);
+  assert.equal(bedReport.topology.floatingIslands, 0);
+  monoParts.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
+
+  const { geometry } = buildShellGeometry({ preset: 'owl-crest' });
+  const owlBytes = exportBambu3MF(geometry, { name: 'owl-crest', mode: 'slip-on' });
+  const owlParts = await parse3MFParts(owlBytes);
+  const singleReport = validateUploadedShell(owlParts);
+  assert.equal(singleReport.kind, 'assembled');
+  assert.equal(singleReport.status, 'pass', JSON.stringify(singleReport.checks));
+  assert.ok(singleReport.checks.some(c => c.id === 'keepout-scan'));
+  assert.ok(singleReport.checks.some(c => c.id === 'lego-check'));
+  geometry.dispose();
+  owlParts.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
 });

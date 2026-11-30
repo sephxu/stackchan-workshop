@@ -2,6 +2,17 @@
 
 参考 M5Stack 官方 [StackChan (K151) 文档](https://docs.m5stack.com/zh_CN/StackChan)、[Model_Size.pdf](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/Model_Size.pdf) 与 [M5_Hardware K151 Structures](https://github.com/m5stack/M5_Hardware/tree/master/Products/K151_StackChan/Structures) 官方 STL，聚焦**免拆机在 K151 原生外壳上叠加模块化外观套壳**，支持多色/单色双版本输出、工作台 3D 实时装配/爆炸/透视/打印摆盘预览，以及开箱即切片的拓竹 Bambu Studio `.3mf` 交付。
 
+## 官方文档、尺寸图与开源 STL 文件
+
+- 官方硬件说明：[M5Stack StackChan (K151) 文档](https://docs.m5stack.com/zh_CN/StackChan)
+- 官方三视图尺寸 PDF：[Model_Size.pdf](https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/Model_Size.pdf)（**注意：该图纸为第一角投影，阅读左右视图时切勿镜像**——正对屏幕时，**左侧 `-X`** 为电源键 / USB-C / 16-PIN 扩展口，**右侧 `+X`** 为 M5 扬声器声孔）
+- 官方开源结构 STL 目录：[M5_Hardware / K151_StackChan / Structures](https://github.com/m5stack/M5_Hardware/tree/master/Products/K151_StackChan/Structures)，共 5 个结构件：
+  - [`StackChan-MainBody.stl`](https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/StackChan-MainBody.stl)：头部后段主体（54.0 × 54.0 × 46.7 mm），含顶部 32 mm 触控区及两侧各 3 枚 LEGO 兼容孔
+  - [`StackChan-Base.stl`](https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/StackChan-Base.stl)：底座主体（48.0 × 64.0 × 12.2 mm），含四角 4 枚竖向贯通 LEGO 孔
+  - [`StackChan-BaseCover.stl`](https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/StackChan-BaseCover.stl)：底座底盖（48.0 × 64.0 mm），四角内缩避让使 4 枚底座 LEGO 孔上下完全贯通
+  - [`StackChan-ServoBody.stl`](https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/StackChan-ServoBody.stl)：舵机中框支架（仅作旋转中心与俯仰干涉参考）
+  - [`StackChan-ServoArm.stl`](https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/StackChan-ServoArm.stl)：舵机摇臂（俯仰范围约 5°~85°）
+
 ## 官方 STL 实测尺寸基准（M5Stack K151）
 
 | 部件 | 尺寸（mm） | 说明 |
