@@ -501,17 +501,18 @@ export function validateUploadedShell(parts) {
   }
 
   if (isBedLayout) {
-    const fitsA1Mini = totalBox.max.x <= 180.5 && totalBox.max.y <= 180.5 && totalBox.min.x >= -0.5 && totalBox.min.y >= -0.5;
+    const fitsP1S = totalBox.min.x >= -0.5 && totalBox.min.y >= -0.5 && totalBox.max.x <= 256.5 && totalBox.max.y <= 256.5;
+    const fitsA1MiniFootprint = spanX <= 178 && spanY <= 178;
     const fitsStandard = spanX <= 256 && spanY <= 256;
     checks.push({
       id: 'bed-fit',
-      status: fitsA1Mini ? 'pass' : fitsStandard ? 'warn' : 'fail',
+      status: (fitsP1S || fitsStandard) ? 'pass' : 'fail',
       label: '拓竹热床摆盘校验',
-      detail: fitsA1Mini
-        ? `识别为 ${moduleCount} 件热床摆盘文件（占地 ${spanX} × ${spanY} × ${spanZ} mm），完美适配 180×180（A1 mini 及以上全机型）。`
-        : fitsStandard
-          ? `识别为 ${moduleCount} 件摆盘文件（占地 ${spanX} × ${spanY} × ${spanZ} mm），超出 A1 mini 180×180，适配 A1 / P1 / X1（256×256）。`
-          : `摆盘占地 ${spanX} × ${spanY} mm 超出 256×256 常规热床，建议分盘。`,
+      detail: (fitsP1S || fitsStandard)
+        ? (fitsA1MiniFootprint
+            ? `识别为 ${moduleCount} 件热床摆盘文件（占地 ${spanX} × ${spanY} × ${spanZ} mm），完美适配 P1S / X1 / A1（256×256）并向下兼容 A1 mini（180×180）。`
+            : `识别为 ${moduleCount} 件热床摆盘文件（占地 ${spanX} × ${spanY} × ${spanZ} mm），适配 P1S / X1 / A1（256×256）热床。`)
+        : `摆盘占地 ${spanX} × ${spanY} mm 超出 256×256 常规热床，建议分盘。`,
     });
     checks.push({
       id: 'bed-z0',

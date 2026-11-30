@@ -18,11 +18,6 @@ import {
   loadBlenderExo01MonoStl,
 } from './shell-assets.js';
 import { validateShellGeometry, validateUploadedShell } from './shell-validator.js';
-import {
-  SHELL_DIY_DEFAULTS,
-  SHELL_DIY_SOURCES,
-  makeShellDiyPrompt,
-} from './shell-diy-guide.js';
 
 const $ = id => document.getElementById(id);
 
@@ -80,8 +75,8 @@ scene.add(contentGroup);
 
 function resetCamera() {
   if (state.viewMode === 'plate') {
-    camera.position.set(-18, 215, 220);
-    controls.target.set(0, 8, 6);
+    camera.position.set(-24, 270, 290);
+    controls.target.set(0, 8, 8);
   } else if (state.viewMode === 'exploded') {
     camera.position.set(-156, 76, 238);
     controls.target.set(0, -4, 0);
@@ -197,16 +192,14 @@ function syncFormFromConfig() {
   $('exo-info-panel').hidden = !exo;
   $('upload-info-panel').hidden = !hasUpload;
   $('parametric-controls').hidden = exo || hasUpload;
+  if ($('swatch-row')) $('swatch-row').hidden = exo && state.printMode === 'multicolor';
 
   const isTwoPlateMulti = exo && state.printMode === 'multicolor';
-  $('download-plate1').hidden = !isTwoPlateMulti;
-  $('download-plate2').hidden = !isTwoPlateMulti;
+  if ($('sidebar-plate-row')) $('sidebar-plate-row').hidden = !isTwoPlateMulti;
   const dlText = exo
     ? (state.printMode === 'monochrome' ? '导出单色一盘 .3mf' : '导出多色 .3mf')
     : '导出 .3mf';
   if ($('download-3mf-label')) $('download-3mf-label').textContent = dlText;
-  if ($('sidebar-download-label')) $('sidebar-download-label').textContent = dlText;
-  if ($('sidebar-plate-row')) $('sidebar-plate-row').hidden = !isTwoPlateMulti;
 
   for (const id of [
     'shell-accessory', 'shell-wall', 'shell-clearance', 'shell-radius', 'shell-acc-height',
@@ -216,18 +209,41 @@ function syncFormFromConfig() {
   }
 }
 
-function updatePrompt() {
-  const prompt = makeShellDiyPrompt({
-    preset: SHELL_PRESETS[state.config.preset] ? state.config.preset : 'exo-01',
-    idea: $('shell-idea').value,
-    wallThicknessMm: state.config.wallThicknessMm,
-    clearanceMm: state.config.clearanceMm,
-    keepTopTouch: state.config.topTouchCutout,
-    keepSideIo: state.config.sideIoCutout,
-    keepBackGrove: state.config.backGroveCutout,
-    references: $('shell-refs').value,
-  });
-  $('shell-agent-prompt').value = prompt;
+function updateDrawerSummary(report, asset) {
+  const drawer = $('shell-drawer');
+  const dot = $('drawer-dot');
+  const titleEl = $('drawer-title');
+  const metaEl = $('drawer-meta');
+  const showPrintPlan = state.viewMode === 'plate' && Boolean(asset?.platesMeta?.length);
+
+  if (showPrintPlan) {
+    dot.dataset.status = 'pass';
+    titleEl.textContent = state.printMode === 'monochrome'
+      ? 'P1S 单色一盘 6 件 · 内置逐件支撑与参数'
+      : '多色 2 盘分盘与支撑方案';
+    metaEl.textContent = 'P1S 256×256（兼容 A1 mini）· 0.20 mm 层高 · 3 层壁厚 · 15% Gyroid';
+    return;
+  }
+
+  dot.dataset.status = report.status;
+  if (report.status === 'pass') {
+    titleEl.textContent = '结构与接口避让校验通过';
+  } else if (report.status === 'warn') {
+    titleEl.textContent = '校验通过（含建议项）';
+  } else {
+    titleEl.textContent = '存在结构问题，请展开查看';
+  }
+
+  if (report.kind === 'bed-layout') {
+    const topo = report.topology || {};
+    metaEl.textContent = `${report.moduleCount} 件摆盘 · ${topo.nonManifoldEdges ?? 0} 非流形 / ${topo.openEdges ?? 0} 开放边 · 约 ${report.estimatedWeightG} g`;
+  } else {
+    metaEl.textContent = `${report.triangleCount} 面 · 左侧 IO 已避让 · 头部约 ${report.estimatedWeightG} g`;
+  }
+
+  if (drawer && (report.status !== 'pass' || state.uploaded)) {
+    drawer.open = true;
+  }
 }
 
 function renderReport(report) {
@@ -318,7 +334,7 @@ function renderPrintPlan(asset) {
   }
 }
 
-function buildPrintBedGroup({ bedSizeMm = [180, 180], plateModules = [], showPrimeTower = false }) {
+function buildPrintBedGroup({ bedSizeMm = [256, 256], plateModules = [], showPrimeTower = false }) {
   const [bedW, bedD] = bedSizeMm;
   const bedGrp = new THREE.Group();
 
@@ -334,6 +350,17 @@ function buildPrintBedGroup({ bedSizeMm = [180, 180], plateModules = [], showPri
   const grid = new THREE.GridHelper(bedW, Math.round(bedW / 10), 0x4b525e, 0x363b44);
   grid.position.y = 0.04;
   bedGrp.add(grid);
+
+  // Subtle 180x180 inner compatibility frame on 256x256 P1S/X1/A1 bed
+  if (bedW >= 240 && bedD >= 240) {
+    const innerFrame = new THREE.LineSegments(
+      new THREE.EdgesGeometry(new THREE.PlaneGeometry(180, 180)),
+      new THREE.LineBasicMaterial({ color: 0x6b7585, transparent: true, opacity: 0.5 }),
+    );
+    innerFrame.rotation.x = -Math.PI / 2;
+    innerFrame.position.y = 0.07;
+    bedGrp.add(innerFrame);
+  }
 
   // Front build-plate edge indicator bar (+Z = front)
   const frontBar = new THREE.Mesh(
@@ -442,6 +469,7 @@ function mountSceneParts({ parts, plateParts, report, title, specNote }) {
   state.currentReport = report;
   renderReport(report);
   renderPrintPlan(state.blenderAsset);
+  updateDrawerSummary(report, state.blenderAsset);
 
   const isXray = state.viewMode === 'xray';
   const isExploded = state.viewMode === 'exploded';
@@ -452,17 +480,17 @@ function mountSceneParts({ parts, plateParts, report, title, specNote }) {
     if (hasPlateLayout) {
       activeList = (hasTwoPlates ? plateParts[state.activePlate] : plateParts[1]) || plateParts[1];
     } else {
-      // Lay parametric or uploaded single-plate shell flat on 180x180 bed at Z=0
+      // Lay parametric or uploaded single-plate shell flat on 256x256 P1S bed at Z=0
       activeList = parts.map(p => {
         const g = orientGeometryForPrint(p.geometry, { orientation: 'back-down' });
         g.rotateX(-Math.PI / 2);
         g.computeVertexNormals();
-        return { ...p, geometry: g, bedPos: [90, 90], sizeMm: [60, 60, 40], support: { enable: false }, brim: { width: 0 } };
+        return { ...p, geometry: g, bedPos: [128, 128], sizeMm: [60, 60, 40], support: { enable: false }, brim: { width: 0 } };
       });
     }
 
     const bedGrp = buildPrintBedGroup({
-      bedSizeMm: state.blenderAsset?.bedSizeMm || [180, 180],
+      bedSizeMm: state.blenderAsset?.bedSizeMm || [256, 256],
       plateModules: activeList,
       showPrimeTower: hasTwoPlates && state.printMode === 'multicolor',
     });
@@ -512,7 +540,6 @@ function mountSceneParts({ parts, plateParts, report, title, specNote }) {
     studioUrl.searchParams.set('colorMode', state.printMode);
   }
   $('open-in-studio').href = studioUrl.href;
-  updatePrompt();
 }
 
 async function rebuildScene() {
@@ -536,7 +563,7 @@ async function rebuildScene() {
       report,
       title: state.uploaded.name,
       specNote: report.kind === 'bed-layout'
-        ? `已导入 ${report.moduleCount} 件热床摆盘模型 · 水密与 180×180 热床边界已体检`
+        ? `已导入 ${report.moduleCount} 件热床摆盘模型 · 水密与 P1S 256×256 热床边界已体检`
         : '已导入外部模型 · 水密、接口避让与 LEGO 定位孔已估算体检，可切至干涉透视复核',
     });
     return;
@@ -626,13 +653,15 @@ for (const btn of document.querySelectorAll('#print-mode-switch button')) {
 }
 
 $('shell-reset-camera').addEventListener('click', resetCamera);
-$('quick-exploded')?.addEventListener('click', () => setViewMode('exploded'));
-$('quick-plate')?.addEventListener('click', () => setViewMode('plate'));
-$('quick-upload-xray')?.addEventListener('click', () => setViewMode('xray'));
-$('quick-upload-plate')?.addEventListener('click', () => setViewMode('plate'));
-$('sidebar-download-3mf')?.addEventListener('click', () => $('download-3mf')?.click());
-$('sidebar-download-p1')?.addEventListener('click', () => $('download-plate1')?.click());
-$('sidebar-download-p2')?.addEventListener('click', () => $('download-plate2')?.click());
+$('shell-drawer')?.addEventListener('toggle', () => {
+  const open = $('shell-drawer').open;
+  if ($('drawer-toggle-label')) $('drawer-toggle-label').textContent = open ? '收起详情' : '展开详情';
+});
+$('exo-info-panel')?.addEventListener('toggle', () => {
+  const open = $('exo-info-panel').open;
+  const hint = $('exo-info-panel').querySelector('.accordion-hint');
+  if (hint) hint.textContent = open ? '收起' : '展开';
+});
 
 for (const btn of document.querySelectorAll('#preset-switch button')) {
   btn.addEventListener('click', () => {
@@ -721,8 +750,9 @@ $('shell-file-input').addEventListener('change', async event => {
     let plateParts = null;
     if (report.kind === 'bed-layout') {
       const fits180 = box.min.x >= -0.5 && box.min.y >= -0.5 && box.max.x <= 180.5 && box.max.y <= 180.5;
-      const bedCx = fits180 ? 90 : center.x;
-      const bedCy = fits180 ? 90 : center.y;
+      const fits256 = box.min.x >= -0.5 && box.min.y >= -0.5 && box.max.x <= 256.5 && box.max.y <= 256.5;
+      const bedCx = fits256 && !fits180 ? 128 : fits180 ? 90 : center.x;
+      const bedCy = fits256 && !fits180 ? 128 : fits180 ? 90 : center.y;
       const minZ = Math.abs(box.min.z) < 0.25 ? 0 : box.min.z;
       plateParts = {
         1: rawParts.map(p => {
@@ -730,7 +760,7 @@ $('shell-file-input').addEventListener('change', async event => {
           g.translate(-bedCx, -bedCy, -minZ);
           g.rotateX(-Math.PI / 2);
           g.computeVertexNormals();
-          return { ...p, geometry: g, bedPos: [90, 90], sizeMm: [30, 30, 30], support: { enable: false }, brim: { width: 0 } };
+          return { ...p, geometry: g, bedPos: [128, 128], sizeMm: [30, 30, 30], support: { enable: false }, brim: { width: 0 } };
         }),
       };
     }
@@ -839,55 +869,6 @@ $('download-3mf').addEventListener('click', () => {
   });
   triggerDownload(bytes, `${name}.3mf`, 'model/3mf');
 });
-
-$('shell-idea').value = SHELL_DIY_DEFAULTS.idea;
-$('shell-diy-form').addEventListener('input', updatePrompt);
-$('shell-diy-form').addEventListener('submit', e => e.preventDefault());
-
-function showPrompt(show) {
-  $('shell-prompt-preview').hidden = !show;
-  $('toggle-shell-prompt').setAttribute('aria-expanded', String(show));
-  $('toggle-shell-prompt').textContent = show ? '收起说明' : '查看任务说明';
-}
-$('toggle-shell-prompt').addEventListener('click', () => showPrompt($('shell-prompt-preview').hidden));
-
-let copyTimer;
-$('copy-shell-prompt').addEventListener('click', async () => {
-  clearTimeout(copyTimer);
-  try {
-    await navigator.clipboard.writeText($('shell-agent-prompt').value);
-    $('copy-shell-label').textContent = '已复制';
-    $('copy-shell-status').textContent = '已复制外壳 DIY 任务说明。';
-    $('copy-shell-error').hidden = true;
-    copyTimer = setTimeout(() => {
-      $('copy-shell-label').textContent = '复制外观任务给 Agent';
-    }, 2500);
-  } catch {
-    showPrompt(true);
-    $('shell-agent-prompt').focus();
-    $('shell-agent-prompt').select();
-    $('copy-shell-error').hidden = false;
-    $('copy-shell-label').textContent = '重试复制';
-  }
-});
-
-for (const source of SHELL_DIY_SOURCES) {
-  const link = document.createElement('a');
-  link.href = source.url;
-  link.target = '_blank';
-  link.rel = 'noopener noreferrer';
-  const title = document.createElement('span');
-  title.textContent = source.label;
-  const arrow = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-  arrow.setAttribute('class', 'icon');
-  arrow.setAttribute('viewBox', '0 0 24 24');
-  arrow.setAttribute('aria-hidden', 'true');
-  const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-  path.setAttribute('d', 'M6 18 18 6M6 6h12v12');
-  arrow.append(path);
-  link.append(title, arrow);
-  $('shell-source-list').append(link);
-}
 
 const searchParams = new URLSearchParams(location.search);
 const urlPreset = searchParams.get('preset');

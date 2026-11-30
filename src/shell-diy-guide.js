@@ -1,5 +1,12 @@
 import { K151_KEEP_OUT_ZONES, K151_SPECS, OFFICIAL_STL_PARTS, SHELL_MODE_INFO } from './shell-spec.js';
-import { SHELL_PRESETS } from './shell-geometry.js';
+
+const SHELL_PRESET_LABELS = Object.freeze({
+  'exo-01': { id: 'exo-01', name: 'EXO-01 机甲外骨骼' },
+  'cat-slipon': { id: 'cat-slipon', name: '猫耳套壳' },
+  'owl-crest': { id: 'owl-crest', name: '略懂鸮羽冠' },
+  'retro-tv': { id: 'retro-tv', name: '复古小电视' },
+  'bear-headphones': { id: 'bear-headphones', name: '圆耳耳机壳' },
+});
 
 export const SHELL_DIY_DEFAULTS = Object.freeze({
   preset: 'exo-01',
@@ -24,7 +31,7 @@ export const SHELL_DIY_SOURCES = Object.freeze([
 
 export function makeShellDiyPrompt(input = {}) {
   const s = { ...SHELL_DIY_DEFAULTS, ...input };
-  const presetInfo = SHELL_PRESETS[s.preset] ?? SHELL_PRESETS['exo-01'];
+  const presetInfo = SHELL_PRESET_LABELS[s.preset] ?? SHELL_PRESET_LABELS['exo-01'];
 
   return [
     '你是我的 Stack-chan (M5Stack K151) 外观套壳 DIY 设计与 3D 建模 Agent。请基于 K151 原生外壳设计一套免拆机叠加套壳，产出可直接导入本工作台预览验证并交由拓竹 Bambu Studio 切片打印的模型文件（.3mf 与 .stl）及可复现源码，不要只给概念描述或渲染图。',
@@ -75,8 +82,8 @@ export function makeShellDiyPrompt(input = {}) {
     '- 建模实现：可参考本仓库 `scripts/blender/build_exo01_blender.py`（Blender 5.x `bpy` 实体建模）与 `scripts/pack-blender-3mf.mjs`，或扩展 `src/shell-geometry.js` 参数化代码，也可使用 OpenSCAD / CadQuery。',
     '- 实体水密铁律：每个可打印分体必须做真正的实体布尔并集（如 Blender `MANIFOLD` 布尔并集 + 清理退化边 + 重算朝外法线），严禁仅用 `join` 堆叠穿插网格；导出前核验每件 `非流形边 = 0`、`开放边 = 0`、`独立壳体 = 1`（无浮空小块）。',
     '- 拓竹 Bambu Studio 摆盘、分盘与支撑方案：',
-    '  * 适配 `180×180 mm` 热床（兼容 A1 mini 及以上全机型），所有零件按最优朝向平贴 `Z = 0`、件间净距 ≥ 12 mm；乐高插销优先沿 XY 水平走线或平底垂直生长以防层间断裂。',
-    '  * 单色打印优先合并为单盘 `.3mf` 并内嵌完整打印参数（推荐 0.20 mm 层高、3 层壁厚、15% Gyroid 填充）及逐件支撑/Brim 覆盖（平底脚甲免支撑，悬空件启用有机树状自动支撑）。',
+    '  * 默认面向 Bambu Lab P1S / X1 / A1（`256×256 mm` 热床居中排布），单盘总占地尽量控制在 `180×180 mm` 内以向下兼容 A1 mini；所有零件按最优朝向平贴 `Z = 0`、件间净距 ≥ 12 mm；乐高插销优先沿 XY 水平走线或平底垂直生长以防层间断裂。',
+    '  * 单色打印优先合并为单盘 `.3mf` 并内嵌完整打印参数（默认 P1S 0.4 mm 喷嘴、0.20 mm 层高、3 层壁厚、15% Gyroid 填充）及逐件支撑/Brim 覆盖（平底脚甲免支撑，悬空件启用有机树状自动支撑）。',
     '  * 多色打印（AMS）按高度合理分盘（如头部装甲第 1 盘、低矮免支撑双脚第 2 盘）并用标准 3MF `<components>` 锁定分色子件，避免换料废料过高或自动排盘打散颜色。',
     '- 运行校验：`node scripts/validate-shell.mjs <产物.3mf或.stl>`，并上传到本工作台「外观外壳 (`shell.html`)」执行自动水密/浮空/接口避让校验，在装配预览、干涉透视与打印摆盘视图下逐项确认，最终在 Bambu Studio 切片验证无红三角/悬空告警。',
     '',

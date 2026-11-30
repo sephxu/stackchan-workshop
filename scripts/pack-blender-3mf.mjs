@@ -25,9 +25,10 @@ mkdirSync(bedMonoDir, { recursive: true });
 
 const sha = b => createHash('sha256').update(b).digest('hex');
 
-const BED_SIZE_MM = [180, 180]; // Compatible with Bambu Lab A1 mini (180x180) and A1 / P1 / X1 (256x256)
+const BED_SIZE_MM = [256, 256]; // Default Bambu Lab P1S / X1 / A1 (256x256); footprint 148x133 mm also fits A1 mini (180x180)
+const BED_OFFSET_MM = 38; // Centers the 180x180-compatible cluster cleanly at (128, 128) on the 256x256 P1S bed
 
-// Optimal print orientation, AMS 2-plate layout, Monochrome 1-plate layout (all 6 parts on 180x180, gap >= 12mm),
+// Optimal print orientation, AMS 2-plate layout, Monochrome 1-plate layout (all 6 parts on ONE P1S 256x256 plate, gap >= 12mm),
 // and per-object support/brim strategy verified by overhang analysis:
 const MODULE_PRINT_PLAN = [
   {
@@ -38,8 +39,8 @@ const MODULE_PRINT_PLAN = [
     explode: [0, 28, 0],
     rotXRad: -Math.PI / 2, // Rear flat rim down (374 mm² bed contact, halves overhang, clean Ø5.05 mm LEGO skirt holes)
     orientationLabel: '后背齐平面朝下',
-    bedPos: [90, 128],     // AMS Plate 1 position
-    monoBedPos: [90, 138], // Monochrome single-plate position (X: 56.8..123.3, Y: 121.0..155.1)
+    bedPos: [90 + BED_OFFSET_MM, 128 + BED_OFFSET_MM],     // AMS Plate 1 position centered on 256x256
+    monoBedPos: [90 + BED_OFFSET_MM, 138 + BED_OFFSET_MM], // Monochrome single-plate position centered on 256x256
     support: {
       enable: true,
       type: 'tree(auto)',
@@ -60,8 +61,8 @@ const MODULE_PRINT_PLAN = [
     explode: [-26, 0, 0],
     rotXRad: Math.PI / 2, // Side-back down so 3 LEGO split-pins print horizontally along XY (5x bending strength!)
     orientationLabel: '后侧平躺（插销水平走线）',
-    bedPos: [42, 62],
-    monoBedPos: [65, 44], // X: 55.4..74.6, Y: 22.3..65.7 (gap >= 13.8mm to Boots & 16mm to FrontChin)
+    bedPos: [42 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
+    monoBedPos: [65 + BED_OFFSET_MM, 44 + BED_OFFSET_MM],
     support: {
       enable: true,
       type: 'tree(auto)',
@@ -82,8 +83,8 @@ const MODULE_PRINT_PLAN = [
     explode: [26, 0, 0],
     rotXRad: Math.PI / 2,
     orientationLabel: '后侧平躺（插销水平走线）',
-    bedPos: [138, 62],
-    monoBedPos: [115, 44], // X: 105.4..124.6, Y: 22.3..65.7
+    bedPos: [138 + BED_OFFSET_MM, 62 + BED_OFFSET_MM],
+    monoBedPos: [115 + BED_OFFSET_MM, 44 + BED_OFFSET_MM],
     support: {
       enable: true,
       type: 'tree(auto)',
@@ -104,8 +105,8 @@ const MODULE_PRINT_PLAN = [
     explode: [0, 0, 22],
     rotXRad: 0, // Upright on wide 258 mm² chin lip flat bottom -> 0 support!
     orientationLabel: '底卡沿正放贴床',
-    bedPos: [90, 52],
-    monoBedPos: [90, 86], // X: 61.5..118.6, Y: 81.8..90.3
+    bedPos: [90 + BED_OFFSET_MM, 52 + BED_OFFSET_MM],
+    monoBedPos: [90 + BED_OFFSET_MM, 86 + BED_OFFSET_MM],
     support: {
       enable: false,
       label: '免支撑',
@@ -121,8 +122,8 @@ const MODULE_PRINT_PLAN = [
     explode: [-4, -24, 0],
     rotXRad: 0, // Huge 1810 mm² flat sole directly on bed, 2 LEGO pins grow vertically up -> 0 support!
     orientationLabel: '鞋底全平贴床',
-    bedPos: [64, 90],
-    monoBedPos: [30, 108], // X: 16.0..44.0, Y: 73.4..142.6 (12.8mm clear of Helmet!)
+    bedPos: [64 + BED_OFFSET_MM, 90 + BED_OFFSET_MM],
+    monoBedPos: [30 + BED_OFFSET_MM, 108 + BED_OFFSET_MM],
     support: {
       enable: false,
       label: '免支撑',
@@ -138,8 +139,8 @@ const MODULE_PRINT_PLAN = [
     explode: [4, -24, 0],
     rotXRad: 0,
     orientationLabel: '鞋底全平贴床',
-    bedPos: [116, 90],
-    monoBedPos: [150, 108], // X: 136.0..164.0, Y: 73.4..142.6 (12.8mm clear of Helmet!)
+    bedPos: [116 + BED_OFFSET_MM, 90 + BED_OFFSET_MM],
+    monoBedPos: [150 + BED_OFFSET_MM, 108 + BED_OFFSET_MM],
     support: {
       enable: false,
       label: '免支撑',
@@ -247,11 +248,11 @@ function buildMakerWorldMono3MF(monoBedStlPaths, planByFilename) {
   mkdirSync(workDir, { recursive: true });
 
   try {
-    // 1. Let Bambu Studio itself build the authentic 3MF project skeleton with real A1 mini + PLA presets!
+    // 1. Let Bambu Studio itself build the authentic 3MF project skeleton with real P1S 0.4 + PLA presets!
     const bblDir = '/Applications/BambuStudio.app/Contents/Resources/profiles/BBL';
-    const machJson = resolve(bblDir, 'machine/Bambu Lab A1 mini 0.4 nozzle.json');
-    const procJson = resolve(bblDir, 'process/0.20mm Standard @BBL A1M.json');
-    const filaJson = resolve(bblDir, 'filament/Bambu PLA Basic @BBL A1M.json');
+    const machJson = resolve(bblDir, 'machine/Bambu Lab P1S 0.4 nozzle.json');
+    const procJson = resolve(bblDir, 'process/0.20mm Standard @BBL X1C.json');
+    const filaJson = resolve(bblDir, 'filament/Bambu PLA Basic @BBL P1S 0.4 nozzle.json');
     const args = ['--arrange', '0', '--orient', '0', '--ensure-on-bed'];
     if (existsSync(machJson) && existsSync(procJson) && existsSync(filaJson)) {
       args.push('--load-settings', `${machJson};${procJson}`, '--load-filaments', filaJson);
@@ -271,7 +272,7 @@ function buildMakerWorldMono3MF(monoBedStlPaths, planByFilename) {
     const projPath = resolve(extractDir, 'Metadata/project_settings.config');
     const proj = JSON.parse(readFileSync(projPath, 'utf8'));
     Object.assign(proj, {
-      printable_area: ['0x0', '180x0', '180x180', '0x180'],
+      printable_area: ['0x0', '256x0', '256x256', '0x256'],
       filament_colour: ['#E5E1D8'],
       filament_type: ['PLA'],
       layer_height: '0.2',
@@ -296,7 +297,7 @@ function buildMakerWorldMono3MF(monoBedStlPaths, planByFilename) {
     let msXml = readFileSync(msPath, 'utf8');
     msXml = msXml.replace(
       /<metadata key="plater_name" value="[^"]*"\/>/,
-      '<metadata key="plater_name" value="单色一盘：EXO-01 全套6件（含逐件支撑配置）"/>',
+      '<metadata key="plater_name" value="P1S 单色一盘：EXO-01 全套6件（含逐件支撑）"/>',
     );
     msXml = msXml.replace(/<object id="(\d+)">([\s\S]*?)<\/object>/g, (full, oid, body) => {
       const nameMatch = body.match(/<metadata key="name" value="([^"]+)"\/>/);
@@ -537,7 +538,8 @@ const fileInfos = {
 };
 
 const workshopMeta = {
-  generator: 'Blender 5.4 DFM + Bambu Print-Ready 3MF',
+  generator: 'Blender 5.4 DFM + Bambu P1S Print-Ready 3MF',
+  printerPreset: 'Bambu Lab P1S 0.4 nozzle',
   bedSizeMm: BED_SIZE_MM,
   monoHasEmbeddedBambuProfile: Boolean(makerWorldMono3mf),
   printSettings: {
@@ -549,9 +551,9 @@ const workshopMeta = {
   },
   monoPlate: {
     id: 1,
-    name: '单色一盘：EXO-01 全套 6 件（内置逐件支撑与打印参数）',
+    name: 'P1S 单色一盘：EXO-01 全套 6 件（内置逐件支撑与打印参数）',
     shortName: '单色一盘 · 全套 6 件',
-    supportSummary: '头盔与左右侧甲自动启用树状支撑（仅热床 30°）+ 5mm Brim；前下巴与双脚甲免支撑',
+    supportSummary: '内置 Bambu Lab P1S (0.4 mm) 参数；头盔与左右侧甲自动树状支撑 + 5mm Brim，前下巴与双脚甲免支撑',
     modules: MODULE_PRINT_PLAN.map(m => `EXO01_Mono_${m.key}`),
     file: fileInfos.monochrome3mf.file,
   },

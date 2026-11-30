@@ -19,9 +19,9 @@
       <strong>STACK-CHAN</strong><span>形象工坊</span>
     </a>
     <nav aria-label="主导航">
-      <a href="./">创作台</a>
+      <a href="./">角色形象</a>
       <a href="./shell.html" aria-current="page">外观外壳</a>
-      <a href="./diy.html">DIY 说明</a>
+      <a href="./diy.html">Agent DIY</a>
     </nav>
   </header>
 
@@ -72,29 +72,42 @@
             </div>
           </div>
           <div class="preview-footer">
-            <span class="shell-spec-note" id="shell-spec-note">Blender 实模 · 3 色 18 件分 2 盘（AMS/分色）· 机身 3 孔串锁头盔 + 前下巴 U 框 + 底座 4 乐高孔直插</span>
+            <span class="shell-spec-note" id="shell-spec-note">Blender 实模 · 3 色 18 件分 2 盘（AMS/分色）· P1S 256×256 热床居中</span>
             <div class="footer-actions">
+              <a id="open-in-studio" class="footer-studio-link" href="./?view=3d&shell=exo-01">角色 3D 联动预览</a>
               <button type="button" id="shell-clear-upload" hidden>移除导入</button>
               <button type="button" id="shell-reset-camera">重置视角 ↺</button>
             </div>
           </div>
         </section>
 
-        <section class="shell-checks-panel" id="shell-print-plan" aria-label="分盘摆盘与支撑方案" hidden>
-          <div class="shell-checks-head">
-            <h2 id="print-plan-title">分盘与支撑方案</h2>
-            <span id="print-plan-meta">180×180 mm · 0.20 mm 层高 · 3 层壁厚 · 15% Gyroid</span>
-          </div>
-          <ul class="shell-check-list" id="shell-print-list"></ul>
-        </section>
+        <details class="shell-drawer" id="shell-drawer">
+          <summary class="shell-drawer-summary">
+            <span class="drawer-left">
+              <i class="drawer-dot" id="drawer-dot" data-status="pass"></i>
+              <strong id="drawer-title">结构与接口避让校验通过</strong>
+              <span id="drawer-meta">0 非流形边 · 左侧 IO 已避让 · LEGO 孔对齐</span>
+            </span>
+            <span class="drawer-toggle" id="drawer-toggle-label">展开详情</span>
+          </summary>
+          <div class="drawer-body">
+            <section id="shell-print-plan" aria-label="分盘摆盘与支撑方案" hidden>
+              <div class="shell-checks-head">
+                <h2 id="print-plan-title">分盘与支撑方案</h2>
+                <span id="print-plan-meta">P1S 256×256 · 0.20 mm 层高 · 3 层壁厚 · 15% Gyroid</span>
+              </div>
+              <ul class="shell-check-list" id="shell-print-list"></ul>
+            </section>
 
-        <section class="shell-checks-panel" id="shell-checks-panel" aria-label="结构与避让校验">
-          <div class="shell-checks-head">
-            <h2>结构与避让校验</h2>
-            <span>导出后可直接导入 Bambu Studio 切片</span>
+            <section id="shell-checks-panel" aria-label="结构与避让校验">
+              <div class="shell-checks-head">
+                <h2>结构与避让校验</h2>
+                <span>导入 Bambu Studio 即可切片（兼容 P1S / X1 / A1 / A1 mini）</span>
+              </div>
+              <ul class="shell-check-list" id="shell-check-list"></ul>
+            </section>
           </div>
-          <ul class="shell-check-list" id="shell-check-list"></ul>
-        </section>
+        </details>
       </div>
 
       <aside class="control-panel shell-controls">
@@ -106,7 +119,7 @@
               <button type="button" id="mode-monochrome" data-print-mode="monochrome" aria-pressed="false">单色版</button>
             </div>
           </div>
-          <div class="swatch-row" role="group" aria-label="单色耗材预览色">
+          <div class="swatch-row" id="swatch-row" role="group" aria-label="单色耗材预览色" hidden>
             <button type="button" class="swatch active" data-color="#f4f2ec" style="background:#f4f2ec" aria-label="哑光白"></button>
             <button type="button" class="swatch" data-color="#d8e0c8" style="background:#d8e0c8" aria-label="鼠尾草绿"></button>
             <button type="button" class="swatch" data-color="#ddf65c" style="background:#ddf65c" aria-label="工坊黄绿"></button>
@@ -114,27 +127,9 @@
             <button type="button" class="swatch" data-color="#e5dcd1" style="background:#e5dcd1" aria-label="暖沙色"></button>
           </div>
 
-          <div id="exo-info-panel" class="sidebar-card">
-            <div class="sidebar-card-title">免胶单向装配（4 步）</div>
-            <ol class="assembly-steps">
-              <li><strong>头盔 ↓</strong><span>垂直套入，后裙过孔对齐第 3 乐高孔</span></li>
-              <li><strong>左右侧甲 →←</strong><span>横插 3 枚乐高销，第 3 销串锁头盔</span></li>
-              <li><strong>前下巴 U 框 →</strong><span>正面水平扣入，避让摄像头与左侧 IO</span></li>
-              <li><strong>双脚甲 ↑</strong><span>底座垂直压入 4 枚竖向乐高销</span></li>
-            </ol>
-            <div class="quick-view-row">
-              <button type="button" id="quick-exploded" class="secondary-pill">看爆炸拆解</button>
-              <button type="button" id="quick-plate" class="secondary-pill">看热床摆盘</button>
-            </div>
-          </div>
-
           <div id="upload-info-panel" class="sidebar-card" hidden>
             <div class="sidebar-card-title">外部模型体检</div>
             <p id="upload-summary" class="upload-summary"></p>
-            <div class="quick-view-row">
-              <button type="button" id="quick-upload-xray" class="secondary-pill">干涉透视</button>
-              <button type="button" id="quick-upload-plate" class="secondary-pill">热床摆盘</button>
-            </div>
           </div>
 
           <div id="parametric-controls" hidden>
@@ -177,75 +172,35 @@
           </div>
 
           <div class="sidebar-actions" id="sidebar-actions">
-            <button type="button" id="sidebar-download-3mf" class="primary download sidebar-primary">
-              <span id="sidebar-download-label">导出多色 .3mf</span>
+            <button type="button" id="download-3mf" class="primary download sidebar-primary">
+              <span id="download-3mf-label">导出多色 .3mf</span>
               <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>
             </button>
             <div class="sidebar-plate-row" id="sidebar-plate-row">
-              <button type="button" id="sidebar-download-p1" class="secondary-pill">第 1 盘 .3mf</button>
-              <button type="button" id="sidebar-download-p2" class="secondary-pill">第 2 盘 .3mf</button>
+              <button type="button" id="download-plate1" class="secondary-pill">第 1 盘 .3mf</button>
+              <button type="button" id="download-plate2" class="secondary-pill">第 2 盘 .3mf</button>
             </div>
+            <button type="button" id="download-stl" class="secondary-pill sidebar-stl">下载通用 .stl</button>
           </div>
+
+          <details id="exo-info-panel" class="sidebar-accordion">
+            <summary><span>免胶装配步骤（4 步）</span><span class="accordion-hint">展开</span></summary>
+            <ol class="assembly-steps">
+              <li><strong>1. 头盔 ↓</strong><span>垂直套入，后裙过孔对齐第 3 乐高孔</span></li>
+              <li><strong>2. 左右侧甲 →←</strong><span>横插 3 枚乐高销，第 3 销串锁头盔</span></li>
+              <li><strong>3. 前下巴 U 框 →</strong><span>正面水平扣入，避让摄像头与左侧 IO</span></li>
+              <li><strong>4. 双脚甲 ↑</strong><span>底座垂直压入 4 枚竖向乐高销</span></li>
+            </ol>
+          </details>
+
+          <a class="sidebar-diy-link" id="open-shell-diy" href="./diy.html?tab=shell">
+            <span>交给 Agent 定制新外壳</span>
+            <svg class="icon" aria-hidden="true"><use href="#arrow"></use></svg>
+          </a>
 
           <p id="shell-upload-error" class="form-error" role="alert" hidden></p>
         </form>
       </aside>
-    </section>
-
-    <section class="takeaway" id="takeaway">
-      <h2>带走你的套壳模型。</h2>
-      <div class="download-actions">
-        <a id="open-in-studio" class="source-link" href="./?view=3d&shell=exo-01">在创作台 3D 联动预览</a>
-        <button type="button" id="download-plate1" class="secondary">第 1 盘 .3mf</button>
-        <button type="button" id="download-plate2" class="secondary">第 2 盘 .3mf</button>
-        <button type="button" id="download-stl" class="secondary">下载 .stl</button>
-        <button type="button" id="download-3mf" class="primary download"><span id="download-3mf-label">导出多色 .3mf</span><svg class="icon" aria-hidden="true"><use href="#download"></use></svg></button>
-      </div>
-    </section>
-
-    <section class="shell-agent-section" id="agent-diy" aria-label="交给 Agent DIY 外壳">
-      <div class="shell-agent-head">
-        <h2>把外观想法交给你的 Agent。</h2>
-      </div>
-      <div class="diy-layout">
-        <form class="diy-form" id="shell-diy-form">
-          <div class="field">
-            <label for="shell-idea">你想给 Stack-chan 套上什么外观？</label>
-            <textarea id="shell-idea" rows="3" maxlength="3000"></textarea>
-          </div>
-          <div class="field">
-            <label for="shell-refs">参考图或外部结构链接（可选）</label>
-            <input id="shell-refs" maxlength="2000" placeholder="如：手办外观参考图、Blender 导出的 STL">
-          </div>
-          <div class="diy-actions">
-            <button type="button" id="copy-shell-prompt" class="primary">
-              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="12" height="13" rx="2"></rect><path d="M16 8V3H3v13h5"></path></svg>
-              <span id="copy-shell-label">复制外观任务给 Agent</span>
-            </button>
-            <button type="button" id="toggle-shell-prompt" class="text-button" aria-expanded="false" aria-controls="shell-prompt-preview">查看任务说明</button>
-          </div>
-          <p id="copy-shell-error" class="form-error" role="status" hidden>无法自动写入剪贴板，请复制下方选中的内容。</p>
-          <span id="copy-shell-status" class="sr-only" aria-live="polite"></span>
-          <div id="shell-prompt-preview" class="field prompt-preview" hidden>
-            <label for="shell-agent-prompt">发给 Agent 的外壳 DIY 说明</label>
-            <textarea id="shell-agent-prompt" readonly rows="16"></textarea>
-          </div>
-        </form>
-        <aside class="diy-aside">
-          <section>
-            <h2>最后拿到什么</h2>
-            <ul class="deliverables">
-              <li>拓竹可打印 .3mf（单色一盘含支撑配置 / 多色分盘）</li>
-              <li>通用二进制 .stl 模型文件（已归零贴床）</li>
-              <li>可复现建模脚本与水密/避让校验报告</li>
-            </ul>
-          </section>
-          <section>
-            <h2>官方结构参考</h2>
-            <div id="shell-source-list" class="source-list"></div>
-          </section>
-        </aside>
-      </div>
     </section>
 
     <footer>AI 摸鱼社区 · 11 月形象工作坊</footer>

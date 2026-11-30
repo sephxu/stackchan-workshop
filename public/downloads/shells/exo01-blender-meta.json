@@ -1,8 +1,9 @@
 {
-  "generator": "Blender 5.4 DFM + Bambu Print-Ready 3MF",
+  "generator": "Blender 5.4 DFM + Bambu P1S Print-Ready 3MF",
+  "printerPreset": "Bambu Lab P1S 0.4 nozzle",
   "bedSizeMm": [
-    180,
-    180
+    256,
+    256
   ],
   "monoHasEmbeddedBambuProfile": true,
   "printSettings": {
@@ -33,9 +34,9 @@
   },
   "monoPlate": {
     "id": 1,
-    "name": "单色一盘：EXO-01 全套 6 件（内置逐件支撑与打印参数）",
+    "name": "P1S 单色一盘：EXO-01 全套 6 件（内置逐件支撑与打印参数）",
     "shortName": "单色一盘 · 全套 6 件",
-    "supportSummary": "头盔与左右侧甲自动启用树状支撑（仅热床 30°）+ 5mm Brim；前下巴与双脚甲免支撑",
+    "supportSummary": "内置 Bambu Lab P1S (0.4 mm) 参数；头盔与左右侧甲自动树状支撑 + 5mm Brim，前下巴与双脚甲免支撑",
     "modules": [
       "EXO01_Mono_Helmet",
       "EXO01_Mono_LeftArmor",
@@ -88,12 +89,12 @@
         0
       ],
       "bedPos": [
-        90,
-        128
+        128,
+        166
       ],
       "monoBedPos": [
-        90,
-        138
+        128,
+        176
       ],
       "sizeMm": [
         66.5,
@@ -134,12 +135,12 @@
         0
       ],
       "bedPos": [
-        90,
-        128
+        128,
+        166
       ],
       "monoBedPos": [
-        90,
-        138
+        128,
+        176
       ],
       "sizeMm": [
         66.5,
@@ -180,12 +181,12 @@
         0
       ],
       "bedPos": [
-        90,
-        128
+        128,
+        166
       ],
       "monoBedPos": [
-        90,
-        138
+        128,
+        176
       ],
       "sizeMm": [
         66.5,
@@ -226,12 +227,12 @@
         0
       ],
       "bedPos": [
-        42,
-        62
+        80,
+        100
       ],
       "monoBedPos": [
-        65,
-        44
+        103,
+        82
       ],
       "sizeMm": [
         19.2,
@@ -272,12 +273,12 @@
         0
       ],
       "bedPos": [
-        42,
-        62
+        80,
+        100
       ],
       "monoBedPos": [
-        65,
-        44
+        103,
+        82
       ],
       "sizeMm": [
         19.2,
@@ -318,12 +319,12 @@
         0
       ],
       "bedPos": [
-        42,
-        62
+        80,
+        100
       ],
       "monoBedPos": [
-        65,
-        44
+        103,
+        82
       ],
       "sizeMm": [
         19.2,
@@ -364,12 +365,12 @@
         0
       ],
       "bedPos": [
-        138,
-        62
+        176,
+        100
       ],
       "monoBedPos": [
-        115,
-        44
+        153,
+        82
       ],
       "sizeMm": [
         19.2,
@@ -410,12 +411,12 @@
         0
       ],
       "bedPos": [
-        138,
-        62
+        176,
+        100
       ],
       "monoBedPos": [
-        115,
-        44
+        153,
+        82
       ],
       "sizeMm": [
         19.2,
@@ -456,12 +457,12 @@
         0
       ],
       "bedPos": [
-        138,
-        62
+        176,
+        100
       ],
       "monoBedPos": [
-        115,
-        44
+        153,
+        82
       ],
       "sizeMm": [
         19.2,
@@ -502,12 +503,12 @@
         22
       ],
       "bedPos": [
-        90,
-        52
+        128,
+        90
       ],
       "monoBedPos": [
-        90,
-        86
+        128,
+        124
       ],
       "sizeMm": [
         57.1,
@@ -543,12 +544,12 @@
         22
       ],
       "bedPos": [
-        90,
-        52
+        128,
+        90
       ],
       "monoBedPos": [
-        90,
-        86
+        128,
+        124
       ],
       "sizeMm": [
         57.1,
@@ -584,12 +585,12 @@
         22
       ],
       "bedPos": [
-        90,
-        52
+        128,
+        90
       ],
       "monoBedPos": [
-        90,
-        86
+        128,
+        124
       ],
       "sizeMm": [
         57.1,
@@ -625,12 +626,12 @@
         0
       ],
       "bedPos": [
-        64,
-        90
+        102,
+        128
       ],
       "monoBedPos": [
-        30,
-        108
+        68,
+        146
       ],
       "sizeMm": [
         28,
@@ -666,12 +667,12 @@
         0
       ],
       "bedPos": [
-        64,
-        90
+        102,
+        128
       ],
       "monoBedPos": [
-        30,
-        108
+        68,
+        146
       ],
       "sizeMm": [
         28,
@@ -707,12 +708,12 @@
         0
       ],
       "bedPos": [
-        64,
-        90
+        102,
+        128
       ],
       "monoBedPos": [
-        30,
-        108
+        68,
+        146
       ],
       "sizeMm": [
         28,
@@ -748,12 +749,12 @@
         0
       ],
       "bedPos": [
-        116,
-        90
+        154,
+        128
       ],
       "monoBedPos": [
-        150,
-        108
+        188,
+        146
       ],
       "sizeMm": [
         28,
@@ -789,12 +790,12 @@
         0
       ],
       "bedPos": [
-        116,
-        90
+        154,
+        128
       ],
       "monoBedPos": [
-        150,
-        108
+        188,
+        146
       ],
       "sizeMm": [
         28,
@@ -830,12 +831,12 @@
         0
       ],
       "bedPos": [
-        116,
-        90
+        154,
+        128
       ],
       "monoBedPos": [
-        150,
-        108
+        188,
+        146
       ],
       "sizeMm": [
         28,
@@ -867,6 +868,10 @@
     "triangleCount": 11706,
     "degenerateTriangles": 1,
     "sideIoBlockedTris": 0,
+    "frontScreenBlockedTris": 0,
+    "topTouchBlockedTris": 0,
+    "legoAnchorHits": 3350,
+    "topology": null,
     "boundsMm": {
       "x": 84.48,
       "y": 76.43,
@@ -910,28 +915,28 @@
   "files": {
     "plate1Multi3mf": {
       "file": "stackchan-k151-exo01-plate1-head-multicolor.3mf",
-      "bytes": 916091,
-      "sha256": "7149eeca4d5c476bdfb935d45198bbc1e5fae1139016d74ed1736263e1092072"
+      "bytes": 916095,
+      "sha256": "7415e0ddd08159807d786a82345f589daf2c669fb0e011bc9783141475881d09"
     },
     "plate2Multi3mf": {
       "file": "stackchan-k151-exo01-plate2-boots-multicolor.3mf",
-      "bytes": 248805,
-      "sha256": "09c6da8b5310db4d82ed3e517c21b741e5befbbbe45ff2f4451574194f446f23"
+      "bytes": 248808,
+      "sha256": "e828bfaad2daad8b800ee8d75a51a78a87cb3d5d715132efb2c56ef3aa85f0f4"
     },
     "multicolor3mf": {
       "file": "stackchan-k151-exo01-multicolor.3mf",
-      "bytes": 1163201,
-      "sha256": "bfe21e4e3119bc87c8e56a4177d01ed034919bd8c7c3467e0ab4488d95f54ee0"
+      "bytes": 1163207,
+      "sha256": "06f014bf8e08680d3c6b9e424f7bce116fde15467e02b9371513fcfee4220203"
     },
     "monochrome3mf": {
       "file": "stackchan-k151-exo01-monochrome.3mf",
-      "bytes": 286790,
-      "sha256": "3af47615db7b87c9321442bbbde6f1b9d8957171781519ac6c190c70e0fb2547"
+      "bytes": 283369,
+      "sha256": "ede0316b5ea72da580adb979187115920ae63542c3c9a3e9e3dc1438808af3f1"
     },
     "monochromeStl": {
       "file": "stackchan-k151-exo01-monochrome.stl",
       "bytes": 894984,
-      "sha256": "c29b6b93a522daea039bb1010e1c1035c8734f31382a10cdae18bf2d6020b33e"
+      "sha256": "51b9ecab421b982aa75d1ceb509e30f4cb9c3b98c5e4f42c160fe63c17937ae7"
     }
   }
 }

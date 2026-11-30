@@ -97,7 +97,9 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
     '11.8 / 19.8 / 27.8',
     '(±16.0, ±24.0)',
     '非流形边 = 0',
+    '256×256 mm',
     '180×180 mm',
+    'P1S',
     '极简复古电视套壳',
   ]) {
     assert.ok(prompt.includes(needle), `missing "${needle}" in prompt`);
@@ -124,15 +126,16 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
   assert.equal(new Set(p1Parts.map(p => p.moduleName)).size, 4);
   assert.equal(new Set(p2Parts.map(p => p.moduleName)).size, 2);
 
-  // Every module on Plate 1 & Plate 2 must sit inside 180x180 bed and rest on Z=0
+  // Every module on Plate 1 & Plate 2 must sit inside 256x256 P1S bed (with footprint <= 180x180) and rest on Z=0
   for (const list of [p1Parts, p2Parts]) {
     const bb = new THREE.Box3();
     for (const p of list) {
       p.geometry.computeBoundingBox();
       bb.union(p.geometry.boundingBox);
     }
-    assert.ok(bb.min.x >= 0 && bb.max.x <= 180, `bed X out of 180mm: ${bb.min.x}..${bb.max.x}`);
-    assert.ok(bb.min.y >= 0 && bb.max.y <= 180, `bed Y out of 180mm: ${bb.min.y}..${bb.max.y}`);
+    assert.ok(bb.min.x >= 0 && bb.max.x <= 256, `bed X out of 256mm: ${bb.min.x}..${bb.max.x}`);
+    assert.ok(bb.min.y >= 0 && bb.max.y <= 256, `bed Y out of 256mm: ${bb.min.y}..${bb.max.y}`);
+    assert.ok((bb.max.x - bb.min.x) <= 180 && (bb.max.y - bb.min.y) <= 180, 'footprint should remain <= 180x180 for A1 mini compatibility');
     assert.ok(Math.abs(bb.min.z) < 0.05, `plate parts must rest on Z=0, got ${bb.min.z}`);
   }
 
@@ -144,7 +147,7 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
   const monoParts = await parse3MFParts(monoBytes);
   assert.equal(monoParts.length, 6, 'monochrome 3MF should preserve 6 printable modular assemblies on 1 plate');
   assert.equal(new Set(monoParts.map(p => p.color)).size, 1);
-  // All 6 monochrome parts must sit on ONE 180x180 plate at Z=0 with embedded per-object support settings!
+  // All 6 monochrome parts must sit centered on ONE P1S 256x256 plate (footprint <= 180x180) at Z=0 with embedded per-object support settings!
   const monoBb = new THREE.Box3();
   for (const p of monoParts) {
     p.geometry.computeBoundingBox();
@@ -153,8 +156,9 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
     if (/Helmet|Armor/.test(p.moduleName)) assert.equal(p.enableSupport, true, `${p.moduleName} should enable tree support`);
     if (/FrontChin|Boot/.test(p.moduleName)) assert.equal(p.enableSupport, false, `${p.moduleName} should be support-free`);
   }
-  assert.ok(monoBb.min.x >= 0 && monoBb.max.x <= 180, `mono 1-plate X out of 180mm: ${monoBb.min.x}..${monoBb.max.x}`);
-  assert.ok(monoBb.min.y >= 0 && monoBb.max.y <= 180, `mono 1-plate Y out of 180mm: ${monoBb.min.y}..${monoBb.max.y}`);
+  assert.ok(monoBb.min.x >= 0 && monoBb.max.x <= 256, `mono 1-plate X out of 256mm: ${monoBb.min.x}..${monoBb.max.x}`);
+  assert.ok(monoBb.min.y >= 0 && monoBb.max.y <= 256, `mono 1-plate Y out of 256mm: ${monoBb.min.y}..${monoBb.max.y}`);
+  assert.ok((monoBb.max.x - monoBb.min.x) <= 180 && (monoBb.max.y - monoBb.min.y) <= 180, 'mono footprint should remain <= 180x180');
   assert.ok(Math.abs(monoBb.min.z) < 0.05, `mono 1-plate parts must rest on Z=0, got ${monoBb.min.z}`);
 
   const meta = JSON.parse(readFileSync(resolve(dir, 'exo01-blender-meta.json'), 'utf8'));
