@@ -72,6 +72,7 @@ try {
   checks.push('Same SDK/Host API with a different Host build installs cleanly with a non-blocking generic Host notice.');
   await page.screenshot({path:resolve(out,'owl-desktop.png'),fullPage:true});
   await page.getByRole('link',{name:'Agent DIY',exact:true}).click();
+  await page.waitForFunction(()=>document.querySelector('#agent-prompt')?.value.length>0);
   assert.ok(await page.locator('#deviceModel').getAttribute('readonly')!==null);
   await page.locator('#template').selectOption('owl');assert.equal(await page.locator('#onboardFollow').isChecked(),true);
   assert.match(await page.locator('#idea').inputValue(),/不对称/);
