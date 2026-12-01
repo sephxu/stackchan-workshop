@@ -100,6 +100,11 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
     '256×256 mm',
     '180×180 mm',
     'P1S',
+    '--background --factory-startup',
+    'CYCLES',
+    'BLENDER_EEVEE',
+    '--export-3mf',
+    '--slice 0',
     '极简复古电视套壳',
   ]) {
     assert.ok(prompt.includes(needle), `missing "${needle}" in prompt`);
@@ -244,4 +249,27 @@ test('validateUploadedShell distinguishes 180x180 bed layouts from single assemb
   assert.ok(singleReport.checks.some(c => c.id === 'lego-check'));
   geometry.dispose();
   owlParts.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
+});
+
+test('Bambu Studio deep-link generator uses exact macOS bambustudioopen:// and Windows bambustudio://open?file= protocols', async () => {
+  const { buildBambuStudioUrl, resolveExo01BambuTarget } = await import('../src/bambu-launch.js');
+  const mono = resolveExo01BambuTarget({ printMode: 'monochrome', activePlate: 1, baseHref: 'https://stackchan-workshop.vercel.app/shell.html' });
+  assert.equal(mono.badge, '单色一盘');
+  assert.equal(mono.fileUrl, 'https://stackchan-workshop.vercel.app/downloads/shells/stackchan-k151-exo01-monochrome.3mf');
+
+  const p1 = resolveExo01BambuTarget({ printMode: 'multicolor', activePlate: 1, baseHref: 'https://stackchan-workshop.vercel.app/shell.html' });
+  assert.equal(p1.badge, '第 1 盘');
+  assert.match(p1.fileUrl, /stackchan-k151-exo01-plate1-head-multicolor\.3mf$/);
+
+  const p2 = resolveExo01BambuTarget({ printMode: 'multicolor', activePlate: 2, baseHref: 'https://stackchan-workshop.vercel.app/shell.html' });
+  assert.equal(p2.badge, '第 2 盘');
+  assert.match(p2.fileUrl, /stackchan-k151-exo01-plate2-boots-multicolor\.3mf$/);
+
+  const macUrl = buildBambuStudioUrl(mono.fileUrl, { platform: 'MacIntel', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
+  assert.equal(macUrl, 'bambustudioopen://' + encodeURIComponent(mono.fileUrl));
+
+  const winUrl = buildBambuStudioUrl(mono.fileUrl, { platform: 'Win32', userAgent: 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)' });
+  assert.equal(winUrl, 'bambustudio://open?file=' + encodeURIComponent(mono.fileUrl));
+
+  assert.throws(() => buildBambuStudioUrl('blob:https://example.com/123'), /HTTP/);
 });

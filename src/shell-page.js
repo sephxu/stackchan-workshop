@@ -18,6 +18,7 @@ import {
   loadBlenderExo01MonoStl,
 } from './shell-assets.js';
 import { validateShellGeometry, validateUploadedShell } from './shell-validator.js';
+import { buildBambuStudioUrl, resolveExo01BambuTarget } from './bambu-launch.js';
 
 const $ = id => document.getElementById(id);
 
@@ -203,6 +204,30 @@ function syncFormFromConfig() {
     ? (state.printMode === 'monochrome' ? '导出单色一盘 .3mf' : '导出多色 .3mf')
     : '导出 .3mf';
   if ($('download-3mf-label')) $('download-3mf-label').textContent = dlText;
+
+  const bambuBtn = $('open-bambu-studio');
+  const dl3mfBtn = $('download-3mf');
+  if (bambuBtn) {
+    bambuBtn.hidden = !exo;
+    if (exo) {
+      const target = resolveExo01BambuTarget({
+        printMode: state.printMode,
+        activePlate: state.viewMode === 'plate' ? state.activePlate : 1,
+        baseHref: window.location.href,
+      });
+      bambuBtn.href = buildBambuStudioUrl(target.fileUrl);
+      bambuBtn.dataset.fileUrl = target.fileUrl;
+      if ($('bambu-launch-badge')) $('bambu-launch-badge').textContent = target.badge;
+    } else if ($('bambu-launch-hint')) {
+      $('bambu-launch-hint').hidden = true;
+    }
+  }
+  if (dl3mfBtn) {
+    dl3mfBtn.classList.toggle('primary', !exo);
+    dl3mfBtn.classList.toggle('sidebar-primary', !exo);
+    dl3mfBtn.classList.toggle('secondary-pill', exo);
+    dl3mfBtn.classList.toggle('sidebar-download-3mf', exo);
+  }
 
   for (const id of [
     'shell-accessory', 'shell-wall', 'shell-clearance', 'shell-radius', 'shell-acc-height',
@@ -628,6 +653,7 @@ function setViewMode(mode) {
     btn.classList.toggle('active', active);
     btn.setAttribute('aria-pressed', String(active));
   }
+  syncFormFromConfig();
   resetCamera();
   rebuildScene();
 }
@@ -828,6 +854,13 @@ function currentBaseFilename() {
   const suffix = state.printMode === 'monochrome' ? '-monochrome' : '';
   return `stackchan-k151-${state.config.preset}${suffix}`;
 }
+
+$('open-bambu-studio')?.addEventListener('click', () => {
+  const hint = $('bambu-launch-hint');
+  if (!hint) return;
+  hint.textContent = '已尝试拉起 Bambu Studio；如提示非受信任来源，点「是」即可直接导入打印摆盘。未安装可点下方导出 .3mf。';
+  hint.hidden = false;
+});
 
 $('download-plate1').addEventListener('click', () => {
   const pf = state.blenderAsset?.plateFiles?.[1];

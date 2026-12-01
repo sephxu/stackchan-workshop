@@ -120,6 +120,13 @@ kbd{display:inline-flex;align-items:center;justify-content:center;min-width:27px
 .device-tabs button:disabled{opacity:.45;cursor:not-allowed}
 .host-feature-pills{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:8px}
 .host-feature-pills li{padding:5px 10px;border-radius:999px;background:#f3f5ef;border:1px solid var(--line);font-size:11px;color:var(--ink)}
+.bambu-launch{justify-content:space-between;padding:0 16px;gap:10px}
+.bambu-launch-text{display:inline-flex;align-items:center;gap:8px;min-width:0}
+.bambu-launch-text .icon{width:17px;height:17px;flex-shrink:0}
+.bambu-badge{padding:3px 8px;border-radius:999px;background:rgba(21,23,20,.12);font-size:11px;font-weight:600;white-space:nowrap}
+.bambu-launch-hint{margin:0;font-size:11px;line-height:1.55;color:var(--muted)}
+.sidebar-download-3mf{width:100%;min-height:42px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:600;color:var(--ink)}
+.sidebar-download-3mf .icon{width:15px;height:15px}
 .device-host-bar{margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:10px;background:#f7f8f4;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;font-size:12px}
 .device-host-bar[data-highlight="true"]{border-color:#151714;background:#f0f6dc}
 .device-host-bar>span{color:var(--muted);font-weight:500}

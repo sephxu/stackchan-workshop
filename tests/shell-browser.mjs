@@ -61,6 +61,11 @@ try {
   assert.equal(await page.locator('#swatch-row').isVisible(), false, 'Monochrome swatches stay hidden in multicolor mode');
   assert.equal(await page.locator('#parametric-controls').isVisible(), false);
   assert.equal(await page.locator('#download-3mf-label').innerText(), '导出多色 .3mf');
+  assert.equal(await page.locator('#open-bambu-studio').isVisible(), true, 'One-click Open in Bambu Studio CTA must be visible on EXO-01');
+  assert.equal(await page.locator('#bambu-launch-badge').innerText(), '第 1 盘');
+  const bambuP1Href = await page.locator('#open-bambu-studio').getAttribute('href');
+  assert.match(bambuP1Href, /^(bambustudioopen:\/\/|bambustudio:\/\/open\?file=)/);
+  assert.ok(decodeURIComponent(bambuP1Href).includes('stackchan-k151-exo01-plate1-head-multicolor.3mf'));
   const dExoMulti = await canvasDigest(page.locator('#shell-viewport'));
   assert.ok(dExoMulti.len > 4000, '3D viewport must render non-blank WebGL frame');
   await page.screenshot({ path: resolve(out, 'shell-exo01-multicolor.png'), fullPage: true });
@@ -82,6 +87,9 @@ try {
   await page.waitForTimeout(450);
   assert.equal(await page.locator('#swatch-row').isVisible(), true, 'Swatches appear in monochrome mode');
   assert.equal(await page.locator('#download-3mf-label').innerText(), '导出单色一盘 .3mf');
+  assert.equal(await page.locator('#bambu-launch-badge').innerText(), '单色一盘');
+  const bambuMonoHref = await page.locator('#open-bambu-studio').getAttribute('href');
+  assert.ok(decodeURIComponent(bambuMonoHref).includes('stackchan-k151-exo01-monochrome.3mf'));
   assert.equal(await page.locator('#sidebar-plate-row').isVisible(), false);
   const dExoMono = await canvasDigest(page.locator('#shell-viewport'));
   assert.notEqual(dExoMono.hash, dExoMulti.hash, 'Switching EXO-01 to monochrome must update rendered 3D colors');
@@ -125,6 +133,9 @@ try {
 
   await page.locator('#plate-btn-2').click();
   await page.waitForTimeout(450);
+  assert.equal(await page.locator('#bambu-launch-badge').innerText(), '第 2 盘');
+  const bambuP2Href = await page.locator('#open-bambu-studio').getAttribute('href');
+  assert.ok(decodeURIComponent(bambuP2Href).includes('stackchan-k151-exo01-plate2-boots-multicolor.3mf'));
   const dPlate2 = await canvasDigest(page.locator('#shell-viewport'));
   assert.notEqual(dPlate2.hash, dPlate1.hash);
 
@@ -146,6 +157,7 @@ try {
   await page.waitForTimeout(450);
   assert.equal(await page.locator('#parametric-controls').isVisible(), true);
   assert.equal(await page.locator('#exo-info-panel').isVisible(), false);
+  assert.equal(await page.locator('#open-bambu-studio').isVisible(), false, 'Client-side parametric shells hide hosted Bambu deep-link CTA');
   const dXray = await canvasDigest(page.locator('#shell-viewport'));
   assert.notEqual(dXray.hash, dExoMulti.hash);
   await page.screenshot({ path: resolve(out, 'shell-owl-xray.png'), fullPage: true });

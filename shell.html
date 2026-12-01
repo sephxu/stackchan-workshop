@@ -172,7 +172,15 @@
           </div>
 
           <div class="sidebar-actions" id="sidebar-actions">
-            <button type="button" id="download-3mf" class="primary download sidebar-primary">
+            <a id="open-bambu-studio" class="primary sidebar-primary bambu-launch" href="#">
+              <span class="bambu-launch-text">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 4 7.5v9L12 21l8-4.5v-9L12 3Zm0 0v9m0 0 8-4.5M12 12 4 7.5"></path></svg>
+                <span>在 Bambu Studio 中打开</span>
+              </span>
+              <span id="bambu-launch-badge" class="bambu-badge">第 1 盘</span>
+            </a>
+            <p id="bambu-launch-hint" class="bambu-launch-hint" role="status" aria-live="polite" hidden></p>
+            <button type="button" id="download-3mf" class="secondary-pill sidebar-download-3mf">
               <span id="download-3mf-label">导出多色 .3mf</span>
               <svg class="icon" aria-hidden="true"><use href="#download"></use></svg>
             </button>
