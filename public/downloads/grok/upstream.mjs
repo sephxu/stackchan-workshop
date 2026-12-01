@@ -32,8 +32,8 @@ async function fetchPinned(base, prefix, paths, cache) {
     const url = new URL(prefix + path, base);
     const { stdout: bytes } = await run('curl', [
       '--fail', '--silent', '--show-error', '--location', '--retry', '2',
-      '--connect-timeout', '10', '--max-time', '25', url.href,
-    ], { encoding: 'buffer', maxBuffer: 12 * 1024 * 1024 });
+      '--connect-timeout', '10', '--max-time', '60', url.href,
+    ], { encoding: 'buffer', maxBuffer: 16 * 1024 * 1024 });
     if (sha256(bytes) !== digest) throw new Error(`SHA-256 mismatch: ${url}`);
     await mkdir(new URL('./', destination), { recursive: true });
     await writeFile(destination, bytes);
@@ -58,4 +58,5 @@ export async function preparePreview() {
       'simulator/bridge.mjs': 'f4a2a66baf6000d9c29597f570d9e23bf32057066aee47a136b35a10f00ba6c6',
     }, cache),
   ]);
+  return cache;
 }

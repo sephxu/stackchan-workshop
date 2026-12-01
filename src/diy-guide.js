@@ -79,6 +79,9 @@ export function makeDiyPrompt(input = {}) {
     '活动页在预览区提供“刷入设备”：点击“连接并刷入”后只更新当前MOD，等待校验和重启，确认实物屏幕已显示后再体验；页面预览按钮不直接控制实物。',
     '通过onContextCreated(robot)获得robot.ui、robot.face、robot.motion和robot.input能力。关闭MOD时恢复处理器与传感器配置，释放计时器、相机帧和动作控制。',
     '先读README和manifest.json，使用固定版本官方Moddable编译链、浏览器编译器或mod-builder构建。最终.xsa装入真实官方WASM Host，检查原生画面、事件、持续表情、重复输入、闲置/唤醒及关闭；HTTP 200或文件头合法不等于运行通过。',
+    ...(template === TEMPLATES.grok ? [
+      '每次修改后在模板目录运行 `node build.mjs && node preview.mjs`（先 `npm install`；依赖只有 playwright-core，不带浏览器）。查看 preview.png 和终端里的检查结果，全部通过再交卷。六宫格依次是待机、开心、被打扰、犯困、向左看、向右看。轮廓检查是颜色和距离启发式，仍须目视图片。只有 Safari 的 Mac 无法这样无界面运行，需安装 Chrome / Edge，或允许下载 Chromium。',
+    ] : []),
     '设备分开验收摸头、戳脸、轻晃，以及它们与跟随共存；记录Host/MOD哈希及已测/未测项。没有实物就写实机待验收。安装和物理动作需得到我针对该设备的明确授权；不为预览擅自连接USB。',
     '', '【活动网站声明】',
     "在onContextCreated输出：trace('[stackchan-mod] '+JSON.stringify(" + JSON.stringify(capabilities) + ")+ '\\n'); buttons按真实功能填，未绑定的按键省略；这是活动约定，声明不会自动实现行为。",
@@ -86,6 +89,9 @@ export function makeDiyPrompt(input = {}) {
     ...(s.followGaze ? ['gaze:"touch-v1"只声明已实现的触摸方向跟随，不代表人脸检测。'] : []),
     '', '【交付】',
     '角色名.xsa；完整源码/素材、manifest.json及可复现构建方式；包体和SHA-256；Host/SDK/XS及模块依赖；操作说明、素材来源许可；模拟器证据与实机待验收项。参与者只交MOD，基础固件和恢复包由主办方维护。',
+    ...(template === TEMPLATES.grok ? [
+      'Grok 模板还要有一次通过的本地预览。设计稿、网页动画，或 preview.png 和检查没有通过的包，都不算交付。',
+    ] : []),
     '', '【官方参考】', ...DIY_SOURCES.map(item => item.label + '：' + item.url),
   ].join('\n');
 }

@@ -3,7 +3,7 @@ import {resolve} from 'node:path';
 import {createHash} from 'node:crypto';
 import {projectRoot, upstreamWeb} from './paths.mjs';
 // Restore the immutable accepted owl snapshot; never rebuild or flash silently.
-const release = resolve(projectRoot, 'resources/templates/2026-11-25');
+const release = resolve(projectRoot, 'resources/templates/2026-12-01');
 const manifest = JSON.parse(readFileSync(resolve(release, 'manifest.json')));
 const owl = resolve(projectRoot, 'public/downloads/owl'); mkdirSync(owl,{recursive:true});
 for (const name of ['owl.xsa','owl-template.zip']) {

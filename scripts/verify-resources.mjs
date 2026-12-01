@@ -4,7 +4,7 @@ import {createHash} from 'node:crypto';
 import {projectRoot} from './paths.mjs';
 import {TEMPLATE_DOWNLOADS, TEMPLATE_VERSION} from '../src/template-resources.js';
 const hash = bytes => createHash('sha256').update(bytes).digest('hex');
-const release = resolve(projectRoot,'resources/templates/2026-11-25');
+const release = resolve(projectRoot,'resources/templates/2026-12-01');
 const manifest = JSON.parse(readFileSync(resolve(release,'manifest.json')));
 if (manifest.tag !== TEMPLATE_VERSION) throw new Error('DIY template version mismatch');
 for (const role of ['grok','owl']) {
