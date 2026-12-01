@@ -34,6 +34,7 @@ import json
 import math
 import os
 import sys
+import urllib.request
 import bpy
 import bmesh
 from mathutils import Matrix, Vector, Euler
@@ -404,7 +405,7 @@ def create_side_lego_pin(name, side, hole_y, mat, through_helmet_skirt=False):
     rot_y = math.pi / 2.0 if side < 0 else -math.pi / 2.0
     pin = create_lathe_pin(name, profile, segs=32, loc=(side * root_abs_x, hole_y, LEGO_HOLE_Z), rot=(0, rot_y, 0), mat=mat)
 
-    # 1) Dual-flat top & bottom chord truncation in Blender Y (= Print Z when Armor rotates +90° around X!):
+    # 1) Dual-flat top & bottom chord truncation in Blender Y (= Print Z when Armor rotates -90° around X, rear-down / front-up!):
     #    Truncates |Y - hole_y| > 1.80 mm along the exposed shaft so print-bottom overhang is recessed 0.625 mm!
     flat_len = flat_start_abs_x - tip_abs_x + 0.60
     flat_cx = side * ((flat_start_abs_x + tip_abs_x) / 2.0 - 0.25)
@@ -434,30 +435,57 @@ def create_side_lego_pin(name, side, hole_y, mat, through_helmet_skirt=False):
 
 def create_base_lego_pin(name, pin_x, pin_y, mat):
     """
-    Community Unslotted Solid-Core Octagonal Guide Pin for Vertical (+Z) Flat-Bed Printing:
-      - Never split a vertical Z-layered FDM pin! Instead, an 8-sided solid-core octagonal guide shaft
-        (Ø4.74 mm across rounded vertices / 4.38 mm across flats -> 8-line low-friction contact inside Ø4.85 mm bore!)
-        with a generous R0.85 mm root fillet and 25° bullet nose achieves 0% Z-layer bending stress, 5x shear strength,
-        and effortless drop-in alignment, while BootHull's continuous-XY perimeter keeper clips hold the Base flange!
+    Community Unslotted Solid-Core 8-Rib Octagonal Pin for Vertical (+Z) Flat-Bed Printing:
+      - Never split a vertical Z-layered FDM pin! Instead, an 8-sided solid-core octagonal shaft
+        (Ø4.83 mm across 8 rounded vertices / 4.46 mm across 8 flats -> snug 8-line micro-rib friction fit
+        inside Official_Base's Ø4.85-4.87 mm bore while venting air along the 8 flats!) with an R0.85 mm
+        root fillet and 25° bullet nose achieves 0% Z-layer bending stress, 5x shear strength, and zero rattle,
+        paired with BootHull's continuous-XY leaf-spring side snap-latch over the Z_rel=8.0 mm Base shelf!
     """
     profile = [
-        (BASE_BOT_Z - 1.80, 2.92),  # Anchored deeply inside BootSole
-        (BASE_BOT_Z + 0.35, 2.92),  # Ø5.84 mm bolster inside Base's Ø6.20 x 1.0 mm bottom countersink
-        (BASE_BOT_Z + 0.68, 2.58),  # Smooth R0.85 mm root fillet step 1 (strictly inside Z_rel < 1.00 countersink!)
-        (BASE_BOT_Z + 0.92, 2.37),  # Smooth R0.85 mm root fillet step 2 -> Ø4.74 mm circumcircle octagon before bore ledge!
-        (BASE_BOT_Z + 6.45, 2.37),  # Silky-smooth 8-facet guide shaft (4.38 mm across flats, 0 interference!)
-        (BASE_BOT_Z + 7.85, 1.55),  # Long 25° bullet lead-in nose (Ø3.10 mm tip)
+        (BASE_BOT_Z - 1.80, 2.92),   # Anchored deeply inside BootSole
+        (BASE_BOT_Z + 0.35, 2.92),   # Ø5.84 mm bolster inside Base's Ø6.20 x 1.0 mm bottom countersink
+        (BASE_BOT_Z + 0.68, 2.58),   # Smooth R0.85 mm root fillet step 1 (strictly inside Z_rel < 1.00 countersink!)
+        (BASE_BOT_Z + 0.92, 2.415),  # Smooth R0.85 mm root fillet step 2 -> Ø4.83 mm 8-rib octagon (< Ø4.85 bore -> 0 BVH overlap!)
+        (BASE_BOT_Z + 4.40, 2.415),  # Snug 8-vertex micro-rib friction zone (4.46 mm across flats)
+        (BASE_BOT_Z + 6.45, 2.390),  # Gentle upper guide taper (Ø4.78 mm) for silky entry
+        (BASE_BOT_Z + 7.85, 1.550),  # Long 25° bullet lead-in nose (Ø3.10 mm tip)
     ]
     return create_lathe_pin(name, profile, segs=8, ang_offset=math.pi / 8.0, loc=(pin_x, pin_y, 0.0), mat=mat)
 
 # ---------------------------------------------------------------------------
-# 1. Load Official K151 STL Reference Meshes (True Non-Flipped CAD Alignment!)
+# 1. Load Official K151 STL Reference Meshes (Auto-Fetched & True Non-Flipped CAD Alignment!)
 # ---------------------------------------------------------------------------
+OFFICIAL_STL_URLS = [
+    "https://cdn.jsdelivr.net/gh/m5stack/M5_Hardware@master/Products/K151_StackChan/Structures/{name}",
+    "https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/{name}",
+]
+
+def ensure_official_stl(filename):
+    os.makedirs(REFS_STL_DIR, exist_ok=True)
+    local_path = os.path.join(REFS_STL_DIR, filename)
+    if os.path.exists(local_path) and os.path.getsize(local_path) > 1024:
+        return local_path
+    for tmpl in OFFICIAL_STL_URLS:
+        url = tmpl.format(name=filename)
+        try:
+            req = urllib.request.Request(url, headers={"User-Agent": "StackChan-Workshop-Builder/1.0"})
+            with urllib.request.urlopen(req, timeout=20) as resp:
+                data = resp.read()
+            if len(data) > 1024:
+                with open(local_path, "wb") as f:
+                    f.write(data)
+                print(f"  [auto-fetch] Downloaded {filename} ({len(data)} bytes) from {url}")
+                return local_path
+        except Exception as exc:
+            print(f"  [auto-fetch] Mirror {url} unavailable: {exc}")
+    return local_path
+
 def load_aligned_official_stls():
     loaded = {}
-    mb_path = os.path.join(REFS_STL_DIR, "StackChan-MainBody.stl")
-    base_path = os.path.join(REFS_STL_DIR, "StackChan-Base.stl")
-    cover_path = os.path.join(REFS_STL_DIR, "StackChan-BaseCover.stl")
+    mb_path = ensure_official_stl("StackChan-MainBody.stl")
+    base_path = ensure_official_stl("StackChan-Base.stl")
+    cover_path = ensure_official_stl("StackChan-BaseCover.stl")
 
     if os.path.exists(mb_path):
         bpy.ops.wm.stl_import(filepath=mb_path)
@@ -562,15 +590,20 @@ cutter_left_io = create_box("Cutter_LeftIO", (26.0, 17.05, 42.3), loc=(-HEAD_W /
 cutter_right_spk = create_box("Cutter_RightSpk", (26.0, 16.45, 41.0), loc=(HEAD_W / 2.0 + 10.0, (-30.65 + -14.20) / 2.0, 0.5))
 # Trim rear crown cleanly at MAINBODY_REAR_WALL_Y - 0.20 (+28.55 mm) so Helmet aligns flush with MainBody rear wall & clears the 2.0 mm top-rear lip!
 cutter_open_back = create_box("Cutter_OpenBack", (120.0, 30.0, 120.0), loc=(0, MAINBODY_REAR_WALL_Y - 0.20 + 15.0, 0))
-# Precision 0.28 mm/side drop-in pocket for K151 Base (48.0 x 56.0 mm)
-cutter_base_drop = create_box("Cutter_BaseDrop", (BASE_W + 0.56, BASE_D + 0.60, 26.0), loc=(0, BASE_CENTER_Y, BASE_BOT_Z - 0.20 + 13.0), bevel=0.35, segs=1)
+# Precision 0.14 mm/side snug drop-in pocket for K151 Base (Official_Base actual outer = 47.964 x 55.964 mm -> zero rattle!)
+cutter_base_drop = create_box("Cutter_BaseDrop", (BASE_W + 0.24, BASE_D + 0.28, 26.0), loc=(0, BASE_CENTER_Y, BASE_BOT_Z - 0.20 + 13.0), bevel=0.30, segs=1)
 cutter_base_usbc = create_box("Cutter_BaseUSBC", (24.0, 22.0, 14.0), loc=(0, BASE_CENTER_Y + BASE_D / 2.0 + 6.0, BASE_BOT_Z + 6.0))
 cutter_screen_front = create_box("Cutter_ScreenFront", (47.5, 16.0, 44.5), loc=(0, FRONT_Y - 5.0, -2.2), bevel=1.8, segs=2)
+
+# Self-supporting ~45° inner-brim bevel cutter (eliminates the 90° mid-air overhang at Y=-31.55 inside the front visor when printed rear-down!)
+brim_chamfer_l = [(-23.38, -31.45, 27.18), (-23.38, -34.25, 24.18), (-23.38, -34.25, 18.00), (-23.38, -31.45, 18.00)]
+brim_chamfer_r = [( 23.38, -31.45, 27.18), ( 23.38, -34.25, 24.18), ( 23.38, -34.25, 18.00), ( 23.38, -31.45, 18.00)]
+cutter_inner_brim = create_loft("Cutter_InnerBrimChamfer", [brim_chamfer_l, brim_chamfer_r], bevel=0.0)
 
 cutters = [
     cutter_helmet_head, cutter_head, cutter_chin_core, cutter_top_touch,
     cutter_left_io, cutter_right_spk, cutter_open_back, cutter_base_drop,
-    cutter_base_usbc, cutter_screen_front,
+    cutter_base_usbc, cutter_screen_front, cutter_inner_brim,
 ]
 
 # ---------------------------------------------------------------------------
@@ -627,14 +660,14 @@ r_brow_base = [
     (-HW + 2.0, -28.6, TEMPLE_BOT_Z),
 ]
 r_brow_tip = [
-    (-HW - 0.6, -34.2, HH - 4.8),
+    (-HW - 0.6, -34.2, HH - 3.6),
     (-HW - 1.2, -34.2, HH + 0.6),
     (-HW + 5.8, -34.2, HH + 5.6),
     ( HW - 5.8, -34.2, HH + 5.6),
     ( HW + 1.2, -34.2, HH + 0.6),
-    ( HW + 0.6, -34.2, HH - 4.8),
-    ( HW - 4.0, -34.2, HH - 4.8),
-    (-HW + 4.0, -34.2, HH - 4.8),
+    ( HW + 0.6, -34.2, HH - 3.6),
+    ( HW - 4.0, -34.2, HH - 3.6),
+    (-HW + 4.0, -34.2, HH - 3.6),
 ]
 
 helmet_main = create_loft("Helmet_Main", [r_rear, r_mid_rear, r_mid, r_brow_base, r_brow_tip], bevel=1.1, segs=3, mat=MAT_SAND)
@@ -700,8 +733,8 @@ crest_r0 = [(-7.4, -27.2, HH + 7.0), (7.4, -27.2, HH + 7.0), (6.0, -27.2, HH - 1
 crest_r1 = [(-5.4, -35.8, HH + 3.6), (5.4, -35.8, HH + 3.6), (3.8, -35.8, HH - 3.2), (-3.8, -35.8, HH - 3.2)]
 helmet_frame_parts.append(create_loft("ForeheadCrest", [crest_r0, crest_r1], bevel=0.7, segs=3, mat=MAT_FRAME))
 
-lime_r0 = [(-3.4, -33.4, HH - 1.0), (3.4, -33.4, HH - 1.0), (2.2, -33.4, HH - 4.4), (-2.2, -33.4, HH - 4.4)]
-lime_r1 = [(-2.6, -36.6, HH - 1.4), (2.6, -36.6, HH - 1.4), (1.6, -36.6, HH - 4.0), (-1.6, -36.6, HH - 4.0)]
+lime_r0 = [(-3.4, -34.1, HH - 1.0), (3.4, -34.1, HH - 1.0), (2.2, -34.1, HH - 3.8), (-2.2, -34.1, HH - 3.8)]
+lime_r1 = [(-2.6, -36.6, HH - 1.4), (2.6, -36.6, HH - 1.4), (1.6, -36.6, HH - 3.8), (-1.6, -36.6, HH - 3.8)]
 helmet_lime_parts.append(create_loft("ForeheadCore", [lime_r0, lime_r1], bevel=0.35, segs=2, mat=MAT_LIME))
 
 # Twin dual-tone swept blade antennas
@@ -726,6 +759,8 @@ for o in helmet_sand_parts + helmet_frame_parts + helmet_lime_parts:
     apply_boolean(o, cutter_right_spk, 'DIFFERENCE')
     apply_boolean(o, cutter_open_back, 'DIFFERENCE')
     apply_boolean(o, cutter_screen_front, 'DIFFERENCE')
+for o in helmet_sand_parts + helmet_frame_parts:
+    apply_boolean(o, cutter_inner_brim, 'DIFFERENCE')
 
 # Punch precision Ø5.55 mm horizontal ear-lug clearance holes & close-fitting 2-stage brow mortises LAST!
 for side in (-1, 1):
@@ -788,13 +823,13 @@ def build_side_armor(side):
     )
     frame.append(bracket_front)
 
-    # Rear inner pin boss behind Helmet's recessed lug (|X| = 30.45..34.65, Y = +7.70..+16.00, enclosed INSIDE Pauldron!)
+    # Rear inner pin boss behind Helmet's recessed lug (|X| = 30.45..34.65, Y = +7.70..+16.55 -> trimmed flat at +16.25!)
     rb_x_in = ARMOR_LUG_CLEAR_X  # 30.45 mm
     rb_w = 4.2
     bracket_rear = create_box(
         f"ShoulderBracketRear_{side}",
-        (rb_w, 8.3, 9.8),
-        loc=(side * (rb_x_in + rb_w / 2.0), LEGO_HOLE_YS[2], 15.0),
+        (rb_w, 8.85, 9.8),
+        loc=(side * (rb_x_in + rb_w / 2.0), 7.70 + 8.85 / 2.0, 15.0),
         bevel=0.45, segs=2, mat=MAT_FRAME,
     )
     frame.append(bracket_rear)
@@ -802,7 +837,7 @@ def build_side_armor(side):
     # Mechanical shoulder joint drum (centered cleanly under pauldron dome)
     frame.append(create_cylinder(f"ShoulderDrum_{side}", 5.8, 5.0, segs=20, loc=(side * (HW + 5.4), py - 1.0, 8.2), rot=(0, math.pi / 2, 0), bevel=0.45, mat=MAT_FRAME))
 
-    # Unified bold sculpted dome pauldron (Y = -8.00 .. +16.40, Z <= +19.8 -> covers ALL 3 pins & spares StackChan sticker!)
+    # Unified bold sculpted dome pauldron (Y = -8.00 .. +16.25 flat rear bed datum, Z <= +19.8 -> solid infill shell, 0 internal overhang!)
     p_front = [
         (side * (HW + 2.2),  -7.9,  1.2),
         (side * (HW + 9.6),  -7.9, -0.8),
@@ -820,19 +855,17 @@ def build_side_armor(side):
         (side * (HW + 2.0),  py, 18.6),
     ]
     p_back = [
-        (side * (ARMOR_LUG_CLEAR_X + 0.4), 16.3,  2.2),
-        (side * (HW + 9.8),                16.3,  0.4),
-        (side * (HW + 13.0),               15.3,  6.5),
-        (side * (HW + 11.4),               15.3, 14.6),
-        (side * (HW + 5.8),                16.3, 18.6),
-        (side * (ARMOR_LUG_CLEAR_X + 0.4), 16.3, 17.6),
+        (side * (ARMOR_LUG_CLEAR_X + 0.4), 16.6,  2.2),
+        (side * (HW + 9.8),                16.6,  0.4),
+        (side * (HW + 13.0),               16.6,  6.5),
+        (side * (HW + 11.4),               16.6, 14.6),
+        (side * (HW + 5.8),                16.6, 18.6),
+        (side * (ARMOR_LUG_CLEAR_X + 0.4), 16.6, 17.6),
     ]
     if side < 0:
         p_front, p_mid, p_back = list(reversed(p_front)), list(reversed(p_mid)), list(reversed(p_back))
 
     pauldron = create_loft(f"Pauldron_{side}", [p_front, p_mid, p_back], bevel=1.15, segs=3, mat=MAT_SAND)
-    inner_pocket = create_box(f"Cut_PauldronHollow_{side}", (8.0, 14.0, 12.0), loc=(side * (HW + 6.0), py - 1.0, 7.6), bevel=1.0, segs=2)
-    apply_boolean(pauldron, inner_pocket, 'DIFFERENCE', delete_cutter=True)
 
     vent_bay_cut = create_box(f"Cut_ShoulderVent_{side}", (5.5, 11.2, 9.8), loc=(side * (HW + 14.0), py - 0.5, 9.8), rot=(0, -side * 0.22, 0), bevel=0.4, segs=2)
     apply_boolean(pauldron, vent_bay_cut, 'DIFFERENCE', delete_cutter=True)
@@ -889,15 +922,23 @@ def build_side_armor(side):
         (40.0, 60.0, 20.0),
         loc=(side * (HW + 10.0), 4.0, 20.5 + 10.0),
     )
+    # Coplanar flat rear bed-contact plane at Y = +16.25 mm so SideArmor rests rock-solid on Z_print=0 when rotated rotX=-90° (front showcase face UP!)
+    cutter_armor_rear_bed = create_box(
+        f"Cut_ArmorRearBed_{side}",
+        (45.0, 20.0, 60.0),
+        loc=(side * (HW + 10.0), 16.25 + 10.0, 2.0),
+    )
 
     for o in sand + frame + lime:
         apply_boolean(o, cutter_head, 'DIFFERENCE')
         apply_boolean(o, cutter_left_io, 'DIFFERENCE')
         apply_boolean(o, cutter_lug_pocket, 'DIFFERENCE')
         apply_boolean(o, cutter_helmet_ceiling, 'DIFFERENCE')
+        apply_boolean(o, cutter_armor_rear_bed, 'DIFFERENCE')
 
     bpy.data.objects.remove(cutter_lug_pocket, do_unlink=True)
     bpy.data.objects.remove(cutter_helmet_ceiling, do_unlink=True)
+    bpy.data.objects.remove(cutter_armor_rear_bed, do_unlink=True)
 
     # Add ALL 3 Community Dual-Flat Keyhole-Slot Compliant LEGO Pins AFTER clearance cuts!
     pins = [
@@ -1061,7 +1102,7 @@ def build_boot_half(side):
     for idx_y, pin_y in enumerate(BASE_LEGO_YS):
         frame.append(create_base_lego_pin(f"BaseLegoPin_{side}_{idx_y}", pin_x, pin_y, MAT_FRAME))
 
-    # Open-top faceted mecha boot armor tray
+    # Open-top faceted mecha boot armor tray (widened upper outer shoulder houses a concealed continuous-XY leaf-spring latch!)
     b_toe = [
         (-11.4, BASE_CENTER_Y - 36.0, sole_top_z - 0.65), ( 11.4, BASE_CENTER_Y - 36.0, sole_top_z - 0.65),
         (  9.8, BASE_CENTER_Y - 36.0, sole_bot_z + 8.8),  (  6.4, BASE_CENTER_Y - 36.0, sole_bot_z + 10.8),
@@ -1069,37 +1110,50 @@ def build_boot_half(side):
     ]
     b_front_deck = [
         (-13.8, BASE_CENTER_Y - 25.5, sole_top_z - 0.65), ( 13.8, BASE_CENTER_Y - 25.5, sole_top_z - 0.65),
-        ( 12.6, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 9.2),  (  9.8, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 11.2),
-        ( -9.8, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 11.2), (-12.6, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 9.2),
+        ( 13.5, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 9.6),  ( 11.8, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 11.2),
+        (-11.8, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 11.2), (-13.5, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 9.6),
     ]
     b_back = [
         (-13.8, BASE_CENTER_Y + 31.4, sole_top_z - 0.65), ( 13.8, BASE_CENTER_Y + 31.4, sole_top_z - 0.65),
-        ( 12.6, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 9.2),  (  9.8, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 11.2),
-        ( -9.8, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 11.2), (-12.6, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 9.2),
+        ( 13.5, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 9.6),  ( 11.8, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 11.2),
+        (-11.8, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 11.2), (-13.5, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 9.6),
     ]
-    boot_hull = create_loft(f"BootHull_{side}", [b_toe, b_front_deck, b_back], bevel=1.35, segs=3, mat=MAT_SAND)
+    boot_hull = create_loft(f"BootHull_{side}", [b_toe, b_front_deck, b_back], bevel=1.25, segs=3, mat=MAT_SAND)
     boot_hull.location.x = bx
     apply_transforms(boot_hull)
 
-    # 3 crisp outer ankle vent grooves
+    # 3 crisp outer ankle vent grooves (Y_rel = -15.2, -11.6, -8.0 -> cleanly ahead of the side spring pocket!)
     for k in range(3):
-        gv_cut = create_box(f"Cut_BootGroove_{side}_{k}", (3.2, 1.6, 5.0), loc=(bx + side * 13.4, BASE_CENTER_Y - 14.0 + k * 3.8, BASE_BOT_Z + 4.4), rot=(0.2, 0, 0))
+        gv_y = BASE_CENTER_Y - 15.2 + k * 3.6
+        gv_cut = create_box(f"Cut_BootGroove_{side}_{k}", (3.2, 1.5, 5.0), loc=(bx + side * 13.4, gv_y, BASE_BOT_Z + 4.4), rot=(0.2, 0, 0))
         apply_boolean(boot_hull, gv_cut, 'DIFFERENCE', delete_cutter=True)
-        frame.append(create_box(f"BootGrooveBack_{side}_{k}", (1.2, 1.4, 4.4), loc=(bx + side * 12.2, BASE_CENTER_Y - 14.0 + k * 3.8, BASE_BOT_Z + 4.4), rot=(0.2, 0, 0), mat=MAT_FRAME))
+        frame.append(create_box(f"BootGrooveBack_{side}_{k}", (1.2, 1.35, 4.4), loc=(bx + side * 12.2, gv_y, BASE_BOT_Z + 4.4), rot=(0.2, 0, 0), mat=MAT_FRAME))
 
     apply_boolean(boot_hull, cutter_base_drop, 'DIFFERENCE')
     apply_boolean(boot_hull, cutter_base_usbc, 'DIFFERENCE')
 
-    # Gentle 45°-chamfered continuous-XY-perimeter flange keeper ridge above Z_rel=8.15 mm (where Base steps to |X|=15.33 mm!):
-    # Clicks softly over Base's 8.0 mm side flange (0.26 mm elastic flex in continuous XY boot wall, 0 support needed, 0 Base collision!)
+    # Top-open vertical flex slot (|X|=25.65..26.95, Y_rel=-4.5..+13.5, Z_rel=1.8..12.5):
+    # Creates an unbreakable 1.53 mm thick x 18.0 mm long continuous-XY horizontal leaf-spring inner wall
+    # with built-in 1.30 mm over-travel stop and unbroken outer armor surface (0 overhangs, 0 supports!).
+    spring_slot = create_box(
+        f"Cut_BootSpringSlot_{side}",
+        (1.30, 18.00, 11.00),
+        loc=(side * 26.30, BASE_CENTER_Y + 4.50, BASE_BOT_Z + 7.30),
+        bevel=0.25, segs=1,
+    )
+    apply_boolean(boot_hull, spring_slot, 'DIFFERENCE', delete_cutter=True)
+
+    # Positive-click 45°-chamfered XY leaf-spring keeper latch (Y_rel=-3.5..+12.5, Z_rel=8.12..10.35):
+    # Crest at |X|=23.22 mm engages 0.76 mm/side (1.52 mm total!) over Official_Base's Z_rel=8.00 mm flange (|X|=23.98 mm),
+    # while clearing Official_Base's upper turret (|X|<=22.47 mm above Z_rel=8.05) by 0.75 mm -> 0 BVH collision!
     kp_profile_xz = [
-        (24.55, BASE_BOT_Z + 8.15),
-        (23.72, BASE_BOT_Z + 8.80),
-        (23.72, BASE_BOT_Z + 9.25),
-        (24.55, BASE_BOT_Z + 9.95),
+        (24.30, BASE_BOT_Z + 8.12),
+        (23.22, BASE_BOT_Z + 9.05),
+        (23.22, BASE_BOT_Z + 9.35),
+        (24.30, BASE_BOT_Z + 10.35),
     ]
-    kp_front = [(side * x, BASE_CENTER_Y - 7.0, z) for (x, z) in kp_profile_xz]
-    kp_back = [(side * x, BASE_CENTER_Y + 7.0, z) for (x, z) in kp_profile_xz]
+    kp_front = [(side * x, BASE_CENTER_Y - 3.5, z) for (x, z) in kp_profile_xz]
+    kp_back = [(side * x, BASE_CENTER_Y + 12.5, z) for (x, z) in kp_profile_xz]
     if side < 0:
         kp_front, kp_back = list(reversed(kp_front)), list(reversed(kp_back))
     keeper = create_loft(f"BootFlangeKeeper_{side}", [kp_front, kp_back], bevel=0.0, mat=MAT_SAND)
@@ -1474,6 +1528,23 @@ render_shot("exo01-v4-cutaway-chin-clip.png", (-24, -125, 22), target=(-24, -32.
 for c in cut_clones3:
     bpy.data.objects.remove(c, do_unlink=True)
 bpy.data.objects.remove(slice_front, do_unlink=True)
+
+# 10. Cross-Section Cutaway #4: Transverse slice at Y=BASE_CENTER_Y+4.5 right through Boot XY Leaf-Spring Latch & Official Base 8mm Shelf!
+slice_boot_front = create_box("_CutSliceBootFront", (220, 100, 220), loc=(0, BASE_CENTER_Y + 4.5 - 50.0, -40.0))
+cut_clones4 = []
+for obj in [official_refs.get("base"), part_lookup.get("EXO01_LeftBoot_Sand"), part_lookup.get("EXO01_LeftBoot_Frame")]:
+    if obj is None: continue
+    c = duplicate_obj(obj, f"_cutB_{obj.name}")
+    c.hide_render = False
+    apply_boolean(c, slice_boot_front, 'DIFFERENCE')
+    cut_clones4.append(c)
+for obj in list(scene.collection.objects):
+    if obj.type == 'MESH' and obj not in cut_clones4:
+        obj.hide_render = True
+render_shot("exo01-v6-cutaway-boot-latch.png", (-24, -95, -35), target=(-24, BASE_CENTER_Y + 4.5, -37), lens=95.0)
+for c in cut_clones4:
+    bpy.data.objects.remove(c, do_unlink=True)
+bpy.data.objects.remove(slice_boot_front, do_unlink=True)
 
 print("\nExported", len(multi_manifest), "multicolor parts and", len(mono_manifest), "monochrome parts to", OUT_DIR)
 if audit_errors:

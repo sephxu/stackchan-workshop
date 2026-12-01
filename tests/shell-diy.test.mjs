@@ -88,6 +88,12 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
     'StackChan-MainBody.stl',
     'StackChan-Base.stl',
     'StackChan-BaseCover.stl',
+    'https://cdn.jsdelivr.net/gh/m5stack/M5_Hardware@master/Products/K151_StackChan/Structures/StackChan-MainBody.stl',
+    'https://cdn.jsdelivr.net/gh/sephxu/stackchan-workshop@main/scripts/blender/build_exo01_blender.py',
+    'https://cdn.jsdelivr.net/gh/sephxu/stackchan-workshop@main/scripts/pack-blender-3mf.mjs',
+    'https://cdn.jsdelivr.net/gh/sephxu/stackchan-workshop@main/scripts/validate-shell.mjs',
+    'rotX = -90°',
+    'BambuStudio:3mfVersion',
     '原生壳叠加套壳',
     '电源键、USB-C 插头空间与 PIN',
     '32 mm',
@@ -150,6 +156,9 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
   const uniqueColors = new Set(multiParts.map(p => p.color));
   assert.deepEqual([...uniqueColors].sort(), ['#2B2F36', '#C6F836', '#DDD4C5']);
 
+  const monoText = new TextDecoder().decode(monoBytes);
+  assert.ok(monoText.includes('BambuStudio:3mfVersion'), 'monochrome 3MF must include BambuStudio:3mfVersion so Bambu Studio activates 3 walls & tree supports');
+  assert.ok(monoText.includes('Metadata/slice_info.config'), 'monochrome 3MF must include Metadata/slice_info.config');
   const monoParts = await parse3MFParts(monoBytes);
   assert.equal(monoParts.length, 6, 'monochrome 3MF should preserve 6 printable modular assemblies on 1 plate');
   assert.equal(new Set(monoParts.map(p => p.color)).size, 1);
@@ -168,6 +177,9 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
   assert.ok(Math.abs(monoBb.min.z) < 0.05, `mono 1-plate parts must rest on Z=0, got ${monoBb.min.z}`);
 
   const meta = JSON.parse(readFileSync(resolve(dir, 'exo01-blender-meta.json'), 'utf8'));
+  // LeftArmor & RightArmor must use rotXRad = -Math.PI/2 (rear down, showcase front UP!)
+  assert.ok(Math.abs(meta.moduleMeta.EXO01_LeftArmor.rotXRad - (-Math.PI / 2)) < 1e-6, 'LeftArmor must rotate -90° so showcase front faces UP');
+  assert.ok(Math.abs(meta.moduleMeta.EXO01_RightArmor.rotXRad - (-Math.PI / 2)) < 1e-6, 'RightArmor must rotate -90° so showcase front faces UP');
   const headGeos = p1Parts.map(p => {
     const modInfo = meta.moduleMeta[p.moduleName];
     const [cx, cy, minZ] = modInfo.printOriginBlender;

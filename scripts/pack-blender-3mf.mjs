@@ -40,8 +40,8 @@ const MODULE_PRINT_PLAN = [
     plate: 1,
     group: 'head',
     explode: [0, 28, 0],
-    rotXRad: -Math.PI / 2, // Rear flat rim down (374 mm² bed contact, halves overhang, clean Ø5.35 mm LEGO lug holes & brow pockets)
-    orientationLabel: '后背齐平面朝下',
+    rotXRad: -Math.PI / 2, // Rear flat rim down (374 mm² bed contact, self-supporting ~45° inner brim bevel, clean Ø5.55 mm lug holes)
+    orientationLabel: '后背齐平面朝下（帽檐内侧 45° 斜坡）',
     bedPos: [128, 168],     // AMS Plate 1 position centered on 256x256
     monoBedPos: [128, 170], // Monochrome single-plate position centered on 256x256 (Y: 139..201)
     support: {
@@ -54,7 +54,7 @@ const MODULE_PRINT_PLAN = [
       label: '树状支撑（自动 · 仅热床 · 30°）',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '后背切面贴床，双天线自支撑，前眉双卡槽 3.4 mm 小桥无支撑，内腔树状支撑不留外观疤痕',
+    note: '后背切面贴床，帽檐内侧 45° 自支撑斜坡消除悬空拉丝，内腔有机树状支撑仅落热床不伤外观',
   },
   {
     key: 'LeftArmor',
@@ -62,21 +62,21 @@ const MODULE_PRINT_PLAN = [
     plate: 1,
     group: 'head',
     explode: [-26, 0, 0],
-    rotXRad: Math.PI / 2, // Side-back down so 3 LEGO split-pins print horizontally along XY (5x bending strength!)
-    orientationLabel: '后侧平躺（插销水平走线）',
+    rotXRad: -Math.PI / 2, // Rear (+Y=16.25) flat rim DOWN on bed -> ALL front (-Y), outer & top showcase faces point UP (+Z_print), 3 LEGO pins horizontal!
+    orientationLabel: '后沿平贴热床（正面朝上 · 插销水平）',
     bedPos: [64, 128],
     monoBedPos: [62, 80],
     support: {
       enable: true,
       type: 'tree(auto)',
       style: 'organic',
-      buildPlateOnly: false,
+      buildPlateOnly: true,
       thresholdAngle: 30,
       topZDistance: 0.2,
-      label: '树状支撑（自动 · Organic · 30°）',
+      label: '树状支撑（自动 · 仅热床 · 30°）',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂',
+    note: '肩甲后沿齐平贴床，正面/外侧展示面全部朝上光洁成形；树状支撑仅托住小臂背面，3 枚水平弹性乐高销丝滑不断裂',
   },
   {
     key: 'RightArmor',
@@ -84,21 +84,21 @@ const MODULE_PRINT_PLAN = [
     plate: 1,
     group: 'head',
     explode: [26, 0, 0],
-    rotXRad: Math.PI / 2,
-    orientationLabel: '后侧平躺（插销水平走线）',
+    rotXRad: -Math.PI / 2, // Rear (+Y=16.25) flat rim DOWN on bed -> ALL front (-Y), outer & top showcase faces point UP (+Z_print), 3 LEGO pins horizontal!
+    orientationLabel: '后沿平贴热床（正面朝上 · 插销水平）',
     bedPos: [192, 128],
     monoBedPos: [194, 80],
     support: {
       enable: true,
       type: 'tree(auto)',
       style: 'organic',
-      buildPlateOnly: false,
+      buildPlateOnly: true,
       thresholdAngle: 30,
       topZDistance: 0.2,
-      label: '树状支撑（自动 · Organic · 30°）',
+      label: '树状支撑（自动 · 仅热床 · 30°）',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂',
+    note: '肩甲后沿齐平贴床，正面/外侧展示面全部朝上光洁成形；树状支撑仅托住小臂背面，3 枚水平弹性乐高销丝滑不断裂',
   },
   {
     key: 'FrontChin',
@@ -132,7 +132,7 @@ const MODULE_PRINT_PLAN = [
       label: '免支撑',
     },
     brim: { type: 'no_brim', width: 0, label: '无需 Brim' },
-    note: '大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底',
+    note: '大平底免支撑，0.14 mm 紧配底座槽 + 2 枚 Φ4.83 实心八棱微筋销（不断裂）+ 18 mm 连续 XY 板簧侧扣（0.76 mm 脆响锁底）',
   },
   {
     key: 'RightBoot',
@@ -149,7 +149,7 @@ const MODULE_PRINT_PLAN = [
       label: '免支撑',
     },
     brim: { type: 'no_brim', width: 0, label: '无需 Brim' },
-    note: '大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底',
+    note: '大平底免支撑，0.14 mm 紧配底座槽 + 2 枚 Φ4.83 实心八棱微筋销（不断裂）+ 18 mm 连续 XY 板簧侧扣（0.76 mm 脆响锁底）',
   },
 ];
 
@@ -506,7 +506,9 @@ const multi3mf = exportStandardPlate3MF({
   modules: [...plate1.multiModules, ...offsetPlate2(plate2.multiModules)],
 });
 
-// Single-plate monochrome 3MF WITH embedded Bambu Studio process + per-object support/brim profile!
+// Single-plate monochrome 3MF WITH full authentic Bambu Lab P1S 0.4 nozzle profile + per-object support/brim overrides!
+const p1sPresetPath = resolve(process.cwd(), 'scripts/bambu-p1s-preset.json');
+const p1sPresetJson = existsSync(p1sPresetPath) ? JSON.parse(readFileSync(p1sPresetPath, 'utf8')) : null;
 const makerWorldMono3mf = buildMakerWorldMono3MF(monoBedStlPaths, planByFilename);
 const mono3mf = makerWorldMono3mf || exportStandardPlate3MF({
   title: 'StackChan-K151-EXO01-SinglePlate-Monochrome',
@@ -515,6 +517,7 @@ const mono3mf = makerWorldMono3mf || exportStandardPlate3MF({
   filaments: FILAMENTS_MONO,
   modules: monoSingleModules,
   embedBambuSettings: true,
+  projectSettings: p1sPresetJson,
 });
 
 // Clean up legacy monochrome split plate files if present

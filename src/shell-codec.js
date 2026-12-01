@@ -519,8 +519,13 @@ ${compRefs.join('\n')}
     recordModuleSettings(asmId, mod, totalFaces);
   }
 
+  const bambuXmlns = embedBambuSettings ? ' xmlns:BambuStudio="http://schemas.bambulab.com/package/2021"' : '';
+  const bambuMetaXml = embedBambuSettings
+    ? '\n  <metadata name="Application">BambuStudio-02.09.01.70</metadata>\n  <metadata name="BambuStudio:3mfVersion">1</metadata>'
+    : '';
+
   const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
-<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02">
+<model unit="millimeter" xml:lang="en-US" xmlns="http://schemas.microsoft.com/3dmanufacturing/core/2015/02"${bambuXmlns}>${bambuMetaXml}
   <metadata name="Title">${escapeXml(title)}</metadata>
   <metadata name="Designer">Stack-chan Workshop</metadata>
   <metadata name="Description">${escapeXml(description)}</metadata>
@@ -558,9 +563,16 @@ ${buildItemsXml.join('\n')}
 
   if (embedBambuSettings) {
     const defaultProjSettings = {
+      from: 'project',
+      version: '02.09.01.70',
+      printer_model: 'Bambu Lab P1S',
+      printer_settings_id: 'Bambu Lab P1S 0.4 nozzle',
+      print_settings_id: '0.20mm Standard @BBL X1C',
+      filament_settings_id: filaments.map(() => 'Bambu PLA Basic @BBL P1S 0.4 nozzle'),
       printable_area: ['0x0', '256x0', '256x256', '0x256'],
       printable_height: '250',
       nozzle_diameter: ['0.4'],
+      ...(projectSettings || {}),
       filament_colour: filaments.map(f => normalizeHexColor(f.color)),
       filament_type: filaments.map(f => f.type || 'PLA'),
       layer_height: '0.2',
@@ -571,14 +583,13 @@ ${buildItemsXml.join('\n')}
       enable_support: '1',
       support_type: 'tree(auto)',
       support_style: 'organic',
-      support_on_build_plate_only: '0',
+      support_on_build_plate_only: '1',
       support_threshold_angle: '30',
       support_top_z_distance: '0.2',
       support_interface_top_layers: '3',
       brim_type: 'outer_only',
       brim_width: '5',
       enable_prime_tower: '0',
-      ...(projectSettings || {}),
     };
     const modelSettingsXml = `<?xml version="1.0" encoding="UTF-8"?>
 <config>
@@ -591,9 +602,18 @@ ${settingsInstancesXml.join('\n')}
   </plate>
 </config>
 `;
+    const sliceInfoXml = `<?xml version="1.0" encoding="UTF-8"?>
+<config>
+  <header>
+    <header_item key="X-BBL-Client-Type" value="slicer"/>
+    <header_item key="X-BBL-Client-Version" value="02.09.01.70"/>
+  </header>
+</config>
+`;
     zipFiles.push(
       { name: 'Metadata/project_settings.config', data: JSON.stringify(defaultProjSettings, null, 2) },
       { name: 'Metadata/model_settings.config', data: modelSettingsXml },
+      { name: 'Metadata/slice_info.config', data: sliceInfoXml },
     );
   }
 

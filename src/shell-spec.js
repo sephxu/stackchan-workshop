@@ -27,8 +27,10 @@ export const K151_SPECS = Object.freeze({
     diameter: 4.85,
     countersinkDiameter: 6.2,
     countersinkDepth: 1.0,
-    pinDiameter: 4.74,
-    pinSnapDiameter: 4.74,
+    pinDiameter: 4.83,
+    pinFlatWidth: 4.46,
+    pinSnapDiameter: 4.83,
+    flangeLatchInterferenceMm: 0.76,
     depth: 8.0,
     xOffsets: Object.freeze([-16.0, 16.0]),
     zOffsets: Object.freeze([-24.0, 24.0]),
@@ -109,8 +111,27 @@ export const OFFICIAL_STL_PARTS = Object.freeze([
   { name: 'StackChan-ServoArm.stl', role: '舵机摆臂', sizeMm: [4.5, 24.0, 14.0] },
 ].map(item => Object.freeze({
   ...item,
-  url: `https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/${item.name}`,
+  url: `https://cdn.jsdelivr.net/gh/m5stack/M5_Hardware@master/Products/K151_StackChan/Structures/${item.name}`,
+  rawUrl: `https://raw.githubusercontent.com/m5stack/M5_Hardware/master/Products/K151_StackChan/Structures/${item.name}`,
 })));
+
+const WORKSHOP_RAW_CDN = 'https://cdn.jsdelivr.net/gh/sephxu/stackchan-workshop@main';
+export const WORKSHOP_SHELL_RESOURCES = Object.freeze({
+  repoUrl: 'https://github.com/sephxu/stackchan-workshop',
+  onlineShellWorkbenchUrl: 'https://sephxu.github.io/stackchan-workshop/shell.html',
+  files: Object.freeze([
+    { path: 'src/shell-spec.js', role: 'K151 实测基准尺寸、乐高孔坐标与避让区常量' },
+    { path: 'scripts/blender/build_exo01_blender.py', role: 'Blender 5.x EXO-01 实体建模、自动拉取原厂 STL 与 3D BVH 碰撞/扫掠审计范例' },
+    { path: 'scripts/pack-blender-3mf.mjs', role: '单色一盘（含拓竹 P1S 逐件支撑）与多色双盘 3MF 1.2 打包脚本' },
+    { path: 'scripts/bambu-p1s-preset.json', role: 'Bambu Lab P1S (0.4mm / PLA / 3壁 / 15% Gyroid / 树状支撑) 完整工程参数基准' },
+    { path: 'scripts/validate-shell.mjs', role: '命令行 STL/3MF 水密拓扑、毫米包络与侧边 IO 避让校验器' },
+    { path: 'src/shell-codec.js', role: '纯 JS 标准 3MF 1.2 与拓竹 BambuStudio:3mfVersion 编码/解析库' },
+    { path: 'src/shell-validator.js', role: '水密流形、浮空壳体、摆盘间距与接口避让几何校验核心' },
+  ].map(item => Object.freeze({
+    ...item,
+    url: `${WORKSHOP_RAW_CDN}/${item.path}`,
+  }))),
+});
 
 export const SHELL_MODE_INFO = Object.freeze({
   id: 'slip-on',
