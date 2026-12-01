@@ -6,7 +6,9 @@ Agent 的顺序：下载源码 ZIP，校验 SHA-256，解压，先读 README.md 
 
 略懂鸮源包保留板载跟随的输入、后台任务、原生像素复制和舵机调度。修改形象时保留这些层。以 Grok 为起点同时勾选板载跟随时，提示词另带略懂鸮源码依赖；组合后的作品需要独立实机验收。
 
-示例源码本身不依赖本网站：Grok 解压后 `node build.mjs grok.xsa`；略懂鸮解压后 `node build.mjs owl.xsa`。使用固定版本官方浏览器编译器，必要时下载并校验编译工具；不自动安装 ESP-IDF 或访问串口。固定包校验见[模板清单](../resources/templates/2026-11-25/manifest.json)。
+示例源码本身不依赖本网站：Grok 解压后 `node build.mjs grok.xsa`；略懂鸮解压后 `node build.mjs owl.xsa`。使用固定版本官方浏览器编译器，必要时下载并校验编译工具；不自动安装 ESP-IDF 或访问串口。固定包校验见[模板清单](../resources/templates/2026-12-01/manifest.json)。
+
+Grok 模板解压后可以本地闭环：`npm install` 后执行 `node build.mjs && node preview.mjs`，查看 `preview.png` 和检查结果，通过后再交卷。这一步使用模板钉死的官方 WASM Host，不代替实机验收。略懂鸮源包不包含该预览脚本。
 
 图片/GIF只是素材，眼睛独立动画与跟随需要代码；素材路径不会随复制文本上传。活动只做形象、表情和本地交互，不接 LLM、API Key、云端推理或远程账号。模拟器不能验证板载摄像头、传感器和实体电机，交付时必须区分已测与未测。
 

@@ -1,6 +1,6 @@
 # Stack-chan 形象工坊
 
-[DIY 说明](docs/diy.md) · [外观外壳 DIY](docs/shell-diy.md) · [模板下载](https://github.com/sephxu/stackchan-workshop/releases/tag/templates-2026.11.25)
+[DIY 说明](docs/diy.md) · [外观外壳 DIY](docs/shell-diy.md) · [模板下载](https://github.com/sephxu/stackchan-workshop/releases/tag/templates-2026.12.01)
 
 为 Stack-chan 设计形象、表情、本地交互与 3D 打印外观外壳。浏览器实际运行官方 WebAssembly Host 和编译后的 MOD，支持预览、上传、下载和生成可直接交给开发 Agent 的 DIY 任务；同时提供基于 M5Stack K151 官方尺寸的外观外壳工坊（套壳外观与兼容替换外壳），支持工作台 3D 联动预览、结构校验与拓竹 `.3mf` / `.stl` 导出。
 
@@ -25,10 +25,10 @@ npm run preview
 
 | 模板 | 可编辑源码 | 原始 MOD |
 | --- | --- | --- |
-| Grok Bot | [grok-template.zip](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.11.25/grok-template.zip) | [grok.xsa](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.11.25/grok.xsa) |
-| 略懂鸮 | [owl-template.zip](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.11.25/owl-template.zip) | [owl.xsa](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.11.25/owl.xsa) |
+| Grok Bot | [grok-template.zip](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.12.01/grok-template.zip) | [grok.xsa](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.12.01/grok.xsa) |
+| 略懂鸮 | [owl-template.zip](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.12.01/owl-template.zip) | [owl.xsa](https://github.com/sephxu/stackchan-workshop/releases/download/templates-2026.12.01/owl.xsa) |
 
-版本为 `templates-2026.11.25`，校验值见 [SHA256SUMS](resources/templates/2026-11-25/SHA256SUMS)；Git 中也保留[同一版本文件](resources/templates/2026-11-25/)。源码包包含 README、manifest、角色实现、状态机及构建入口，独立于本网站。`.xsa` 只用于运行和验收，不能代替源码。
+版本为 `templates-2026.12.01`，校验值见 [SHA256SUMS](resources/templates/2026-12-01/SHA256SUMS)；Git 中也保留[同一版本文件](resources/templates/2026-12-01/)。上一版 `templates-2026.11.25` 仍保留在仓库里。源码包包含 README、manifest、角色实现、状态机及构建入口；Grok 源码包另含本地预览脚本。独立于本网站。`.xsa` 只用于运行和验收，不能代替源码。Grok 解压后可运行 `npm install`，然后 `node build.mjs && node preview.mjs`，查看 `preview.png` 和检查结果。
 
 DIY 提示词包含完整下载 URL、固定版本、SHA-256 和原始文件备用地址。Agent 应先下载、校验、解压并阅读源码；网络不可达时再请用户提供包。详见 [DIY 开发](docs/diy.md)。
 

@@ -3,8 +3,8 @@ import assert from 'node:assert/strict';
 import {makeDiyPrompt,DIY_DEFAULTS,DIY_SOURCES} from '../src/diy-guide.js';
 test('DIY downloads use complete versioned GitHub URLs with checksums and an automatic download step',()=>{
   const result=makeDiyPrompt({template:'owl'});
-  assert.match(result,/https:\/\/github\.com\/sephxu\/stackchan-workshop\/releases\/download\/templates-2026\.11\.25\/owl-template\.zip/);
-  assert.match(result,/https:\/\/raw\.githubusercontent\.com\/sephxu\/stackchan-workshop\/templates-2026\.11\.25\/resources\/templates\/2026-11-25\/owl-template\.zip/);
+  assert.match(result,/https:\/\/github\.com\/sephxu\/stackchan-workshop\/releases\/download\/templates-2026\.12\.01\/owl-template\.zip/);
+  assert.match(result,/https:\/\/raw\.githubusercontent\.com\/sephxu\/stackchan-workshop\/templates-2026\.12\.01\/resources\/templates\/2026-12-01\/owl-template\.zip/);
   assert.ok(result.includes('67443a70042f7202f3437a6201e863f541287767ed9f8ef506861cfcd969aada'));
   assert.ok(result.includes('主动下载'));assert.ok(result.includes('SHA-256'));
   assert.ok(!result.includes('这是相对活动页'));
@@ -37,4 +37,15 @@ test('onboard template preserves constraints without claiming modified Grok is d
   const grok=makeDiyPrompt({template:'grok',onboardFollow:true});
   assert.ok(grok.includes('该组合需独立验收'));
   const manual=makeDiyPrompt({onboardFollow:false});assert.ok(!manual.includes('【板载人脸跟随】'));
+});
+
+test('Grok prompt requires the local preview loop before submission',()=>{
+  const grok=makeDiyPrompt({template:'grok'});
+  assert.match(grok,/node build\.mjs && node preview\.mjs/);
+  assert.match(grok,/preview\.png/);
+  assert.match(grok,/playwright-core/);
+  assert.match(grok,/Safari/);
+  assert.match(grok,/待机、开心、被打扰、犯困、向左看、向右看/);
+  const owl=makeDiyPrompt({template:'owl',onboardFollow:true});
+  assert.equal(owl.includes('node preview.mjs'),false);
 });

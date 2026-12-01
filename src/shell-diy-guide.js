@@ -80,6 +80,7 @@ export function makeShellDiyPrompt(input = {}) {
     '',
     '【建模、水密校验与拓竹摆盘交付要求】',
     '- 建模实现：可参考本仓库 `scripts/blender/build_exo01_blender.py`（Blender 5.x `bpy` 实体建模）与 `scripts/pack-blender-3mf.mjs`，或扩展 `src/shell-geometry.js` 参数化代码，也可使用 OpenSCAD / CadQuery。',
+    '- 无界面复现：`blender --background --factory-startup --python scripts/blender/build_exo01_blender.py`。预览渲染用 BLENDER_EEVEE，需要光追静帧时改为 CYCLES。拓竹工程由 Bambu Studio 以 `--export-3mf` 导出；这一步不切片时加上 `--slice 0`。',
     '- 实体水密与真实官方 STL 装配校验铁律：',
     '  * 每个可打印分体必须做真正的实体布尔并集（如 Blender `MANIFOLD` 布尔并集 + 清理退化边 + 重算朝外法线），严禁仅用 `join` 堆叠穿插网格；导出前核验每件 `非流形边 = 0`、`开放边 = 0`、`独立壳体 = 1`（无浮空小块）。',
     '  * 必须将官方 `StackChan-MainBody.stl`、`StackChan-Base.stl`、`StackChan-BaseCover.stl` 导入建模环境做 **3D 网格碰撞检测（BVH / 布尔交集）** 与 **沿拆装轴线的扫掠干涉检查**：所有外壳分体两两之间 = `0` 碰撞、插入路径全程 = `0` 碰撞、非卡扣本体与官方机身/底座 = `0` 碰撞，并渲染横/纵剖面图核验插销卡扣与孔位对齐。',

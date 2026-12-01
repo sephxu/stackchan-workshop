@@ -1,5 +1,7 @@
 node_modules/
 dist/
+preview.png
+preview-report.json
 .local/
 outputs/
 .*-cache/
