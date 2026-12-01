@@ -165,15 +165,17 @@ function measureKeepOutZones(geometry) {
     new THREE.Vector3(-touchHalfW, hh + 1.5, 2.0),
     new THREE.Vector3(touchHalfW, hh + 3.8, 14.0),
   );
-  // 4. Side LEGO hole engagement zone (±X around Y=+17, Z in [-21, -1])
+  // 4. Side LEGO hole engagement zone (±X around Y=+17, Z in [-15.5, +7.5] covering fromBack 18.9/26.9/34.9 mm)
   const legoHoleY = hh - K151_SPECS.legoHolesMm.fromTop;
+  const zBackHole = -hd + K151_SPECS.legoHolesMm.fromBackList[0];
+  const zFrontHole = -hd + K151_SPECS.legoHolesMm.fromBackList[K151_SPECS.legoHolesMm.fromBackList.length - 1];
   const legoLeftBox = new THREE.Box3(
-    new THREE.Vector3(-hw - 3.5, legoHoleY - 4.0, -hd + 9.0),
-    new THREE.Vector3(-hw + 5.0, legoHoleY + 4.0, -hd + 31.0),
+    new THREE.Vector3(-hw - 3.5, legoHoleY - 4.0, zBackHole - 3.5),
+    new THREE.Vector3(-hw + 5.0, legoHoleY + 4.0, zFrontHole + 3.5),
   );
   const legoRightBox = new THREE.Box3(
-    new THREE.Vector3(hw - 5.0, legoHoleY - 4.0, -hd + 9.0),
-    new THREE.Vector3(hw + 3.5, legoHoleY + 4.0, -hd + 31.0),
+    new THREE.Vector3(hw - 5.0, legoHoleY - 4.0, zBackHole - 3.5),
+    new THREE.Vector3(hw + 3.5, legoHoleY + 4.0, zFrontHole + 3.5),
   );
 
   const a = new THREE.Vector3();
@@ -655,7 +657,7 @@ export function validateUploadedShell(parts) {
     status: 'pass',
     label: 'LEGO 定位孔对齐提示',
     detail: keepOut.legoAnchorHits > 0
-      ? '检测到侧面靠近官方 6 枚 LEGO 孔（距背 11.8/19.8/27.8 mm）的结构特征，建议在「干涉透视」确认插销/过孔对齐。'
+      ? '检测到侧面靠近官方 6 枚 LEGO 孔（距 MainBody 后壁 16.9/24.9/32.9 mm）的结构特征，建议在「干涉透视」确认插销/过孔对齐。'
       : '未在侧面 LEGO 孔区检测到插销特征；可利用机身 6 孔与底座 4 孔实现免胶快拆。',
   });
 

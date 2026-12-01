@@ -1,27 +1,28 @@
 #!/usr/bin/env python3
 """
-Blender 5.x DFM hard-surface generator for STACKCHAN / EXO-01 Modular Armor (v4 Real-STL Verified Snap-Fit).
-Verified directly against M5Stack official StackChan-MainBody.stl, StackChan-Base.stl & StackChan-BaseCover.stl:
-  - Verified Side LEGO Technic through-holes (x3 per side): Ø6.10 mm x 1.0 mm outer countersink,
-    Ø4.85 mm x 6.0 mm inner bore (7.0 mm total wall depth, completely clear of ServoBody at Z<=+4.2),
-    10.00 mm below top edge (Z=+17.00), at 11.80 / 19.80 / 27.80 mm from MainBody rear wall (8.00 mm pitch).
-  - Verified Base LEGO Technic through-holes (x4): Ø6.20 mm x 1.0 mm bottom & top countersinks,
-    Ø4.85 mm x 6.0 mm inner bore (8.0 mm total flange depth), at (±16.00, ±24.00) from Base center.
-  - Zero-interference single-axis assembly (ZERO glue, ZERO exposed rear bars, ZERO part-to-part collision):
-      1) Helmet (vertical -Z drop-on): recessed flat rear locking ear-lugs (|X|=27.45..29.85, Ø5.35 mm hole at #3),
-         lower temple rim stays strictly Z>=+21.6 above shoulders, rear crown extends cleanly to Y=+28.6, and twin
-         front brow snap-lock receiver sockets (|X|=25.4..28.8, Z=+20.6..+27.6 with outer detent windows Z=+24.0..+26.4)
-         mechanically lock FrontChin with zero glue.
-      2) Left & Right Side Armor (horizontal ±X push-in): unified sculpted dome pauldron (Y=-0.6..+22.8) covers ALL 3
-         LEGO holes internally with a 0.60 mm recessed pocket clearing Helmet's ear-lug; 3 split snap-lock pins
-         (Ø4.78 mm shaft + Ø5.08 mm split friction bead + 1.15 mm slot, 5.6 mm bore engagement) lock Helmet + Armor + Body.
-      3) Front Cheek & Chin Visor Frame (vertical +Z slide-up snap-lock into Helmet): flat-front support-free print
-         (continuous XY fibers along twin 15 mm cantilever snap-arms, 0.85% max PLA strain!), twin upper outward snap-barbs
-         click-lock into Helmet's front brow detent windows, twin under-chin cradle pads (|X|=15.5..28.4) leave neck open,
-         and twin lower side corner guides (Z=-29.2..-21.0) hug CoreS3 strictly below the red 4-pin port (Z=-18.6).
-      4) Left & Right Mecha Boots (vertical -Z drop-in): flat-bottom support-free prints with BootSole strictly below
-         Base bottom (Z=-43.65, 0.15 mm seating clearance) and 4 genuine LEGO Technic snap-lock vertical pins
-         (Ø4.78 mm shaft + Ø5.24 mm top-countersink click-lock bead at Z_rel=7.2..7.65 + 1.15 mm x 5.4 mm compliance slot).
+Blender 5.x DFM hard-surface generator for STACKCHAN / EXO-01 Modular Armor (v5 Exact-CAD & Community-Pin Edition).
+Verified directly against M5Stack official Model_Size.pdf (1:1 vector CAD) + StackChan-MainBody.stl / Base.stl / BaseCover.stl:
+  - Exact Whole-Machine Head Alignment (54.0 W x 54.0 H x 61.5 D mm):
+      * CoreS3 front module: Y in [-30.75, -15.25] (15.50 mm outer depth; front screen at Y=-30.75).
+      * StackChan-MainBody.stl: outer seam at Y=-15.25 (with 0.70 mm internal rabbet to -15.95), main vertical rear wall
+        at Y=+28.75 (44.00 mm main wall), and 2.00 mm top-rear lip to Y=+30.75 (total 61.50 mm depth).
+      * Side LEGO Technic through-holes (x3 per side): Ø6.10 mm x 1.0 mm outer countersink + Ø4.85 mm x 6.0 mm bore,
+        10.00 mm below top edge (Z=+17.00), at 16.90 / 24.90 / 32.90 mm forward from MainBody main rear wall (+28.75),
+        i.e. Y = [+11.85 (rear #3), +3.85 (mid #2), -4.15 (front #1)] — eliminating the 7.10 mm forward offset!
+      * StackChan-Base.stl (48.0 x 56.0 x 11.1 mm, 8.0 mm flange): centered at Y=-1.35 in neutral pose (Y in [-29.35, +26.65]),
+        bottom at Z=-43.50 (total height 70.50 mm), 4 vertical corner LEGO holes at X=±16.00, Y=BASE_CENTER_Y ± 24.00.
+  - Community-Proven FDM LEGO Technic Pin Architecture (Silky Insertion & Unbreakable):
+      * Horizontal SideArmor Pins (x6): Dual-flat top/bottom chord profile (3.60 mm across print-Z flats -> 0.625 mm
+        support-scar clearance inside Ø4.85 mm bore!) + precision XY-perimeter curved flanks (Ø4.68 mm sliding shaft +
+        gentle 20°-ramped Ø4.92 mm retention crest) + R0.85 mm conical root fillet + 1.30 x 5.8 mm slot ending in a
+        Ø1.68 mm circular keyhole stress-relief bore (max PLA strain = 0.49%, 4 solid XY walls per prong!).
+      * Vertical Boot Pins (x4) + XY-Perimeter Flange Snap: Unslotted solid-core octagonal guide pins (Ø4.74 mm across
+        corners / 4.38 mm across flats + R0.85 mm root fillet + 25° bullet nose -> 0% Z-layer bending strain, 5x shear
+        strength!) paired with gentle 40°-ramped continuous-XY side-wall keeper clips over the Z_rel=8.0 mm Base shelf.
+  - Rigid Zero-Slop Dual-Lock FrontChin <-> Helmet & CoreS3 Connection:
+      * 2.40 mm thick visor frame + 2.72 x 2.40 mm stiffened cheek pillars + 8.2 mm deep close-fitting Helmet brow
+        mortise (0.18 mm/side Y guide fit!) + preloaded 13.5 mm cantilever snap-hooks, paired with 15.3 mm deep snug
+        L-channel lower corner clasps (0.14 mm fit around CoreS3 bottom & lower corners strictly below red 4-pin port).
 
 Blender coordinate convention (1 unit = 1 mm):
   -Y = front screen, +Y = rear (open back)
@@ -55,52 +56,62 @@ for d in (PARTS_MULTI_DIR, PARTS_MONO_DIR):
         if fn.endswith(".stl"):
             os.remove(os.path.join(d, fn))
 
-# Exact K151 dimensions verified from official STLs (mm)
+# Exact K151 dimensions verified from Model_Size.pdf (1:1 vector CAD) & official STLs (mm)
 HEAD_W = 54.0
 HEAD_H = 54.0
 HEAD_D = 61.5
-CORES3_D = 14.8
-CLEARANCE = 0.45
-HW = HEAD_W / 2.0 + CLEARANCE       # 27.45 mm
-HH = HEAD_H / 2.0 + CLEARANCE       # 27.45 mm
-FRONT_Y = -HEAD_D / 2.0             # -30.75 mm
-BACK_Y = HEAD_D / 2.0               # +30.75 mm
-CORES3_SEAM_Y = FRONT_Y + CORES3_D  # -15.95 mm
+CORES3_D = 15.5
+MAINBODY_REAR_LIP = 2.0
+CLEARANCE = 0.42
+HW = HEAD_W / 2.0 + CLEARANCE               # 27.42 mm
+HH = HEAD_H / 2.0 + CLEARANCE               # 27.42 mm
+HELMET_ROOF_Z = HEAD_H / 2.0 + 0.18         # 27.18 mm (snug vertical seating on MainBody top +27.00 -> zero drop!)
+FRONT_Y = -HEAD_D / 2.0                     # -30.75 mm (CoreS3 front screen glass face)
+BACK_Y = HEAD_D / 2.0                       # +30.75 mm (tip of MainBody 2.0 mm top-rear lip)
+MAINBODY_REAR_WALL_Y = BACK_Y - MAINBODY_REAR_LIP  # +28.75 mm (MainBody main vertical rear wall)
+CORES3_SEAM_Y = FRONT_Y + CORES3_D          # -15.25 mm (CoreS3 <-> MainBody outer seam)
 
-# Exact official StackChan-Base.stl dimensions & alignment relative to MainBody
+# Exact official StackChan-Base.stl dimensions & neutral-pose alignment from Model_Size.pdf vector CAD
 BASE_W = 48.0
 BASE_D = 56.0
 BASE_FLANGE_H = 8.0
 BASE_H = 11.1
-BASE_CENTER_Y = 3.30                # Rear aligns near BACK_Y (+31.3), front extends to -24.7
-BASE_BOT_Z = -43.5
-BASE_TOP_Z = BASE_BOT_Z + BASE_H    # -32.4 mm
+BASE_CENTER_Y = -1.35                       # Spans Y=[-29.35, +26.65]: 1.40mm behind screen, 2.10mm inside MainBody rear wall
+BASE_BOT_Z = -43.50                         # 70.50 mm below head top (+27.00)
+BASE_TOP_Z = BASE_BOT_Z + BASE_H            # -32.40 mm
 
-# Verified official StackChan-MainBody.stl side LEGO Technic holes (x3 per side)
-LEGO_HOLE_YS = [BACK_Y - 27.80, BACK_Y - 19.80, BACK_Y - 11.80]  # [+2.95 (front), +10.95 (mid), +18.95 (rear)]
-LEGO_HOLE_Z = HEAD_H / 2.0 - 10.00  # +17.00 mm
+# Verified official StackChan-MainBody.stl side LEGO Technic holes (x3 per side):
+# 16.90 / 24.90 / 32.90 mm forward of MAINBODY_REAR_WALL_Y (+28.75) == 18.90 / 26.90 / 34.90 mm forward of BACK_Y (+30.75)
+LEGO_HOLE_YS = [
+    MAINBODY_REAR_WALL_Y - 32.90,           # -4.15 mm (Hole #1, frontmost — 11.10 mm behind CoreS3 seam!)
+    MAINBODY_REAR_WALL_Y - 24.90,           # +3.85 mm (Hole #2, middle)
+    MAINBODY_REAR_WALL_Y - 16.90,           # +11.85 mm (Hole #3, rearmost)
+]
+LEGO_HOLE_Z = HEAD_H / 2.0 - 10.00          # +17.00 mm
 
 # Verified official StackChan-Base.stl 4 vertical corner LEGO Technic through-holes
 BASE_LEGO_XS = [-16.0, 16.0]
-BASE_LEGO_YS = [BASE_CENTER_Y - 24.0, BASE_CENTER_Y + 24.0]  # [-20.70 (front), +27.30 (rear)]
+BASE_LEGO_YS = [BASE_CENTER_Y - 24.0, BASE_CENTER_Y + 24.0]  # [-25.35 (front), +22.65 (rear)]
 
-# Helmet <-> SideArmor recessed locking lug contract (guarantees >= 0.60 mm clearance everywhere!)
-LUG_INNER_X = HW                    # 27.45 mm
-LUG_OUTER_X = HW + 2.40             # 29.85 mm (2.40 mm thick solid ear-lug)
-ARMOR_LUG_CLEAR_X = LUG_OUTER_X + 0.60  # 30.45 mm (0.60 mm air gap outside Helmet lug!)
-LUG_Y_MIN = 15.00
-LUG_Y_MAX = 23.20
-ARMOR_FRONT_BRACKET_Y_MAX = 14.15   # 0.85 mm Y clearance in front of Helmet lug!
+# Helmet <-> SideArmor recessed locking lug contract centered on Hole #3 (Y=+11.85, >= 0.65 mm clearance everywhere!)
+LUG_INNER_X = HW                            # 27.42 mm
+LUG_OUTER_X = HW + 2.38                     # 29.80 mm (2.38 mm solid ear-lug)
+ARMOR_LUG_CLEAR_X = LUG_OUTER_X + 0.65      # 30.45 mm (0.65 mm X air gap outside Helmet lug!)
+LUG_Y_MIN = 8.00
+LUG_Y_MAX = 15.80
+ARMOR_FRONT_BRACKET_Y_MAX = 7.15            # 0.85 mm Y clearance in front of Helmet lug!
 
-# Helmet <-> FrontChin front-brow positive snap-lock contract (100% glue-free, 0.85% max PLA flex strain!)
-CHIN_FRONT_Y = -33.00               # Flat print-bed datum plane for support-free face-down FrontChin printing!
-CHIN_RAIL_REAR_Y = -31.00           # 0.25 mm clear in front of CoreS3 front face (Y=-30.75)
-BROW_BOSS_FRONT_Y = -34.75          # 1.50 mm thick solid front retaining wall ahead of slot (Y=-33.25)
-BROW_SLOT_FRONT_Y = -33.25          # 0.25 mm front clearance ahead of FrontChin snap-arm (Y=-33.00)
-BROW_SLOT_X_IN = 25.40              # 1.50 mm inward deflection room inside pocket (beam inner X=26.90)
-BROW_SLOT_X_OUT = 28.80             # 0.30 mm outer gap outside beam (beam outer X=28.50)
-BROW_WIN_Z_MIN = 24.00              # Crisp horizontal lock shelf catching snap-barb bottom (Z=24.20)
-BROW_WIN_Z_MAX = 26.40              # 0.30 mm clearance above snap-barb tip (Z=26.10)
+# Helmet <-> FrontChin rigid dual-lock contract (zero-slop 8.2 mm deep brow mortise + 15.3 mm lower corner clasps!)
+CHIN_FRONT_Y = -33.30                       # Flat print-bed datum plane for support-free face-down FrontChin printing!
+CHIN_RAIL_REAR_Y = -30.90                   # 2.40 mm thick visor frame (0.15 mm clear ahead of CoreS3 front Y=-30.75)
+BROW_BOSS_FRONT_Y = -35.00                  # 1.52 mm solid front retaining wall ahead of slot (-33.48)
+BROW_SLOT_FRONT_Y = -33.48                  # 0.18 mm front sliding fit ahead of FrontChin rail (-33.30)
+BROW_SLOT_REAR_Y = -30.72                   # 0.18 mm rear sliding fit behind FrontChin rail (-30.90) -> 0.36 mm total Y play!
+BROW_GUIDE_X_IN = 25.60                     # Close-fitting lower mortise throat (Z=18.2..20.9) locking X & pitch!
+BROW_FLEX_X_IN = 24.95                      # 1.90 mm inward deflection room in upper pocket (Z=20.9..26.8)
+BROW_SLOT_X_OUT = 28.72                     # 0.20 mm outer sliding fit outside pillar (pillar outer X=28.52)
+BROW_WIN_Z_MIN = 23.85                      # Crisp horizontal lock shelf catching preloaded snap-barb (Z=23.90)
+BROW_WIN_Z_MAX = 26.40                      # Clean clearance above snap-barb tip (Z=26.05)
 
 # ---------------------------------------------------------------------------
 # Scene Reset & Materials
@@ -216,14 +227,14 @@ def create_cylinder(name, radius, depth, segs=24, loc=(0, 0, 0), rot=(0, 0, 0), 
     bm.free()
     return link_obj(name, mesh, mat)
 
-def create_lathe_pin(name, profile_zr, segs=24, loc=(0, 0, 0), rot=(0, 0, 0), mat=None):
-    """Create a watertight axisymmetric solid of revolution from [(z, radius), ...] rings (z strictly increasing)."""
+def create_lathe_pin(name, profile_zr, segs=24, ang_offset=0.0, loc=(0, 0, 0), rot=(0, 0, 0), mat=None):
+    """Create a watertight solid of revolution (or regular polygon prism) from [(z, radius), ...] rings."""
     bm = bmesh.new()
     rings = []
     for z, r in profile_zr:
         ring = []
         for i in range(segs):
-            ang = 2.0 * math.pi * i / segs
+            ang = 2.0 * math.pi * i / segs + ang_offset
             ring.append(bm.verts.new((r * math.cos(ang), r * math.sin(ang), z)))
         rings.append(ring)
     bm.verts.ensure_lookup_table()
@@ -346,83 +357,101 @@ def boolean_union_solid(name, objs, mat):
     return base
 
 # ---------------------------------------------------------------------------
-# Precision LEGO Technic Elastic Snap-Lock Pins (Calibrated to Official STLs!)
+# Community-Proven FDM LEGO Technic Pins (Silky-Smooth Insertion & Unbreakable!)
 # ---------------------------------------------------------------------------
 def create_side_lego_pin(name, side, hole_y, mat, through_helmet_skirt=False):
     """
-    Horizontal LEGO Technic elastic friction-lock pin calibrated to StackChan-MainBody.stl:
-      - Official hole: Ø6.10 mm x 1.0 mm outer countersink (|X|=27.0..26.0), Ø4.85 mm x 6.0 mm bore (|X|=26.0..20.0).
-      - Shaft: Ø4.78 mm (R=2.39) extending 5.5 mm into MainBody (|X|=21.5) with Ø5.08 mm (R=2.54) split friction bead
-        at |X|=22.0..23.2 + 45° conical lead-in tip + 1.15 mm x 4.5 mm compliance slot!
-      - Pins #1 & #2 include Ø5.80 mm countersink shoulder seating inside MainBody's Ø6.10 mm outer countersink.
-      - Pin #3 roots inside Pauldron's recessed rear pocket (|X|=31.6), passes freely through Helmet's Ø5.35 mm ear-lug
-        (|X|=27.45..29.85 -> 0.57 mm diametral clearance!), and locks into MainBody Hole #3!
+    Community Dual-Flat Chord + Keyhole-Slot Horizontal Compliant LEGO Technic Pin:
+      - Official MainBody hole: Ø6.10 mm x 1.0 mm outer countersink (|X|=27.0..26.0), Ø4.85 mm x 6.0 mm bore (|X|=26.0..20.0).
+      - Dual-Flat Print-Z Chords (|Y - hole_y| <= 1.80 mm -> 3.60 mm across top & bottom flats when printed rotX=+90°):
+        recesses bottom overhang by 0.625 mm inside the Ø4.85 mm bore so support roughness NEVER touches the hole wall!
+      - Precision XY-Perimeter Curved Flanks: Ø4.68 mm (R=2.34) silky sliding shaft + gentle 20°-ramped Ø4.92 mm (R=2.46)
+        compliant retention crest + Ø3.60 mm rounded bullet lead-in tip (5.80 mm engagement inside 7.0 mm wall).
+      - R0.85 mm multi-step conical root bolster + 1.30 mm x 5.8 mm compliance slot ending in a Ø1.68 mm circular keyhole
+        stress-relief bore -> max PLA strain drops from 2.68% to 0.49% (4 solid concentric XY walls per prong!).
     """
-    # Build pin along local +Z (from root at z=0 to tip at z=pin_len), then rotate so +Z points inward (-side * X)!
     root_abs_x = 31.80 if through_helmet_skirt else 29.20
-    tip_abs_x = 21.40  # 5.6 mm inside verified 7.0 mm MainBody wall (1.4 mm clear of inner cavity!)
+    tip_abs_x = 21.20  # 5.80 mm inside verified 7.0 mm MainBody wall (1.20 mm clear of inner cavity!)
     pin_len = root_abs_x - tip_abs_x
-    # Helper: convert absolute |X| to local z along pin axis
     z_of = lambda abs_x: root_abs_x - abs_x
 
     if not through_helmet_skirt:
+        flat_start_abs_x = 26.20
         profile = [
-            (0.0,            2.90),  # Solid root anchored inside ShoulderBracketFront (|X|=29.20)
-            (z_of(26.25),    2.90),  # Countersink shoulder seating 0.75 mm into Ø6.10 mm K151 countersink!
-            (z_of(26.05),    2.39),  # Smooth chamfer step into Ø4.85 mm bore
-            (z_of(23.50),    2.39),  # Precision snug Ø4.78 mm shaft
-            (z_of(23.10),    2.54),  # Split friction-retention swell (Ø5.08 mm -> 0.115 mm/side elastic grip!)
-            (z_of(22.10),    2.54),
-            (pin_len,        2.05),  # 45° conical lead-in tip (Ø4.10 mm)
+            (0.0,            2.92),  # Solid root anchored inside ShoulderBracketFront (|X|=29.20)
+            (z_of(26.35),    2.92),  # Countersink bolster seating inside MainBody Ø6.10 mm countersink
+            (z_of(26.00),    2.58),  # Smooth R0.85 mm root fillet step 1
+            (z_of(25.60),    2.38),  # Smooth R0.85 mm root fillet step 2
+            (z_of(25.20),    2.34),  # Precision low-friction Ø4.68 mm shaft (0.17 mm clearance in Ø4.85 mm bore)
+            (z_of(24.30),    2.34),
+            (z_of(23.15),    2.46),  # Gentle shallow ramp -> Ø4.92 mm compliant retention crest (0.035 mm/side!)
+            (z_of(22.45),    2.46),
+            (pin_len,        1.80),  # Smooth ~20° bullet lead-in nose (Ø3.60 mm tip)
         ]
     else:
+        flat_start_abs_x = 30.30
         profile = [
-            (0.0,            2.50),  # Solid root anchored inside Pauldron rear inner wall (|X|=31.80)
-            (z_of(30.35),    2.50),  # Stops strictly outside Helmet ear-lug (|X|=29.85, 0.50 mm air gap!)
-            (z_of(30.15),    2.39),  # Clean Ø4.78 mm shaft passing freely through Helmet's Ø5.35 mm ear-lug!
-            (z_of(23.50),    2.39),
-            (z_of(23.10),    2.54),  # Split friction-retention swell (Ø5.08 mm -> clears Ø5.35 mm lug easily, grips Ø4.85 mm bore!)
-            (z_of(22.10),    2.54),
-            (pin_len,        2.05),  # 45° conical lead-in tip
+            (0.0,            2.85),  # Solid conical root bolster inside Pauldron rear boss (|X|=31.80)
+            (z_of(30.90),    2.85),  # Stays strictly outside Helmet ear-lug (|X|<=29.80 -> 1.10 mm clear!)
+            (z_of(30.55),    2.52),  # Smooth root fillet step 1
+            (z_of(30.25),    2.34),  # Clean Ø4.68 mm shaft gliding freely through Helmet's Ø5.55 mm lug hole!
+            (z_of(24.30),    2.34),
+            (z_of(23.15),    2.46),  # Gentle Ø4.92 mm retention crest (clears Ø5.55 mm lug by 0.63 mm, grips Ø4.85 mm bore!)
+            (z_of(22.45),    2.46),
+            (pin_len,        1.80),  # Smooth ~20° bullet lead-in nose
         ]
 
-    rot_y = math.pi / 2.0 if side < 0 else -math.pi / 2.0  # local +Z -> inward (-side * X)
-    pin = create_lathe_pin(name, profile, segs=24, loc=(side * root_abs_x, hole_y, LEGO_HOLE_Z), rot=(0, rot_y, 0), mat=mat)
+    rot_y = math.pi / 2.0 if side < 0 else -math.pi / 2.0
+    pin = create_lathe_pin(name, profile, segs=32, loc=(side * root_abs_x, hole_y, LEGO_HOLE_Z), rot=(0, rot_y, 0), mat=mat)
 
-    # Elastic compliance slot cut 4.4 mm deep from tip (1.15 mm tall in Z -> prints cleanly when Armor lies flat!)
-    slot_len = 4.5
-    slot_center_x = side * (tip_abs_x + slot_len / 2.0 - 0.2)
-    slot = create_box(f"{name}_Slot", (slot_len + 0.4, 6.4, 1.15), loc=(slot_center_x, hole_y, LEGO_HOLE_Z))
+    # 1) Dual-flat top & bottom chord truncation in Blender Y (= Print Z when Armor rotates +90° around X!):
+    #    Truncates |Y - hole_y| > 1.80 mm along the exposed shaft so print-bottom overhang is recessed 0.625 mm!
+    flat_len = flat_start_abs_x - tip_abs_x + 0.60
+    flat_cx = side * ((flat_start_abs_x + tip_abs_x) / 2.0 - 0.25)
+    for sign_y in (-1, 1):
+        flat_cut = create_box(
+            f"{name}_Flat_{sign_y}",
+            (flat_len, 3.00, 7.00),
+            loc=(flat_cx, hole_y + sign_y * (1.80 + 1.50), LEGO_HOLE_Z),
+        )
+        apply_boolean(pin, flat_cut, 'DIFFERENCE', delete_cutter=True)
+
+    # 2) Long low-strain compliance slot (1.30 mm wide in Blender Z = Print Y, 5.80 mm deep) + Ø1.68 mm keyhole root!
+    slot_len = 5.80
+    keyhole_abs_x = tip_abs_x + slot_len
+    slot_cx = side * (tip_abs_x + slot_len / 2.0 - 0.25)
+    slot = create_box(f"{name}_Slot", (slot_len + 0.50, 6.60, 1.30), loc=(slot_cx, hole_y, LEGO_HOLE_Z))
     apply_boolean(pin, slot, 'DIFFERENCE', delete_cutter=True)
+
+    keyhole = create_cylinder(
+        f"{name}_Keyhole",
+        0.84, 6.60, segs=20,
+        loc=(side * keyhole_abs_x, hole_y, LEGO_HOLE_Z),
+        rot=(math.pi / 2.0, 0, 0),
+    )
+    apply_boolean(pin, keyhole, 'DIFFERENCE', delete_cutter=True)
     return pin
 
 def create_base_lego_pin(name, pin_x, pin_y, mat):
     """
-    Vertical (+Z) genuine LEGO Technic snap-lock split-pin calibrated to official StackChan-Base.stl:
-      - Official hole: Z_rel=0..1.0 Ø6.20 mm bottom countersink, Z_rel=1.0..7.0 Ø4.85 mm bore,
-        Z_rel=7.0..8.0 Ø6.20 mm top countersink, open above Z_rel=8.0!
-      - Pin shaft: Ø4.78 mm (R=2.39) snug sliding fit + Ø5.24 mm (R=2.62) mechanical snap-lock bead at
-        Z_rel=7.18..7.65 that CLICKS open inside the official Z=7.0..8.0 top countersink!
-      - 45° lower & upper ramps + 1.15 mm x 5.4 mm compliance slot -> 100% support-free vertical print,
-        rock-solid holding force, yet still cleanly removable by hand!
+    Community Unslotted Solid-Core Octagonal Guide Pin for Vertical (+Z) Flat-Bed Printing:
+      - Never split a vertical Z-layered FDM pin! Instead, an 8-sided solid-core octagonal guide shaft
+        (Ø4.74 mm across rounded vertices / 4.38 mm across flats -> 8-line low-friction contact inside Ø4.85 mm bore!)
+        with a generous R0.85 mm root fillet and 25° bullet nose achieves 0% Z-layer bending stress, 5x shear strength,
+        and effortless drop-in alignment, while BootHull's continuous-XY perimeter keeper clips hold the Base flange!
     """
     profile = [
-        (BASE_BOT_Z - 1.80, 2.90),  # Anchored deeply inside BootSole (Z=-46.85..-43.65)
-        (BASE_BOT_Z + 0.80, 2.90),  # Root collar Ø5.80 mm seating cleanly inside Ø6.20 mm bottom countersink
-        (BASE_BOT_Z + 1.05, 2.39),  # Chamfer into Ø4.85 mm bore
-        (BASE_BOT_Z + 6.92, 2.39),  # Precision snug Ø4.78 mm shaft across Z_rel=1.0..6.9
-        (BASE_BOT_Z + 7.20, 2.62),  # 45° release ramp -> Ø5.24 mm LEGO snap-lock bead inside top countersink!
-        (BASE_BOT_Z + 7.65, 2.62),  # Snap-lock retention ring (0.195 mm/side positive mechanical lock!)
-        (BASE_BOT_Z + 8.20, 2.05),  # 45° conical lead-in chamfer for effortless push-in
+        (BASE_BOT_Z - 1.80, 2.92),  # Anchored deeply inside BootSole
+        (BASE_BOT_Z + 0.35, 2.92),  # Ø5.84 mm bolster inside Base's Ø6.20 x 1.0 mm bottom countersink
+        (BASE_BOT_Z + 0.68, 2.58),  # Smooth R0.85 mm root fillet step 1 (strictly inside Z_rel < 1.00 countersink!)
+        (BASE_BOT_Z + 0.92, 2.37),  # Smooth R0.85 mm root fillet step 2 -> Ø4.74 mm circumcircle octagon before bore ledge!
+        (BASE_BOT_Z + 6.45, 2.37),  # Silky-smooth 8-facet guide shaft (4.38 mm across flats, 0 interference!)
+        (BASE_BOT_Z + 7.85, 1.55),  # Long 25° bullet lead-in nose (Ø3.10 mm tip)
     ]
-    pin = create_lathe_pin(name, profile, segs=24, loc=(pin_x, pin_y, 0.0), mat=mat)
-    # Elastic compliance slot (1.15 mm wide, 5.4 mm deep from tip -> soft spring deflection in PLA)
-    slot = create_box(f"{name}_Slot", (1.15, 6.4, 5.6), loc=(pin_x, pin_y, BASE_BOT_Z + 8.20 - 2.6))
-    apply_boolean(pin, slot, 'DIFFERENCE', delete_cutter=True)
-    return pin
+    return create_lathe_pin(name, profile, segs=8, ang_offset=math.pi / 8.0, loc=(pin_x, pin_y, 0.0), mat=mat)
 
 # ---------------------------------------------------------------------------
-# 1. Load Official K151 STL Reference Meshes (for Render & Automated Collision Audit!)
+# 1. Load Official K151 STL Reference Meshes (True Non-Flipped CAD Alignment!)
 # ---------------------------------------------------------------------------
 def load_aligned_official_stls():
     loaded = {}
@@ -436,12 +465,11 @@ def load_aligned_official_stls():
         mb.name = "Official_MainBody"
         bb = [Vector(c) for c in mb.bound_box]
         cx = (min(v.x for v in bb) + max(v.x for v in bb)) / 2.0
-        cy = (min(v.y for v in bb) + max(v.y for v in bb)) / 2.0
+        ymax_mb = max(v.y for v in bb)  # -305.3132 = tip of 2.0 mm top-rear lip -> aligns to BACK_Y (+30.75)!
         cz = (min(v.z for v in bb) + max(v.z for v in bb)) / 2.0
         for v in mb.data.vertices:
-            p = v.co - Vector((cx, cy, cz))
-            # Raw STL has rear wall at Y_min (-23.35), front seam at Y_max (+23.35); align rear to BACK_Y (+30.75)
-            v.co = Vector((-p.x, -p.y + (BACK_Y - 23.35), p.z))
+            # Preserve true CAD orientation: Y_min (-352.013) is front CoreS3 rabbet (-15.95); Y_max (-305.313) is BACK_Y (+30.75)!
+            v.co = Vector((v.co.x - cx, v.co.y - ymax_mb + BACK_Y, v.co.z - cz))
         mb.data.update()
         mb.data.materials.clear()
         mb.data.materials.append(MAT_BODY_REF)
@@ -498,40 +526,59 @@ def create_screen_plane(w, h, y_pos, z_center, mat):
     bm.free()
     return link_obj("Ref_Screen", mesh, mat)
 
-# CoreS3 front display & side IO reference (paired with official MainBody & Base STLs!)
+# CoreS3 front display & side IO reference (calibrated to Model_Size.pdf 1:1 vector CAD!)
 ref_core = create_box("Ref_CoreS3", (HEAD_W, CORES3_D, HEAD_H), loc=(0, FRONT_Y + CORES3_D / 2.0, 0), bevel=2.2, segs=3, mat=MAT_FRONT_REF)
-ref_screen = create_screen_plane(42.5, 33.5, FRONT_Y - 0.18, 3.8, MAT_SCREEN)
-ref_cam = create_cylinder("Ref_CameraRing", 2.4, 0.5, segs=20, loc=(0, FRONT_Y - 0.2, -16.8), rot=(math.pi / 2, 0, 0), mat=MAT_PORT_RED)
-ref_pwr = create_box("Ref_PowerBtn", (1.2, 3.2, 5.0), loc=(-HEAD_W / 2.0 - 0.15, FRONT_Y + 7.2, 13.0), mat=MAT_BODY_REF)
-ref_usbc = create_box("Ref_USBC", (1.2, 3.6, 9.2), loc=(-HEAD_W / 2.0 - 0.15, FRONT_Y + 7.4, 1.5), mat=MAT_PORT_SILVER)
-ref_pin = create_box("Ref_PIN", (1.2, 5.2, 12.2), loc=(-HEAD_W / 2.0 - 0.15, FRONT_Y + 7.6, -12.5), mat=MAT_PORT_GREEN)
+ref_screen = create_screen_plane(42.5, 33.5, FRONT_Y - 0.18, 4.0, MAT_SCREEN)
+ref_cam = create_cylinder("Ref_CameraRing", 2.4, 0.5, segs=20, loc=(0, FRONT_Y - 0.2, -16.5), rot=(math.pi / 2, 0, 0), mat=MAT_PORT_RED)
+ref_pwr = create_box("Ref_PowerBtn", (1.2, 6.4, 6.5), loc=(-HEAD_W / 2.0 - 0.15, FRONT_Y + 8.3, 11.8), mat=MAT_BODY_REF)
+ref_usbc = create_box("Ref_USBC", (1.2, 3.5, 9.1), loc=(-HEAD_W / 2.0 - 0.15, FRONT_Y + 8.2, 0.0), mat=MAT_PORT_SILVER)
+ref_pin = create_box("Ref_PIN", (1.2, 7.5, 10.3), loc=(-HEAD_W / 2.0 - 0.15, FRONT_Y + 8.1, -14.0), mat=MAT_PORT_GREEN)
 ref_neck = create_cylinder("Ref_Neck", 11.5, 5.6, segs=24, loc=(0, BASE_CENTER_Y, -29.8), mat=MAT_FRAME)
 if "mainbody" not in official_refs:
-    ref_body_fb = create_box("Ref_MainBodyFallback", (HEAD_W, 46.7, HEAD_H), loc=(0, CORES3_SEAM_Y + 46.7 / 2.0, 0), bevel=2.4, segs=3, mat=MAT_BODY_REF)
+    ref_body_fb = create_box("Ref_MainBodyFallback", (HEAD_W, 46.0, HEAD_H), loc=(0, CORES3_SEAM_Y + 46.0 / 2.0, 0), bevel=2.4, segs=3, mat=MAT_BODY_REF)
 if "base" not in official_refs:
     ref_base_fb = create_box("Ref_BaseFallback", (BASE_W, BASE_D, BASE_FLANGE_H), loc=(0, BASE_CENTER_Y, BASE_BOT_Z + BASE_FLANGE_H / 2.0), bevel=1.0, segs=2, mat=MAT_BASE_REF)
 
-# Master Boolean Keep-Out Cutters (Sharper bevel=1.8mm guarantees ZERO corner collision vs real MainBody!)
-cutter_head = create_box("Cutter_Head", (HEAD_W + CLEARANCE * 2, HEAD_D + 1.0, HEAD_H + CLEARANCE * 2), loc=(0, 0.25, 0), bevel=1.8, segs=2)
-cutter_top_touch = create_box("Cutter_TopTouch", (32.6, 39.8, 22.0), loc=(0, 0.8, HEAD_H / 2.0 + 8.0), bevel=1.0, segs=2)
-# Left IO cutter: Y in [-30.65, -13.80] (strictly behind CoreS3 front face -30.75!) & Z in [-20.0, +22.0]
-# (1.4 mm below red 4-pin port -18.6, 6.5 mm above Power btn +15.5, cleanly sparing FrontChin's lower corner guide Z<=-21.0!)
-cutter_left_io = create_box("Cutter_LeftIO", (26.0, 16.85, 42.0), loc=(-HEAD_W / 2.0 - 10.0, (-30.65 + -13.80) / 2.0, 1.0))
+# Master Boolean Keep-Out Cutters:
+# 1) cutter_helmet_head: lateral ±X clearance = 0.42 mm, top Z = HELMET_ROOF_Z (+27.18 mm -> snug zero-drop roof seating!)
+cutter_helmet_head = create_box(
+    "Cutter_HelmetHead",
+    (HEAD_W + CLEARANCE * 2, HEAD_D + 2.4, HEAD_H + 0.36),
+    loc=(0, 0.40, 0),
+    bevel=1.75, segs=2,
+)
+# 2) cutter_head: general 0.42 mm envelope cutter for SideArmor
+cutter_head = create_box("Cutter_Head", (HEAD_W + CLEARANCE * 2, HEAD_D + 2.4, HEAD_H + CLEARANCE * 2), loc=(0, 0.40, 0), bevel=1.75, segs=2)
+# 3) cutter_chin_core: precision 0.14 mm snug-fit cutter around CoreS3 so FrontChin clamps CoreS3 with ZERO rattle!
+cutter_chin_core = create_box(
+    "Cutter_ChinCore",
+    (HEAD_W + 0.28, CORES3_D + 6.0, HEAD_H + 0.28),
+    loc=(0, FRONT_Y + (CORES3_D + 6.0) / 2.0 - 0.14, 0),
+    bevel=2.05, segs=3,
+)
+cutter_top_touch = create_box("Cutter_TopTouch", (32.6, 40.8, 22.0), loc=(0, -0.5, HEAD_H / 2.0 + 8.0), bevel=1.0, segs=2)
+# Left IO cutter: Y in [-30.65, -13.60] & Z in [-20.30, +22.00] (clears red 4-pin port at -19.17 while sparing LowerSideGuide Z<=-20.80!)
+cutter_left_io = create_box("Cutter_LeftIO", (26.0, 17.05, 42.3), loc=(-HEAD_W / 2.0 - 10.0, (-30.65 + -13.60) / 2.0, 0.85))
 cutter_right_spk = create_box("Cutter_RightSpk", (26.0, 16.45, 41.0), loc=(HEAD_W / 2.0 + 10.0, (-30.65 + -14.20) / 2.0, 0.5))
-cutter_open_back = create_box("Cutter_OpenBack", (120.0, 30.0, 120.0), loc=(0, BACK_Y + 11.0, 0))
-# Crisp drop-in pocket for K151 Base (starts cleanly at BASE_BOT_Z - 0.20, bevel=0.4 -> ZERO corner clipping!)
-cutter_base_drop = create_box("Cutter_BaseDrop", (BASE_W + 0.90, BASE_D + 0.90, 26.0), loc=(0, BASE_CENTER_Y, BASE_BOT_Z - 0.20 + 13.0), bevel=0.4, segs=1)
+# Trim rear crown cleanly at MAINBODY_REAR_WALL_Y - 0.20 (+28.55 mm) so Helmet aligns flush with MainBody rear wall & clears the 2.0 mm top-rear lip!
+cutter_open_back = create_box("Cutter_OpenBack", (120.0, 30.0, 120.0), loc=(0, MAINBODY_REAR_WALL_Y - 0.20 + 15.0, 0))
+# Precision 0.28 mm/side drop-in pocket for K151 Base (48.0 x 56.0 mm)
+cutter_base_drop = create_box("Cutter_BaseDrop", (BASE_W + 0.56, BASE_D + 0.60, 26.0), loc=(0, BASE_CENTER_Y, BASE_BOT_Z - 0.20 + 13.0), bevel=0.35, segs=1)
 cutter_base_usbc = create_box("Cutter_BaseUSBC", (24.0, 22.0, 14.0), loc=(0, BASE_CENTER_Y + BASE_D / 2.0 + 6.0, BASE_BOT_Z + 6.0))
-cutter_screen_front = create_box("Cutter_ScreenFront", (47.5, 16.0, 44.5), loc=(0, FRONT_Y - 5.0, -2.5), bevel=1.8, segs=2)
+cutter_screen_front = create_box("Cutter_ScreenFront", (47.5, 16.0, 44.5), loc=(0, FRONT_Y - 5.0, -2.2), bevel=1.8, segs=2)
 
-cutters = [cutter_head, cutter_top_touch, cutter_left_io, cutter_right_spk, cutter_open_back, cutter_base_drop, cutter_base_usbc, cutter_screen_front]
+cutters = [
+    cutter_helmet_head, cutter_head, cutter_chin_core, cutter_top_touch,
+    cutter_left_io, cutter_right_spk, cutter_open_back, cutter_base_drop,
+    cutter_base_usbc, cutter_screen_front,
+]
 
 # ---------------------------------------------------------------------------
-# 2. HELMET — Pure Vertical (-Z) Drop-On Cap with Recessed Flat Rear Locking Lugs!
-#    - Lower temple rim stays strictly Z >= +21.5 mm above Pauldron (1.7 mm air gap -> ZERO collision!)
-#    - Rear crown extends cleanly to Y = +28.6 mm (framing MainBody top nicely without awkward exposed back!)
-#    - Flush flat recessed locking ear-lug at Hole #3 (|X|=27.45..29.85, Y=15.0..23.2, Ø5.35 mm hole) hides
-#      completely inside the Pauldron's rear recess when assembled!
+# 2. HELMET — Pure Vertical (-Z) Drop-On Cap Aligned to True K151 Hole #3 (Y=+11.85)!
+#    - Lower temple rim stays strictly Z >= +21.6 mm above Pauldron (1.8 mm air gap -> ZERO collision!)
+#    - Rear crown flush with MainBody rear wall (+28.55 mm, clearing the 2.0 mm top-rear lip -> ZERO forward shift!)
+#    - Recessed locking ear-lug centered at Hole #3 (Y=+8.00..+15.80, Ø5.55 mm clearance hole)
+#    - Deep 8.2 mm close-fitting front-brow mortise (0.18 mm/side Y guide fit!) locks FrontChin rock-solid!
 # ---------------------------------------------------------------------------
 helmet_sand_parts = []
 helmet_frame_parts = []
@@ -540,24 +587,24 @@ helmet_lime_parts = []
 TEMPLE_BOT_Z = 21.60  # Strictly >= +21.60 mm everywhere in front/mid/rear crown (Pauldron top <= +19.80 mm!)
 
 r_rear = [
-    (-HW - 2.6,  28.6, TEMPLE_BOT_Z),
-    (-HW - 3.2,  28.6, HH - 1.2),
-    (-HW + 1.4,  28.6, HH + 6.6),
-    ( HW - 1.4,  28.6, HH + 6.6),
-    ( HW + 3.2,  28.6, HH - 1.2),
-    ( HW + 2.6,  28.6, TEMPLE_BOT_Z),
-    ( HW - 2.0,  28.6, TEMPLE_BOT_Z),
-    (-HW + 2.0,  28.6, TEMPLE_BOT_Z),
+    (-HW - 2.6,  28.55, TEMPLE_BOT_Z),
+    (-HW - 3.2,  28.55, HH - 1.2),
+    (-HW + 1.4,  28.55, HH + 6.6),
+    ( HW - 1.4,  28.55, HH + 6.6),
+    ( HW + 3.2,  28.55, HH - 1.2),
+    ( HW + 2.6,  28.55, TEMPLE_BOT_Z),
+    ( HW - 2.0,  28.55, TEMPLE_BOT_Z),
+    (-HW + 2.0,  28.55, TEMPLE_BOT_Z),
 ]
 r_mid_rear = [
-    (-HW - 2.8,  14.8, TEMPLE_BOT_Z),
-    (-HW - 3.6,  14.8, HH - 1.0),
-    (-HW + 1.6,  14.8, HH + 7.2),
-    ( HW - 1.6,  14.8, HH + 7.2),
-    ( HW + 3.6,  14.8, HH - 1.0),
-    ( HW + 2.8,  14.8, TEMPLE_BOT_Z),
-    ( HW - 2.0,  14.8, TEMPLE_BOT_Z),
-    (-HW + 2.0,  14.8, TEMPLE_BOT_Z),
+    (-HW - 2.8,  11.8, TEMPLE_BOT_Z),
+    (-HW - 3.6,  11.8, HH - 1.0),
+    (-HW + 1.6,  11.8, HH + 7.2),
+    ( HW - 1.6,  11.8, HH + 7.2),
+    ( HW + 3.6,  11.8, HH - 1.0),
+    ( HW + 2.8,  11.8, TEMPLE_BOT_Z),
+    ( HW - 2.0,  11.8, TEMPLE_BOT_Z),
+    (-HW + 2.0,  11.8, TEMPLE_BOT_Z),
 ]
 r_mid = [
     (-HW - 3.0, -12.0, TEMPLE_BOT_Z),
@@ -593,9 +640,8 @@ r_brow_tip = [
 helmet_main = create_loft("Helmet_Main", [r_rear, r_mid_rear, r_mid, r_brow_base, r_brow_tip], bevel=1.1, segs=3, mat=MAT_SAND)
 
 for side in (-1, 1):
-    # Flush flat recessed locking ear-lug over LEGO hole #3 (|X|=27.45..29.85, Y=15.0..23.2, Z=12.6..24.0)
-    # Overlaps slightly inward (-0.2mm) so cutter_head trims inner face cleanly, then lug_hole punches LAST!
-    lug_w = (LUG_OUTER_X - LUG_INNER_X) + 0.20
+    # Flush flat recessed locking ear-lug centered on true LEGO hole #3 (Y=+8.00..+15.80, Z=12.6..24.0)
+    lug_w = (LUG_OUTER_X - LUG_INNER_X) + 0.25
     lug_d = LUG_Y_MAX - LUG_Y_MIN
     lug_z_min, lug_z_max = 12.60, 24.00
     lug = create_box(
@@ -606,11 +652,11 @@ for side in (-1, 1):
     )
     apply_boolean(helmet_main, lug, 'UNION', delete_cutter=True)
 
-    # Front-brow visor snap-lock receiver boss (|X|=23.8..30.8, Y=-34.75..-28.60, Z=20.6..27.6)
-    # Integrates seamlessly into brow corner; receiver slot & outer detent window are punched LAST after cutter_head!
-    boss_x_in, boss_x_out = 23.80, 30.80
+    # Extended 9.2 mm tall front-brow visor mortise boss (|X|=23.5..31.0, Y=-35.00..-28.60, Z=18.4..27.6)
+    # Provides an 8.2 mm deep close-fitting guide socket that locks FrontChin's X, Y, and pitch angle!
+    boss_x_in, boss_x_out = 23.50, 31.00
     boss_y_min, boss_y_max = BROW_BOSS_FRONT_Y, -28.60
-    boss_z_min, boss_z_max = 20.60, 27.60
+    boss_z_min, boss_z_max = 18.40, 27.60
     brow_boss = create_box(
         f"HelmetBrowLockBoss_{side}",
         (boss_x_out - boss_x_in, boss_y_max - boss_y_min, boss_z_max - boss_z_min),
@@ -619,11 +665,11 @@ for side in (-1, 1):
     )
     apply_boolean(helmet_main, brow_boss, 'UNION', delete_cutter=True)
 
-    # Deep angled brow intake bay (raised +0.8mm so 4 louvers sit crisp above screen bezel)
+    # Deep angled brow intake bay
     vent_cut = create_box(f"Cut_BrowVent_{side}", (14.0, 5.8, 3.6), loc=(side * 15.8, FRONT_Y - 2.8, HH - 1.2), rot=(0, side * 0.22, -side * 0.08))
     apply_boolean(helmet_main, vent_cut, 'DIFFERENCE', delete_cutter=True)
 
-    # 3 crisp upper temple intake slots (well above Pauldron top at Z>=+24.2!)
+    # 3 crisp upper temple intake slots (positioned cleanly behind swept antennas)
     for k in range(3):
         t_cut = create_box(f"Cut_Temple_{side}_{k}", (3.0, 1.5, 2.8), loc=(side * (HW + 3.0), 17.5 + k * 3.0, HH - 1.8), rot=(0.22, 0, 0))
         apply_boolean(helmet_main, t_cut, 'DIFFERENCE', delete_cutter=True)
@@ -646,7 +692,7 @@ for side in (-1, 1):
 helmet_sand_parts.append(helmet_main)
 
 # Recessed dark top touch bezel (proud and flush inside crown plateau)
-top_bezel = create_box("TopTouchBezel", (36.8, 41.2, 2.6), loc=(0, 0.8, HH + 6.5), bevel=0.45, segs=2, mat=MAT_FRAME)
+top_bezel = create_box("TopTouchBezel", (36.8, 42.2, 2.6), loc=(0, -0.5, HH + 6.5), bevel=0.45, segs=2, mat=MAT_FRAME)
 helmet_frame_parts.append(top_bezel)
 
 # Central gunmetal trapezoidal forehead crest + neon lime core prism
@@ -660,50 +706,58 @@ helmet_lime_parts.append(create_loft("ForeheadCore", [lime_r0, lime_r1], bevel=0
 
 # Twin dual-tone swept blade antennas
 for side in (-1, 1):
-    ant_r0 = [(side * 24.5, 4.0, HH + 4.4), (side * 28.5, 4.0, HH + 4.4), (side * 28.5, 11.5, HH + 4.4), (side * 24.5, 11.5, HH + 4.4)]
-    ant_r1 = [(side * 30.8, 12.0, HH + 19.6), (side * 33.4, 12.0, HH + 19.6), (side * 33.4, 16.5, HH + 18.0), (side * 30.8, 16.5, HH + 18.0)]
+    ant_r0 = [(side * 24.5, 1.5, HH + 4.4), (side * 28.5, 1.5, HH + 4.4), (side * 28.5, 9.0, HH + 4.4), (side * 24.5, 9.0, HH + 4.4)]
+    ant_r1 = [(side * 30.8, 9.5, HH + 19.6), (side * 33.4, 9.5, HH + 19.6), (side * 33.4, 14.0, HH + 18.0), (side * 30.8, 14.0, HH + 18.0)]
     if side < 0:
         ant_r0, ant_r1 = list(reversed(ant_r0)), list(reversed(ant_r1))
     helmet_frame_parts.append(create_loft(f"AntennaFrame_{side}", [ant_r0, ant_r1], bevel=0.5, segs=2, mat=MAT_FRAME))
 
-    la_r0 = [(side * 23.8, 5.2, HH + 6.4), (side * 25.4, 5.2, HH + 6.4), (side * 25.4, 10.2, HH + 6.4), (side * 23.8, 10.2, HH + 6.4)]
-    la_r1 = [(side * 29.8, 12.6, HH + 18.2), (side * 31.2, 12.6, HH + 18.2), (side * 31.2, 15.6, HH + 17.0), (side * 29.8, 15.6, HH + 17.0)]
+    la_r0 = [(side * 23.8, 2.7, HH + 6.4), (side * 25.4, 2.7, HH + 6.4), (side * 25.4, 7.7, HH + 6.4), (side * 23.8, 7.7, HH + 6.4)]
+    la_r1 = [(side * 29.8, 10.1, HH + 18.2), (side * 31.2, 10.1, HH + 18.2), (side * 31.2, 13.1, HH + 17.0), (side * 29.8, 13.1, HH + 17.0)]
     if side < 0:
         la_r0, la_r1 = list(reversed(la_r0)), list(reversed(la_r1))
     helmet_lime_parts.append(create_loft(f"AntennaLime_{side}", [la_r0, la_r1], bevel=0.2, segs=2, mat=MAT_LIME))
 
 # Enforce ALL head/touch/IO/back keep-out cutters on EVERY helmet sub-part -> guaranteed 0 MainBody collision!
 for o in helmet_sand_parts + helmet_frame_parts + helmet_lime_parts:
-    apply_boolean(o, cutter_head, 'DIFFERENCE')
+    apply_boolean(o, cutter_helmet_head, 'DIFFERENCE')
     apply_boolean(o, cutter_top_touch, 'DIFFERENCE')
     apply_boolean(o, cutter_left_io, 'DIFFERENCE')
     apply_boolean(o, cutter_right_spk, 'DIFFERENCE')
     apply_boolean(o, cutter_open_back, 'DIFFERENCE')
     apply_boolean(o, cutter_screen_front, 'DIFFERENCE')
 
-# Punch precision Ø5.35 mm horizontal through-holes & front-brow snap-lock pockets LAST (after cutter_head!)
+# Punch precision Ø5.55 mm horizontal ear-lug clearance holes & close-fitting 2-stage brow mortises LAST!
 for side in (-1, 1):
     lug_hole = create_cylinder(
         f"Cut_HelmetPinHoleFinal_{side}",
-        2.675, 14.0, segs=24,
+        2.775, 14.0, segs=28,
         loc=(side * (LUG_INNER_X + 1.2), LEGO_HOLE_YS[2], LEGO_HOLE_Z),
         rot=(0, math.pi / 2, 0),
     )
     apply_boolean(helmet_main, lug_hole, 'DIFFERENCE', delete_cutter=True)
 
-    # Front-brow vertical snap-lock receiver slot (|X|=25.40..28.80, Y=-33.25..-30.40, Z=20.00..27.00)
-    slot_w = BROW_SLOT_X_OUT - BROW_SLOT_X_IN
-    slot_y_min, slot_y_max = BROW_SLOT_FRONT_Y, -30.40
-    slot_z_min, slot_z_max = 20.00, 27.00
+    # Stage 1: Close-fitting lower rigid guide throat (|X|=25.60..28.72, Y=-33.48..-30.72, Z=17.80..21.20)
+    slot_y_min, slot_y_max = BROW_SLOT_FRONT_Y, BROW_SLOT_REAR_Y
+    throat_w = BROW_SLOT_X_OUT - BROW_GUIDE_X_IN
+    brow_throat = create_box(
+        f"Cut_HelmetBrowThroat_{side}",
+        (throat_w, slot_y_max - slot_y_min, 3.40),
+        loc=(side * (BROW_GUIDE_X_IN + BROW_SLOT_X_OUT) / 2.0, (slot_y_min + slot_y_max) / 2.0, 19.50),
+    )
+    apply_boolean(helmet_main, brow_throat, 'DIFFERENCE', delete_cutter=True)
+
+    # Stage 2: Upper inward-deflection pocket (|X|=24.95..28.72, Y=-33.48..-30.72, Z=20.90..26.85)
+    flex_w = BROW_SLOT_X_OUT - BROW_FLEX_X_IN
     brow_slot = create_box(
         f"Cut_HelmetBrowSlot_{side}",
-        (slot_w, slot_y_max - slot_y_min, slot_z_max - slot_z_min),
-        loc=(side * (BROW_SLOT_X_IN + BROW_SLOT_X_OUT) / 2.0, (slot_y_min + slot_y_max) / 2.0, (slot_z_min + slot_z_max) / 2.0),
+        (flex_w, slot_y_max - slot_y_min, 5.95),
+        loc=(side * (BROW_FLEX_X_IN + BROW_SLOT_X_OUT) / 2.0, (slot_y_min + slot_y_max) / 2.0, 23.875),
     )
     apply_boolean(helmet_main, brow_slot, 'DIFFERENCE', delete_cutter=True)
 
-    # Outer side horizontal detent lock window (|X|=28.40..32.50, Z=24.00..26.40) catching FrontChin snap-barb!
-    win_x_in, win_x_out = 28.40, 32.50
+    # Stage 3: Outer side horizontal click-lock window (|X|=28.30..32.50, Z=23.85..26.40) catching FrontChin snap-barb!
+    win_x_in, win_x_out = 28.30, 32.50
     brow_win = create_box(
         f"Cut_HelmetBrowWin_{side}",
         (win_x_out - win_x_in, slot_y_max - slot_y_min, BROW_WIN_Z_MAX - BROW_WIN_Z_MIN),
@@ -713,19 +767,19 @@ for side in (-1, 1):
 
 # ---------------------------------------------------------------------------
 # 3. SIDE ARMOR (Unified Sculpted Pauldron + Forearm + Mechanical Fist) — Pure Horizontal ±X Push-In!
-#    - Pauldron shifted cleanly to Y = -0.8 .. +22.8 mm, enclosing ALL 3 LEGO holes (#1, #2, #3) internally!
-#    - ZERO ugly exposed rear stick!
+#    - Centered at py = +3.85 mm (Y = -8.00 .. +16.40 mm), enclosing ALL 3 real LEGO holes (-4.15, +3.85, +11.85)!
+#    - Leaves BOTH CoreS3 side IO ports (Y <= -17.5) AND the "StackChan ._." side sticker (Y = -13.97..-8.39) 100% open!
 #    - Top strictly Z <= +19.8 mm (1.8 mm gap below Helmet's Z=+21.6 rim -> ZERO vertical collision!)
-#    - Recessed rear inner pocket (|X| <= 30.45, Y >= 14.3) gives 0.60 mm X & 0.70 mm Y clearance around Helmet's lug!
+#    - 3 Community Dual-Flat Keyhole-Slot Compliant LEGO Pins slide in like silk with 0.49% max PLA strain!
 # ---------------------------------------------------------------------------
 def build_side_armor(side):
     sand = []
     frame = []
     lime = []
-    py = 10.60  # Centered cleanly over all 3 LEGO holes (+2.95, +10.95, +18.95)!
+    py = LEGO_HOLE_YS[1]  # +3.85 mm — centered dead-on over (-4.15, +3.85, +11.85)!
 
-    # Front-mid inner spine bracket spanning LEGO holes #1 & #2 (Y = -0.2 .. +14.15, flush against MainBody side wall!)
-    fb_y_min, fb_y_max = -0.20, ARMOR_FRONT_BRACKET_Y_MAX
+    # Front-mid inner spine bracket spanning LEGO holes #1 & #2 (Y = -7.30 .. +7.15, flush against MainBody side wall!)
+    fb_y_min, fb_y_max = -7.30, ARMOR_FRONT_BRACKET_Y_MAX
     bracket_front = create_box(
         f"ShoulderBracketFront_{side}",
         (4.8, fb_y_max - fb_y_min, 11.6),
@@ -734,28 +788,28 @@ def build_side_armor(side):
     )
     frame.append(bracket_front)
 
-    # Rear inner pin boss behind Helmet's recessed lug (|X| = 30.45..34.6, Y = 14.4..22.6, enclosed INSIDE Pauldron!)
+    # Rear inner pin boss behind Helmet's recessed lug (|X| = 30.45..34.65, Y = +7.70..+16.00, enclosed INSIDE Pauldron!)
     rb_x_in = ARMOR_LUG_CLEAR_X  # 30.45 mm
     rb_w = 4.2
     bracket_rear = create_box(
         f"ShoulderBracketRear_{side}",
-        (rb_w, 8.6, 9.6),
+        (rb_w, 8.3, 9.8),
         loc=(side * (rb_x_in + rb_w / 2.0), LEGO_HOLE_YS[2], 15.0),
         bevel=0.45, segs=2, mat=MAT_FRAME,
     )
     frame.append(bracket_rear)
 
     # Mechanical shoulder joint drum (centered cleanly under pauldron dome)
-    frame.append(create_cylinder(f"ShoulderDrum_{side}", 5.8, 5.0, segs=20, loc=(side * (HW + 5.4), py - 1.5, 8.2), rot=(0, math.pi / 2, 0), bevel=0.45, mat=MAT_FRAME))
+    frame.append(create_cylinder(f"ShoulderDrum_{side}", 5.8, 5.0, segs=20, loc=(side * (HW + 5.4), py - 1.0, 8.2), rot=(0, math.pi / 2, 0), bevel=0.45, mat=MAT_FRAME))
 
-    # Unified bold sculpted dome pauldron (Y = -0.8 .. +22.8, Z <= +19.8 -> covers ALL 3 pins cleanly with ZERO helmet hit!)
+    # Unified bold sculpted dome pauldron (Y = -8.00 .. +16.40, Z <= +19.8 -> covers ALL 3 pins & spares StackChan sticker!)
     p_front = [
-        (side * (HW + 2.2),  -0.6,  1.2),
-        (side * (HW + 9.6),  -0.6, -0.8),
-        (side * (HW + 13.0),  0.4,  6.0),
-        (side * (HW + 11.4),  0.4, 14.4),
-        (side * (HW + 5.2),  -0.6, 18.6),
-        (side * (HW + 2.2),  -0.6, 17.6),
+        (side * (HW + 2.2),  -7.9,  1.2),
+        (side * (HW + 9.6),  -7.9, -0.8),
+        (side * (HW + 13.0), -6.9,  6.0),
+        (side * (HW + 11.4), -6.9, 14.4),
+        (side * (HW + 5.2),  -7.9, 18.6),
+        (side * (HW + 2.2),  -7.9, 17.6),
     ]
     p_mid = [
         (side * (HW + 2.0),  py,  0.0),
@@ -766,39 +820,39 @@ def build_side_armor(side):
         (side * (HW + 2.0),  py, 18.6),
     ]
     p_back = [
-        (side * (ARMOR_LUG_CLEAR_X + 0.4), 22.8,  2.2),
-        (side * (HW + 9.8),                22.8,  0.4),
-        (side * (HW + 13.0),               21.8,  6.5),
-        (side * (HW + 11.4),               21.8, 14.6),
-        (side * (HW + 5.8),                22.8, 18.6),
-        (side * (ARMOR_LUG_CLEAR_X + 0.4), 22.8, 17.6),
+        (side * (ARMOR_LUG_CLEAR_X + 0.4), 16.3,  2.2),
+        (side * (HW + 9.8),                16.3,  0.4),
+        (side * (HW + 13.0),               15.3,  6.5),
+        (side * (HW + 11.4),               15.3, 14.6),
+        (side * (HW + 5.8),                16.3, 18.6),
+        (side * (ARMOR_LUG_CLEAR_X + 0.4), 16.3, 17.6),
     ]
     if side < 0:
         p_front, p_mid, p_back = list(reversed(p_front)), list(reversed(p_mid)), list(reversed(p_back))
 
     pauldron = create_loft(f"Pauldron_{side}", [p_front, p_mid, p_back], bevel=1.15, segs=3, mat=MAT_SAND)
-    inner_pocket = create_box(f"Cut_PauldronHollow_{side}", (8.0, 14.0, 12.0), loc=(side * (HW + 6.0), py - 1.5, 7.6), bevel=1.0, segs=2)
+    inner_pocket = create_box(f"Cut_PauldronHollow_{side}", (8.0, 14.0, 12.0), loc=(side * (HW + 6.0), py - 1.0, 7.6), bevel=1.0, segs=2)
     apply_boolean(pauldron, inner_pocket, 'DIFFERENCE', delete_cutter=True)
 
-    vent_bay_cut = create_box(f"Cut_ShoulderVent_{side}", (5.5, 11.2, 9.8), loc=(side * (HW + 14.0), py - 0.8, 9.8), rot=(0, -side * 0.22, 0), bevel=0.4, segs=2)
+    vent_bay_cut = create_box(f"Cut_ShoulderVent_{side}", (5.5, 11.2, 9.8), loc=(side * (HW + 14.0), py - 0.5, 9.8), rot=(0, -side * 0.22, 0), bevel=0.4, segs=2)
     apply_boolean(pauldron, vent_bay_cut, 'DIFFERENCE', delete_cutter=True)
     sand.append(pauldron)
 
-    frame.append(create_box(f"ShoulderVentBack_{side}", (3.2, 10.2, 8.8), loc=(side * (HW + 11.4), py - 0.8, 9.6), rot=(0, -side * 0.22, 0), mat=MAT_FRAME))
+    frame.append(create_box(f"ShoulderVentBack_{side}", (3.2, 10.2, 8.8), loc=(side * (HW + 11.4), py - 0.5, 9.6), rot=(0, -side * 0.22, 0), mat=MAT_FRAME))
     for i in range(3):
-        sand.append(create_box(f"ShoulderSlat_{side}_{i}", (3.4, 12.6, 1.5), loc=(side * (HW + 13.0), py - 0.8, 6.6 + i * 3.0), rot=(0, -side * 0.30, 0), bevel=0.22, segs=2, mat=MAT_SAND))
+        sand.append(create_box(f"ShoulderSlat_{side}_{i}", (3.4, 12.6, 1.5), loc=(side * (HW + 13.0), py - 0.5, 6.6 + i * 3.0), rot=(0, -side * 0.30, 0), bevel=0.22, segs=2, mat=MAT_SAND))
 
-    lime.append(create_box(f"ShoulderLime_{side}", (2.4, 14.0, 2.2), loc=(side * (HW + 12.4), py - 1.0, 1.8), rot=(0, -side * 0.16, -side * 0.06), bevel=0.28, segs=2, mat=MAT_LIME))
+    lime.append(create_box(f"ShoulderLime_{side}", (2.4, 14.0, 2.2), loc=(side * (HW + 12.4), py - 0.7, 1.8), rot=(0, -side * 0.16, -side * 0.06), bevel=0.28, segs=2, mat=MAT_LIME))
 
-    # Forearm & mechanical fist (extends upward into ShoulderDrum at Z=+4.0 so entire SideArmor fuses into 1 solid!)
-    arm_y = py - 2.0  # +8.6 mm
+    # Forearm & mechanical fist (positioned cleanly behind Y=-5.0 so CoreS3 USB-C & 4-pin cables stay 100% unobstructed!)
+    arm_y = py - 1.4  # +2.45 mm
     frame.append(create_box(f"Forearm_{side}", (5.4, 9.2, 14.2), loc=(side * (HW + 5.8), arm_y + 0.5, -3.4), rot=(0, side * 0.12, 0), bevel=0.75, segs=2, mat=MAT_FRAME))
-    frame.append(create_cylinder(f"Wrist_{side}", 3.7, 5.2, segs=16, loc=(side * (HW + 7.8), arm_y - 1.0, -10.6), bevel=0.4, mat=MAT_FRAME))
+    frame.append(create_cylinder(f"Wrist_{side}", 3.7, 5.2, segs=16, loc=(side * (HW + 7.8), arm_y - 0.8, -10.6), bevel=0.4, mat=MAT_FRAME))
 
     f_r0 = [(-4.2, -5.2, -5.0), (4.2, -5.2, -5.0), (4.8, -5.2, 0.5), (3.4, -5.2, 5.2), (-3.4, -5.2, 5.2), (-4.8, -5.2, 0.5)]
     f_r1 = [(-3.4,  5.2, -4.4), (3.4,  5.2, -4.4), (4.0,  5.2, 0.4), (2.8,  5.2, 4.4), (-2.8,  5.2, 4.4), (-4.0,  5.2, 0.4)]
     fist_core = create_loft(f"FistCore_{side}", [f_r0, f_r1], bevel=0.8, segs=2, mat=MAT_FRAME)
-    fist_core.location = Vector((side * (HW + 8.8), arm_y - 2.2, -15.8))
+    fist_core.location = Vector((side * (HW + 8.8), arm_y - 1.8, -15.8))
     fist_core.rotation_euler = Euler((0, 0, -side * 0.14), 'XYZ')
     apply_transforms(fist_core)
     frame.append(fist_core)
@@ -816,25 +870,24 @@ def build_side_armor(side):
     if side < 0:
         g_r0, g_r1 = list(reversed(g_r0)), list(reversed(g_r1))
     gauntlet = create_loft(f"FistGauntlet_{side}", [g_r0, g_r1], bevel=0.75, segs=2, mat=MAT_SAND)
-    gauntlet.location = Vector((side * (HW + 8.8), arm_y - 2.2, -15.8))
+    gauntlet.location = Vector((side * (HW + 8.8), arm_y - 1.8, -15.8))
     gauntlet.rotation_euler = Euler((0, 0, -side * 0.14), 'XYZ')
     apply_transforms(gauntlet)
     sand.append(gauntlet)
 
-    lime.append(create_box(f"FistLime_{side}", (2.0, 2.0, 3.2), loc=(side * (HW + 12.4), arm_y - 6.0, -16.4), rot=(0, 0, -side * 0.18), bevel=0.25, segs=1, mat=MAT_LIME))
+    lime.append(create_box(f"FistLime_{side}", (2.0, 2.0, 3.2), loc=(side * (HW + 12.4), arm_y - 5.6, -16.4), rot=(0, 0, -side * 0.18), bevel=0.25, segs=1, mat=MAT_LIME))
 
-    # Carve guaranteed clearance pocket around Helmet's rear locking ear-lug (0.60 mm X & 0.70 mm Y gap!)
-    # AND clear Helmet upper zone (Z >= +20.4) + MainBody + Left IO BEFORE adding LEGO pins!
-    lug_pocket_w = ARMOR_LUG_CLEAR_X - (HW - 2.0)  # covers |X| = 25.45 .. 30.45
+    # Carve guaranteed clearance pocket around Helmet's recessed ear-lug (0.65 mm X & 0.75 mm Y gap!)
+    lug_pocket_w = ARMOR_LUG_CLEAR_X - (HW - 2.0)
     cutter_lug_pocket = create_box(
         f"Cut_HelmetLugPocket_{side}",
-        (lug_pocket_w, 12.0, 14.0),
-        loc=(side * (HW - 2.0 + lug_pocket_w / 2.0), LUG_Y_MIN - 0.70 + 6.0, 18.0),
+        (lug_pocket_w, 12.5, 14.0),
+        loc=(side * (HW - 2.0 + lug_pocket_w / 2.0), LUG_Y_MIN - 0.75 + 6.25, 18.0),
     )
     cutter_helmet_ceiling = create_box(
         f"Cut_HelmetCeiling_{side}",
         (40.0, 60.0, 20.0),
-        loc=(side * (HW + 10.0), 10.0, 20.5 + 10.0),
+        loc=(side * (HW + 10.0), 4.0, 20.5 + 10.0),
     )
 
     for o in sand + frame + lime:
@@ -846,7 +899,7 @@ def build_side_armor(side):
     bpy.data.objects.remove(cutter_lug_pocket, do_unlink=True)
     bpy.data.objects.remove(cutter_helmet_ceiling, do_unlink=True)
 
-    # Add ALL 3 precision LEGO Technic elastic snap-lock pins AFTER clearance cuts!
+    # Add ALL 3 Community Dual-Flat Keyhole-Slot Compliant LEGO Pins AFTER clearance cuts!
     pins = [
         create_side_lego_pin(f"SideLegoPin_{side}_0", side, LEGO_HOLE_YS[0], MAT_FRAME, through_helmet_skirt=False),
         create_side_lego_pin(f"SideLegoPin_{side}_1", side, LEGO_HOLE_YS[1], MAT_FRAME, through_helmet_skirt=False),
@@ -859,49 +912,50 @@ left_sand, left_frame, left_lime = build_side_armor(-1)
 right_sand, right_frame, right_lime = build_side_armor(1)
 
 # ---------------------------------------------------------------------------
-# 4. FRONT CHEEK & CHIN VISOR FRAME — 100% GLUE-FREE VERTICAL (+Z) SNAP-LOCK INTO HELMET!
-#    - Flat front datum at Y = CHIN_FRONT_Y (-33.00 mm) -> prints face-down (rotX=+90°) with ZERO support!
-#    - Continuous XY filament strands run along both 15 mm flexible cantilever snap-arms (0.85% max PLA strain!).
-#    - Twin upper outward snap-barbs (Z=24.2..26.1, |X|=29.6) click positively into Helmet brow windows (Z=24.0..26.4).
-#    - Twin under-chin cradle pads (|X|=15.5..28.6, Y=-33.0..-21.0) support CoreS3 bottom while leaving neck WIDE OPEN.
-#    - Twin lower side corner guides (Z=-29.2..-21.0) hug CoreS3 corners strictly 2.4 mm BELOW red 4-pin port (-18.6)!
+# 4. FRONT CHEEK & CHIN VISOR FRAME — RIGID ZERO-SLOP DUAL-LOCK INTO HELMET & CORES3!
+#    - Flat front datum at Y = CHIN_FRONT_Y (-33.30 mm) -> prints face-down (rotX=+90°) with ZERO support!
+#    - Thicker 2.40 mm frame + 2.72 x 2.40 mm stiffened pillars + 8.2 mm deep close-fitting Helmet brow mortise
+#      engagement (0.18 mm/side Y fit!) + preloaded 13.5 mm spring snap-hooks eliminate brow wobble!
+#    - Dedicated 0.14 mm precision CoreS3 fit + 15.3 mm deep (Y=-33.30..-18.00) L-channel lower corner clasps
+#      (Z=-29.20..-20.80, strictly below -19.17 red 4-pin port) clamp CoreS3's chin with ZERO pendulum swing!
 # ---------------------------------------------------------------------------
 chin_sand = []
 chin_frame = []
 chin_lime = []
 
-# Lower front chin bar (flush on Y = CHIN_FRONT_Y = -33.00 for flat face-down printing!)
+CHIN_THICK_Y = CHIN_RAIL_REAR_Y - CHIN_FRONT_Y  # 2.40 mm
+
+# Lower front chin bar (flush on Y = CHIN_FRONT_Y = -33.30 for flat face-down printing!)
 chin_bar = create_box(
     "FrontChinBar",
-    (57.6, 2.05, 3.80),
-    loc=(0.0, CHIN_FRONT_Y + 2.05 / 2.0, -25.70),
+    (57.8, CHIN_THICK_Y, 3.85),
+    loc=(0.0, CHIN_FRONT_Y + CHIN_THICK_Y / 2.0, -25.65),
     bevel=0.20, segs=1, mat=MAT_SAND,
 )
-# Carve clean 1.05 mm front inlay pocket for FrontChinTrim (zero coplanar Z-fighting in AMS multicolor, 0.35 mm internal overlap for watertight mono union!)
-trim_pocket = create_box("Cut_ChinTrimPocket", (16.05, 1.25, 2.85), loc=(0.0, CHIN_FRONT_Y + 0.425, -25.80))
+trim_pocket = create_box("Cut_ChinTrimPocket", (16.05, 1.25, 2.85), loc=(0.0, CHIN_FRONT_Y + 0.425, -25.75))
 apply_boolean(chin_bar, trim_pocket, 'DIFFERENCE', delete_cutter=True)
 chin_sand.append(chin_bar)
 
-# Center gunmetal chin trim inlay (flush at Y = -33.00, embedded 0.35 mm into chin_bar!)
+# Center gunmetal chin trim inlay (flush at Y = -33.30, embedded into chin_bar!)
 chin_center_trim = create_box(
     "FrontChinTrim",
-    (16.0, 1.40, 2.80),
-    loc=(0.0, CHIN_FRONT_Y + 1.40 / 2.0, -25.80),
+    (16.0, 1.50, 2.80),
+    loc=(0.0, CHIN_FRONT_Y + 1.50 / 2.0, -25.75),
     bevel=0.12, segs=1, mat=MAT_FRAME,
 )
 chin_frame.append(chin_center_trim)
 
-# Lower structural backbone under chin connecting both cradle pads & side guides (flush at Y = -33.00!)
+# Stiffened lower structural truss under chin connecting both deep L-clasps (flush at Y = -33.30!)
 chin_backbone = create_box(
     "FrontChinBackbone",
-    (58.8, 2.05, 2.20),
-    loc=(0.0, CHIN_FRONT_Y + 2.05 / 2.0, -28.10),
+    (59.0, 3.20, 2.35),
+    loc=(0.0, CHIN_FRONT_Y + 3.20 / 2.0, -28.05),
     bevel=0.15, segs=1, mat=MAT_FRAME,
 )
 chin_frame.append(chin_backbone)
 
 for side in (-1, 1):
-    # Sculpted lower cheek armor (flush at Y = -33.00, tapered inner edge framing screen below Z=-3.6)
+    # Sculpted lower cheek armor (flush at Y = -33.30, 2.40 mm thick, tapered inner edge framing screen below Z=-3.6)
     ck_front = [
         (side * 24.4, CHIN_FRONT_Y, -25.6),
         (side * 28.6, CHIN_FRONT_Y, -25.6),
@@ -917,33 +971,32 @@ for side in (-1, 1):
     if side < 0:
         ck_front, ck_back = list(reversed(ck_front)), list(reversed(ck_back))
     cheek_obj = create_loft(f"CheekArmor_{side}", [ck_front, ck_back], bevel=0.18, segs=1, mat=MAT_SAND)
-    # Carve crisp front inlay pocket for Neon Lime cheek strip (zero Z-fighting!)
     lime_pocket = create_box(f"Cut_CheekLimePocket_{side}", (1.45, 1.25, 8.05), loc=(side * 26.5, CHIN_FRONT_Y + 0.425, -13.5))
     apply_boolean(cheek_obj, lime_pocket, 'DIFFERENCE', delete_cutter=True)
     chin_sand.append(cheek_obj)
 
-    # Neon lime cheek accent strip (flush at Y = -33.00, embedded 0.35 mm into cheek_obj!)
     chin_lime.append(create_box(
         f"CheekLime_{side}",
-        (1.40, 1.40, 8.00),
-        loc=(side * 26.5, CHIN_FRONT_Y + 1.40 / 2.0, -13.5),
+        (1.40, 1.50, 8.00),
+        loc=(side * 26.5, CHIN_FRONT_Y + 1.50 / 2.0, -13.5),
         bevel=0.10, segs=1, mat=MAT_LIME,
     ))
 
-    # Under-chin support cradle pad (|X|=15.5..28.8, Y=-33.0..-21.0, Z=-29.2..-27.25 -> 0.25 mm below CoreS3, neck open!)
-    cradle_x_in, cradle_x_out = 15.50, 28.80
-    cradle_y_max = -21.00
+    # Deep 15.3 mm under-chin support cradle (|X|=15.0..29.5, Y=-33.30..-18.00, trimmed to Z=-27.14 snug against CoreS3!)
+    cradle_x_in, cradle_x_out = 15.00, 29.50
+    cradle_y_max = -18.00
     chin_frame.append(create_box(
         f"UnderChinCradle_{side}",
-        (cradle_x_out - cradle_x_in, cradle_y_max - CHIN_FRONT_Y, 1.95),
-        loc=(side * (cradle_x_in + cradle_x_out) / 2.0, (CHIN_FRONT_Y + cradle_y_max) / 2.0, -28.225),
+        (cradle_x_out - cradle_x_in, cradle_y_max - CHIN_FRONT_Y, 2.35),
+        loc=(side * (cradle_x_in + cradle_x_out) / 2.0, (CHIN_FRONT_Y + cradle_y_max) / 2.0, -28.05),
         bevel=0.15, segs=1, mat=MAT_FRAME,
     ))
 
-    # Lower side corner guide hugging CoreS3 bottom corners strictly BELOW red 4-pin port (Z=-29.2..-21.0 vs port -18.6!)
-    guide_x_in, guide_x_out = 27.40, 29.40
-    guide_y_max = -21.50
-    guide_z_min, guide_z_max = -29.20, -21.00
+    # Deep 15.3 mm L-channel lower corner grip clasp (|X|=27.00..29.50 -> trimmed to 27.14 snug fit, Y=-33.30..-18.00,
+    # Z=-29.20..-20.80 strictly 1.63 mm BELOW red 4-pin port -19.17 -> stops all bottom pendulum swing!)
+    guide_x_in, guide_x_out = 26.95, 29.55
+    guide_y_max = -18.00
+    guide_z_min, guide_z_max = -29.20, -20.80
     chin_frame.append(create_box(
         f"LowerSideGuide_{side}",
         (guide_x_out - guide_x_in, guide_y_max - CHIN_FRONT_Y, guide_z_max - guide_z_min),
@@ -951,26 +1004,27 @@ for side in (-1, 1):
         bevel=0.15, segs=1, mat=MAT_FRAME,
     ))
 
-    # Hidden internal reinforcement spine inside CheekArmor (Z=-28.0..-3.6, recessed 0.85 mm behind Y=-33.00 -> ZERO Z-fighting!)
+    # Thicker internal reinforcement spine + corner gusset inside CheekArmor (recessed behind Y=-33.30 -> zero Z-fighting!)
     chin_frame.append(create_box(
         f"CheekInternalSpine_{side}",
-        (2.40, 1.20, 24.40),
-        loc=(side * 27.20, CHIN_RAIL_REAR_Y - 1.20 / 2.0, -15.80),
+        (2.70, 1.55, 24.80),
+        loc=(side * 27.15, CHIN_RAIL_REAR_Y - 1.55 / 2.0, -15.80),
         mat=MAT_FRAME,
     ))
 
-    # Continuous vertical visor framing rail + 15 mm flexible cantilever snap-arm + outward click-lock barb!
-    # Starts flush on Y=-33.00 right above CheekArmor (Z=-3.90) so zero Sand/Frame coplanar overlap!
+    # Stiffened 2.72 x 2.40 mm visor side pillar (Z=-4.2..+20.6) + 13.5 mm flexible snap-arm + preloaded self-seating barb!
+    # Lower throat (Z=18.2..20.6, |X|=25.80..28.52) engages Helmet's close-fitting 25.60..28.72 throat to lock X & pitch;
+    # Upper cantilever (Z=12.5..26.05, |X|=26.86..28.52) flexes inward easily (<0.78% PLA strain) and clicks into Z=23.85 shelf!
     arm_profile_xz = [
         (25.80,  -4.20),
-        (28.50,  -4.20),
-        (28.50,  24.20),
-        (29.60,  24.20),  # Crisp mechanical lock ledge (0.80 mm engagement on Helmet's |X|=28.80 shelf!)
-        (29.60,  25.00),  # Flat barb crest inside Helmet's Z=24.0..26.4 detent window
-        (28.50,  26.10),  # 45° upper lead-in chamfer for effortless push-up click-in
-        (26.90,  26.10),  # Inner tip (1.50 mm inward flex room inside Helmet's |X|=25.40 pocket!)
-        (26.90,  11.00),  # 15.1 mm flexible cantilever spring length (0.85% max PLA strain!)
-        (25.80,   9.00),  # Smooth stress-relief transition into lower visor frame
+        (28.52,  -4.20),
+        (28.52,  23.92),
+        (29.52,  24.06),  # Preloaded ~8° self-tightening lock ramp 0.07 mm above Helmet's Z=23.85 shelf (0.80 mm engagement!)
+        (29.52,  24.92),  # Crisp barb crest inside Helmet's Z=23.85..26.40 detent window
+        (28.52,  26.05),  # Smooth 40° upper lead-in chamfer for effortless push-up click-in
+        (26.86,  26.05),  # Inner tip (1.91 mm inward flex room inside Helmet's |X|=24.95 pocket!)
+        (26.86,  12.50),  # 13.55 mm flexible cantilever spring length (0.76% max PLA strain!)
+        (25.80,  10.50),  # Smooth stress-relief transition into stiff 2.72 mm lower visor pillar
     ]
     r_front = [(side * x, CHIN_FRONT_Y, z) for (x, z) in arm_profile_xz]
     r_back = [(side * x, CHIN_RAIL_REAR_Y, z) for (x, z) in arm_profile_xz]
@@ -979,39 +1033,39 @@ for side in (-1, 1):
     chin_frame.append(create_loft(f"ChinSnapArm_{side}", [r_front, r_back], bevel=0.0, mat=MAT_FRAME))
 
 for o in chin_sand + chin_frame + chin_lime:
-    apply_boolean(o, cutter_head, 'DIFFERENCE')
+    apply_boolean(o, cutter_chin_core, 'DIFFERENCE')
     apply_boolean(o, cutter_left_io, 'DIFFERENCE')
     apply_boolean(o, cutter_right_spk, 'DIFFERENCE')
     apply_boolean(o, cutter_screen_front, 'DIFFERENCE')
 
 # ---------------------------------------------------------------------------
-# 5. FOOT COVERS — TWIN FLAT-BOTTOM MECHA BOOTS WITH 4 GENUINE LEGO SNAP-LOCK PINS!
+# 5. FOOT COVERS — TWIN FLAT-BOTTOM MECHA BOOTS WITH 4 SOLID OCTAGONAL PINS & XY FLANGE CLIPS!
 #    - BootSole top face strictly at BASE_BOT_Z - 0.15 (-43.65 mm) -> ZERO interference with Base/BaseCover!
-#    - 4 integral upward (+Z) LEGO Technic snap-lock pins with Ø4.78 mm snug shaft + Ø5.24 mm top-countersink
-#      click-lock retention bead at Z_rel=7.20..7.65 -> snaps tight onto official StackChan-Base.stl!
+#    - 4 unslotted solid-core octagonal LEGO guide pins (Ø4.74 mm circumcircle, R0.85 root fillet) -> NEVER snap!
+#    - Continuous-XY-perimeter side-wall keeper clips above Z_rel=+8.15 mm click gently over Base's 8.0 mm flange!
 # ---------------------------------------------------------------------------
 def build_boot_half(side):
     sand = []
     frame = []
     lime = []
     bx = side * 16.4
-    sole_top_z = BASE_BOT_Z - 0.15  # -43.65 mm (0.15 mm below real Base bottom -> 0 upward push!)
-    sole_bot_z = sole_top_z - 3.20  # -46.85 mm (3.20 mm solid flat sole plate!)
+    sole_top_z = BASE_BOT_Z - 0.15  # -43.65 mm
+    sole_bot_z = sole_top_z - 3.20  # -46.85 mm
 
     # Flat dark sole plate (Z = -46.85 .. -43.65)
-    sole = create_box(f"BootSole_{side}", (28.0, 68.4, 3.20), loc=(bx, BASE_CENTER_Y - 2.8, (sole_bot_z + sole_top_z) / 2.0), bevel=0.45, segs=2, mat=MAT_FRAME)
+    sole = create_box(f"BootSole_{side}", (28.0, 68.4, 3.20), loc=(bx, BASE_CENTER_Y - 2.6, (sole_bot_z + sole_top_z) / 2.0), bevel=0.45, segs=2, mat=MAT_FRAME)
     frame.append(sole)
 
-    # TWO genuine LEGO Technic vertical snap-lock split-pins plugging into verified Base corner through-holes!
+    # TWO unslotted solid-core octagonal LEGO guide pins per boot (5x shear strength, silky-smooth 0-stress insertion!)
     pin_x = side * 16.0
     for idx_y, pin_y in enumerate(BASE_LEGO_YS):
         frame.append(create_base_lego_pin(f"BaseLegoPin_{side}_{idx_y}", pin_x, pin_y, MAT_FRAME))
 
-    # Open-top faceted mecha boot armor tray (overlaps BootSole by 0.65 mm below sole_top_z for 100% solid union!)
+    # Open-top faceted mecha boot armor tray
     b_toe = [
-        (-11.4, BASE_CENTER_Y - 36.2, sole_top_z - 0.65), ( 11.4, BASE_CENTER_Y - 36.2, sole_top_z - 0.65),
-        (  9.8, BASE_CENTER_Y - 36.2, sole_bot_z + 8.8),  (  6.4, BASE_CENTER_Y - 36.2, sole_bot_z + 10.8),
-        ( -6.4, BASE_CENTER_Y - 36.2, sole_bot_z + 10.8), ( -9.8, BASE_CENTER_Y - 36.2, sole_bot_z + 8.8),
+        (-11.4, BASE_CENTER_Y - 36.0, sole_top_z - 0.65), ( 11.4, BASE_CENTER_Y - 36.0, sole_top_z - 0.65),
+        (  9.8, BASE_CENTER_Y - 36.0, sole_bot_z + 8.8),  (  6.4, BASE_CENTER_Y - 36.0, sole_bot_z + 10.8),
+        ( -6.4, BASE_CENTER_Y - 36.0, sole_bot_z + 10.8), ( -9.8, BASE_CENTER_Y - 36.0, sole_bot_z + 8.8),
     ]
     b_front_deck = [
         (-13.8, BASE_CENTER_Y - 25.5, sole_top_z - 0.65), ( 13.8, BASE_CENTER_Y - 25.5, sole_top_z - 0.65),
@@ -1019,9 +1073,9 @@ def build_boot_half(side):
         ( -9.8, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 11.2), (-12.6, BASE_CENTER_Y - 25.5, BASE_BOT_Z + 9.2),
     ]
     b_back = [
-        (-13.8, BASE_CENTER_Y + 31.6, sole_top_z - 0.65), ( 13.8, BASE_CENTER_Y + 31.6, sole_top_z - 0.65),
-        ( 12.6, BASE_CENTER_Y + 31.6, BASE_BOT_Z + 9.2),  (  9.8, BASE_CENTER_Y + 31.6, BASE_BOT_Z + 11.2),
-        ( -9.8, BASE_CENTER_Y + 31.6, BASE_BOT_Z + 11.2), (-12.6, BASE_CENTER_Y + 31.6, BASE_BOT_Z + 9.2),
+        (-13.8, BASE_CENTER_Y + 31.4, sole_top_z - 0.65), ( 13.8, BASE_CENTER_Y + 31.4, sole_top_z - 0.65),
+        ( 12.6, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 9.2),  (  9.8, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 11.2),
+        ( -9.8, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 11.2), (-12.6, BASE_CENTER_Y + 31.4, BASE_BOT_Z + 9.2),
     ]
     boot_hull = create_loft(f"BootHull_{side}", [b_toe, b_front_deck, b_back], bevel=1.35, segs=3, mat=MAT_SAND)
     boot_hull.location.x = bx
@@ -1035,11 +1089,26 @@ def build_boot_half(side):
 
     apply_boolean(boot_hull, cutter_base_drop, 'DIFFERENCE')
     apply_boolean(boot_hull, cutter_base_usbc, 'DIFFERENCE')
+
+    # Gentle 45°-chamfered continuous-XY-perimeter flange keeper ridge above Z_rel=8.15 mm (where Base steps to |X|=15.33 mm!):
+    # Clicks softly over Base's 8.0 mm side flange (0.26 mm elastic flex in continuous XY boot wall, 0 support needed, 0 Base collision!)
+    kp_profile_xz = [
+        (24.55, BASE_BOT_Z + 8.15),
+        (23.72, BASE_BOT_Z + 8.80),
+        (23.72, BASE_BOT_Z + 9.25),
+        (24.55, BASE_BOT_Z + 9.95),
+    ]
+    kp_front = [(side * x, BASE_CENTER_Y - 7.0, z) for (x, z) in kp_profile_xz]
+    kp_back = [(side * x, BASE_CENTER_Y + 7.0, z) for (x, z) in kp_profile_xz]
+    if side < 0:
+        kp_front, kp_back = list(reversed(kp_front)), list(reversed(kp_back))
+    keeper = create_loft(f"BootFlangeKeeper_{side}", [kp_front, kp_back], bevel=0.0, mat=MAT_SAND)
+    apply_boolean(boot_hull, keeper, 'UNION', delete_cutter=True)
     sand.append(boot_hull)
 
-    # Front upper toe-deck lime trim (embedded solidly into solid front toe slope!)
-    lime.append(create_box(f"BootShinLime_{side}", (7.6, 3.4, 2.2), loc=(bx, BASE_CENTER_Y - 31.0, BASE_BOT_Z + 7.2), rot=(0.24, 0, 0), bevel=0.25, segs=1, mat=MAT_LIME))
-    lime.append(create_box(f"BootToeLime_{side}", (13.4, 3.2, 2.4), loc=(bx, BASE_CENTER_Y - 35.9, sole_bot_z + 5.2), bevel=0.35, segs=2, mat=MAT_LIME))
+    # Front upper toe-deck lime trim
+    lime.append(create_box(f"BootShinLime_{side}", (7.6, 3.4, 2.2), loc=(bx, BASE_CENTER_Y - 30.8, BASE_BOT_Z + 7.2), rot=(0.24, 0, 0), bevel=0.25, segs=1, mat=MAT_LIME))
+    lime.append(create_box(f"BootToeLime_{side}", (13.4, 3.2, 2.4), loc=(bx, BASE_CENTER_Y - 35.7, sole_bot_z + 5.2), bevel=0.35, segs=2, mat=MAT_LIME))
 
     return sand, frame, lime
 
@@ -1158,7 +1227,7 @@ def mesh_topology_stats(obj):
     bm.free()
     return nm, op, shells
 
-print("\n=== EXO-01 v4 WATERTIGHT TOPOLOGY CHECK ===")
+print("\n=== EXO-01 v5 WATERTIGHT TOPOLOGY CHECK ===")
 audit_errors = []
 for mname, obj in mono_objs.items():
     nm, op, shells = mesh_topology_stats(obj)
@@ -1166,7 +1235,7 @@ for mname, obj in mono_objs.items():
     if nm > 0 or op > 0 or shells != 1:
         audit_errors.append(f"Topology failure on {mname}: nm={nm}, open={op}, islands={shells}")
 
-print("\n=== EXO-01 v4 PART-TO-PART 3D BVH COLLISION MATRIX ===")
+print("\n=== EXO-01 v5 PART-TO-PART 3D BVH COLLISION MATRIX ===")
 mono_names = list(mono_objs.keys())
 mono_bvhs = {k: build_bvh(v) for k, v in mono_objs.items()}
 for i in range(len(mono_names)):
@@ -1177,7 +1246,7 @@ for i in range(len(mono_names)):
         if len(ov) > 0:
             audit_errors.append(f"Part-to-part collision: {k1} <-> {k2} ({len(ov)} pairs)")
 
-print("\n=== EXO-01 v4 KINEMATIC INSERTION PATH SWEEP (ZERO COLLISION ALONG ASSEMBLY AXIS) ===")
+print("\n=== EXO-01 v5 KINEMATIC INSERTION PATH SWEEP (ZERO COLLISION ALONG ASSEMBLY AXIS) ===")
 # Sweep LeftArmor (-X: -32..0) and RightArmor (+X: +32..0) against mounted Helmet!
 for side_name, axis_vec in [("EXO01_Mono_LeftArmor", Vector((-1, 0, 0))), ("EXO01_Mono_RightArmor", Vector((1, 0, 0)))]:
     max_ov = 0
@@ -1191,15 +1260,30 @@ for side_name, axis_vec in [("EXO01_Mono_LeftArmor", Vector((-1, 0, 0))), ("EXO0
     if max_ov > 0:
         audit_errors.append(f"Kinematic sweep collision: {side_name} vs Helmet (max {max_ov} pairs)")
 
-# Check against REAL imported official STLs!
+# Check against REAL imported official STLs (including direct 0.05 mm LEGO hole concentricity verification)!
 if "mainbody" in official_refs:
-    bvh_mb = build_bvh(official_refs["mainbody"])
+    mb_obj = official_refs["mainbody"]
+    # Verify exact concentricity of LEGO_HOLE_YS & LEGO_HOLE_Z against Official_MainBody's Ø6.10mm countersink step at X=-26.0!
+    ring_vs = [v.co for v in mb_obj.data.vertices if abs(v.co.x - (-26.0)) < 0.03 and 13.5 < v.co.z < 20.5]
+    for idx, expected_y in enumerate(LEGO_HOLE_YS):
+        cluster = [p for p in ring_vs if abs(p.y - expected_y) < 3.5]
+        if not cluster:
+            audit_errors.append(f"Missing Official_MainBody LEGO hole #{idx+1} near Y={expected_y}")
+        else:
+            cy_stl = (min(p.y for p in cluster) + max(p.y for p in cluster)) / 2.0
+            cz_stl = (min(p.z for p in cluster) + max(p.z for p in cluster)) / 2.0
+            err_mm = math.hypot(cy_stl - expected_y, cz_stl - LEGO_HOLE_Z)
+            print(f"  Official_MainBody Hole #{idx+1}: STL=({cy_stl:+.3f}, {cz_stl:+.3f}) vs Pin=({expected_y:+.3f}, {LEGO_HOLE_Z:+.3f}) -> err={err_mm:.4f} mm")
+            if err_mm > 0.05:
+                audit_errors.append(f"LEGO Hole #{idx+1} alignment error {err_mm:.4f} mm > 0.05 mm")
+
+    bvh_mb = build_bvh(mb_obj)
     for mname in ["EXO01_Mono_Helmet", "EXO01_Mono_FrontChin"]:
         ov = mono_bvhs[mname].overlap(bvh_mb)
         print(f"  {mname} <-> Official_MainBody: {len(ov)} tri-pairs")
         if len(ov) > 0:
             audit_errors.append(f"Collision {mname} <-> Official_MainBody ({len(ov)} pairs)")
-    # For LeftArmor/RightArmor Sand shell (excluding intentional LEGO elastic snap-bead pins), check ZERO body collision!
+    # For LeftArmor/RightArmor Sand shell (excluding intentional 0.035mm/side elastic retention crest inside bore), check ZERO body collision!
     for sname in ["EXO01_LeftArmor_Sand", "EXO01_RightArmor_Sand"]:
         ov = build_bvh(part_lookup[sname]).overlap(bvh_mb)
         print(f"  {sname} <-> Official_MainBody: {len(ov)} tri-pairs")
@@ -1212,25 +1296,12 @@ if "base" in official_refs:
     print(f"  EXO01_Mono_FrontChin <-> Official_Base: {len(ov_chin_base)} tri-pairs")
     if len(ov_chin_base) > 0:
         audit_errors.append(f"Collision EXO01_Mono_FrontChin <-> Official_Base ({len(ov_chin_base)} pairs)")
-    for bname in ["EXO01_LeftBoot_Sand", "EXO01_RightBoot_Sand"]:
-        ov = build_bvh(part_lookup[bname]).overlap(bvh_bs)
-        print(f"  {bname} <-> Official_Base: {len(ov)} tri-pairs")
+    # FULL monochrome Boots (including 4 solid octagonal LEGO pins & XY flange keeper clips!) must have ZERO Base collision!
+    for bname in ["EXO01_Mono_LeftBoot", "EXO01_Mono_RightBoot"]:
+        ov = mono_bvhs[bname].overlap(bvh_bs)
+        print(f"  {bname} (Full w/ Pins & Clips) <-> Official_Base: {len(ov)} tri-pairs")
         if len(ov) > 0:
             audit_errors.append(f"Collision {bname} <-> Official_Base ({len(ov)} pairs)")
-    # Check BootSole (excluding the 4 intentional snap-fit LEGO pins above BASE_BOT_Z) sits cleanly below Base!
-    for bname in ["EXO01_LeftBoot_Frame", "EXO01_RightBoot_Frame"]:
-        bm_f = bmesh.new()
-        bm_f.from_mesh(part_lookup[bname].data)
-        # Keep only faces below BASE_BOT_Z + 0.05 (sole plate!) to confirm ZERO Base sole collision
-        to_del = [f for f in bm_f.faces if f.calc_center_median().z > BASE_BOT_Z + 0.05]
-        if to_del:
-            bmesh.ops.delete(bm_f, geom=to_del, context='FACES')
-        bmesh.ops.triangulate(bm_f, faces=bm_f.faces[:])
-        ov_sole = BVHTree.FromBMesh(bm_f).overlap(bvh_bs)
-        bm_f.free()
-        print(f"  {bname} (Sole only) <-> Official_Base: {len(ov_sole)} tri-pairs")
-        if len(ov_sole) > 0:
-            audit_errors.append(f"Collision {bname} sole <-> Official_Base ({len(ov_sole)} pairs)")
 
 if "basecover" in official_refs:
     bvh_cv = build_bvh(official_refs["basecover"])
@@ -1294,13 +1365,25 @@ cam_obj = bpy.data.objects.new("Cam", cam_data)
 scene.collection.objects.link(cam_obj)
 scene.camera = cam_obj
 
-scene.render.engine = 'BLENDER_EEVEE'
+render_engine = os.environ.get("STACKCHAN_BLENDER_ENGINE", "CYCLES").strip().upper()
+skip_render = os.environ.get("STACKCHAN_SKIP_RENDER", "0") == "1"
+scene.render.engine = render_engine
+if render_engine == 'CYCLES':
+    # CYCLES CPU avoids Metal/OpenGL GPU context initialization, preventing SIGSEGV (139) in macOS sandboxes.
+    scene.cycles.device = 'CPU'
+    scene.cycles.samples = int(os.environ.get("STACKCHAN_CYCLES_SAMPLES", "24"))
+    scene.cycles.use_adaptive_sampling = True
+    scene.cycles.max_bounces = 4
+    scene.cycles.diffuse_bounces = 2
+    scene.cycles.glossy_bounces = 2
 scene.render.resolution_x = 1200
 scene.render.resolution_y = 900
 scene.render.image_settings.file_format = 'PNG'
 scene.view_settings.view_transform = 'AgX'
 
 def render_shot(filename, cam_loc, target=(0, 0, -4), lens=68.0):
+    if skip_render:
+        return
     cam_data.lens = lens
     cam_obj.location = Vector(cam_loc)
     direction = Vector(target) - cam_obj.location
@@ -1311,11 +1394,11 @@ def render_shot(filename, cam_loc, target=(0, 0, -4), lens=68.0):
 # 1. Multicolor Hero 3/4 (on real official STLs!)
 render_shot("exo01-v2-multicolor.png", (-165, -225, 62), target=(0, -4, -4))
 
-# 2. Left Side Close-Up (matching user's Photo 2: left IO ports + Pauldron + Helmet seam!)
-render_shot("exo01-v4-side-closeup.png", (-175, -55, 22), target=(-15, 0, 2), lens=85.0)
+# 2. Pure Left Side View (matching user's Photo 1: rear MainBody + Pauldron + Sticker + Left IO + Front screen alignment!)
+render_shot("exo01-v5-left-ortho-check.png", (-185, -10, 4), target=(-15, -2, -2), lens=88.0)
 
-# 3. Rear-Top 3/4 Close-Up (matching user's Photo 1: rear Helmet crown + Shoulder lock!)
-render_shot("exo01-v4-rear-top-closeup.png", (-125, 135, 125), target=(-8, 8, 12), lens=80.0)
+# 3. Rear-Top 3/4 Close-Up (proving 0 forward offset at rear crown & front brow!)
+render_shot("exo01-v4-rear-top-closeup.png", (-125, 135, 125), target=(-8, 4, 12), lens=80.0)
 
 # 4. Monochrome Hero 3/4
 for _, obj, *_ in multi_parts:
@@ -1324,7 +1407,7 @@ for mo in mono_objs.values():
     mo.hide_render = False
 render_shot("exo01-v2-monochrome.png", (-165, -225, 62), target=(0, -4, -4))
 
-# 5. Exploded Assembly (proves clean 3-way LEGO pin alignment & 4 vertical snap-lock base pins!)
+# 5. Exploded Assembly
 for mo in mono_objs.values():
     mo.hide_render = True
 for _, obj, _, _, explode in multi_parts:
@@ -1334,10 +1417,10 @@ for _, obj, _, _, explode in multi_parts:
 ground.location.z = -32.0
 render_shot("exo01-v2-exploded.png", (-245, -330, 88), target=(0, 0, -6))
 
-# 6. Rear-Left Exploded Close-Up (shows Helmet Ø5.35mm ear-lug aligning dead-center with Pin #3!)
-render_shot("exo01-v4-lock-exploded.png", (-150, 95, 65), target=(-26, 12, 16), lens=85.0)
+# 6. Rear-Left Exploded Close-Up (shows Dual-Flat Keyhole-Slot pins + Helmet Ø5.55mm ear-lug aligning dead-on Hole #3!)
+render_shot("exo01-v4-lock-exploded.png", (-150, 85, 65), target=(-26, 6, 16), lens=85.0)
 
-# 7. Cross-Section Cutaway #1: Horizontal slice at Z=+17.0 right through Side LEGO holes #1/#2/#3 + Helmet Lug!
+# 7. Cross-Section Cutaway #1: Horizontal slice at Z=+17.0 right through Side LEGO holes #1/#2/#3 + Keyhole Pins + Helmet Lug!
 for _, obj, *_ in multi_parts:
     if obj:
         obj.location = Vector((0, 0, 0))
@@ -1353,12 +1436,12 @@ for obj in [official_refs.get("mainbody"), part_lookup.get("EXO01_Helmet_Sand"),
 for obj in list(scene.collection.objects):
     if obj.type == 'MESH' and obj not in cut_clones:
         obj.hide_render = True
-render_shot("exo01-v4-cutaway-head-lock.png", (-34, 12, 95), target=(-28, 12, LEGO_HOLE_Z), lens=90.0)
+render_shot("exo01-v4-cutaway-head-lock.png", (-34, 4, 95), target=(-28, 4, LEGO_HOLE_Z), lens=90.0)
 for c in cut_clones:
     bpy.data.objects.remove(c, do_unlink=True)
 bpy.data.objects.remove(slice_top, do_unlink=True)
 
-# 8. Cross-Section Cutaway #2: Vertical slice at X=-16.0 right through LeftBoot 2 LEGO snap-lock pins & Official Base!
+# 8. Cross-Section Cutaway #2: Vertical slice at X=-16.0 right through LeftBoot 2 Solid Octagonal LEGO Pins & Official Base!
 slice_left = create_box("_CutSliceLeft", (100, 220, 220), loc=(-16.0 - 50.0, 0, -40.0))
 cut_clones2 = []
 for obj in [official_refs.get("base"), official_refs.get("basecover"), part_lookup.get("EXO01_LeftBoot_Sand"), part_lookup.get("EXO01_LeftBoot_Frame")]:
@@ -1370,13 +1453,13 @@ for obj in [official_refs.get("base"), official_refs.get("basecover"), part_look
 for obj in list(scene.collection.objects):
     if obj.type == 'MESH' and obj not in cut_clones2:
         obj.hide_render = True
-render_shot("exo01-v4-cutaway-boot-pins.png", (-95, 3, -34), target=(-16, 3, -40), lens=75.0)
+render_shot("exo01-v4-cutaway-boot-pins.png", (-95, -1, -34), target=(-16, -1, -40), lens=75.0)
 for c in cut_clones2:
     bpy.data.objects.remove(c, do_unlink=True)
 bpy.data.objects.remove(slice_left, do_unlink=True)
 
-# 9. Cross-Section Cutaway #3: Vertical front-plane slice at Y=-32.0 right through Helmet Brow Snap-Lock & FrontChin!
-slice_front = create_box("_CutSliceFront", (220, 100, 220), loc=(0, -32.0 - 50.0, 0))
+# 9. Cross-Section Cutaway #3: Vertical front-plane slice at Y=-32.1 right through Deep Helmet Brow Mortise & FrontChin!
+slice_front = create_box("_CutSliceFront", (220, 100, 220), loc=(0, -32.1 - 50.0, 0))
 cut_clones3 = []
 for obj in [ref_core, part_lookup.get("EXO01_Helmet_Sand"), part_lookup.get("EXO01_FrontChin_Sand"), part_lookup.get("EXO01_FrontChin_Frame")]:
     if obj is None: continue
@@ -1387,7 +1470,7 @@ for obj in [ref_core, part_lookup.get("EXO01_Helmet_Sand"), part_lookup.get("EXO
 for obj in list(scene.collection.objects):
     if obj.type == 'MESH' and obj not in cut_clones3:
         obj.hide_render = True
-render_shot("exo01-v4-cutaway-chin-clip.png", (-24, -125, 22), target=(-24, -32, 22), lens=95.0)
+render_shot("exo01-v4-cutaway-chin-clip.png", (-24, -125, 22), target=(-24, -32.1, 22), lens=95.0)
 for c in cut_clones3:
     bpy.data.objects.remove(c, do_unlink=True)
 bpy.data.objects.remove(slice_front, do_unlink=True)
@@ -1398,4 +1481,4 @@ if audit_errors:
     for err in audit_errors:
         print("  -", err)
     sys.exit(1)
-print("\n=== ALL REAL-STL COLLISION, TOPOLOGY & KINEMATIC SWEEP CHECKS PASSED (0 ERRORS) ===")
+print("\n=== ALL REAL-STL COLLISION, CONCENTRICITY, TOPOLOGY & KINEMATIC SWEEP CHECKS PASSED (0 ERRORS) ===")

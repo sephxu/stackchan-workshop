@@ -18,22 +18,22 @@
 | 部件 | 尺寸（mm） | 说明 |
 | --- | --- | --- |
 | 整机外形 | `54.0 × 70.5 × 61.5` | 含 CoreS3 前面板与底座，总重 187.2 g |
-| 头部整体 | `54.0 × 54.0 × 61.5` | 前段 CoreS3 深 14.8 mm + 后段 MainBody 深 46.7 mm，圆角约 R4 |
+| 头部整体 | `54.0 × 54.0 × 61.5` | 前段 CoreS3 外露深 15.5 mm + 后段 MainBody 主壁深 44.0 mm + 顶部后沿凸唇 2.0 mm（MainBody 另含 0.7 mm 前内嵌止口，STL 总深 46.7 mm） |
 | 顶部 3 区触控板 | 宽 `32.0`（居中，两侧各 11 mm） | 建议完全开窗，或顶壁 ≤ 1.4 mm |
-| 机身两侧 LEGO 兼容孔 | 3 孔 / 侧（共 6 孔），外沉孔 `Φ6.10×1.0` + 内孔 `Φ4.85×6.0`（总深 `7.0` 通孔） | 实测 `StackChan-MainBody.stl`：距顶边 `10.00 mm`，距机身背面 `11.80 / 19.80 / 27.80 mm`（孔距 `8.00 mm`），完全高于内部舵机（`Z≤+4.2`） |
-| 底座四角 LEGO 通孔 | 4 孔竖向贯通，上下沉孔 `Φ6.20×1.0` + 内孔 `Φ4.85×6.0`（总深 `8.0`） | 实测 `StackChan-Base.stl` 与 `StackChan-BaseCover.stl`：相对底座中心 `(±16.00, ±24.00) mm`（`32 × 48 mm`），底盖四角避让、上下贯通 |
+| 机身两侧 LEGO 兼容孔 | 3 孔 / 侧（共 6 孔），外沉孔 `Φ6.10×1.0` + 内孔 `Φ4.85×6.0`（总深 `7.0` 通孔） | 对照 `Model_Size.pdf` 矢量图与 `StackChan-MainBody.stl`：距顶边 `10.00 mm`，距 MainBody 垂直后壁 `16.90 / 24.90 / 32.90 mm`（距 `61.5 mm` 后包络面 `18.90 / 26.90 / 34.90 mm`，孔距 `8.00 mm`）；注意 `MainBody.stl` 的 `Y_max` 为后沿凸唇、`Y_min` 为前侧止口，切勿前后翻转 |
+| 底座四角 LEGO 通孔 | 4 孔竖向贯通，上下沉孔 `Φ6.20×1.0` + 内孔 `Φ4.85×6.0`（总深 `8.0`） | 实测 `StackChan-Base.stl` 与 `StackChan-BaseCover.stl`：相对底座中心 `(±16.00, ±24.00) mm`（`32 × 48 mm`），中立位底座中心偏前 `1.35 mm` |
 
 ## 关键避让与单向免胶装配原则
 
-- **屏幕左侧（正对屏幕时，CoreS3 前段 15 mm）**：大通道全退让，完整避开电源键、USB-C 接口（含插头胶壳空间）与侧边 PIN / 扩展口。
-- **屏幕右侧（正对屏幕时，CoreS3 前段 15 mm）**：同步退让 M5 扬声器声孔。
+- **屏幕左侧（正对屏幕时，CoreS3 前段 15.5 mm）**：大通道全退让，完整避开电源键、USB-C 接口（含插头胶壳空间）与侧边 4-PIN 红色扩展口。
+- **屏幕右侧（正对屏幕时，CoreS3 前段 15.5 mm）**：同步退让 M5 扬声器声孔。
 - **正面与顶面**：完整留出 2.0 寸 IPS 屏、下方 GC0308 摄像头/传感器以及顶部 32 mm 三区触控板。
 - **敞开后背与底部**：后背敞开以减轻重量、避免 Y 轴舵机 5~85° 俯仰干涉，并保留背面双 Grove 与底座 USB-C。
-- **单向零干涉装配（以 `EXO-01 v4` 为范例，已通过官方 STL BVH 0 碰撞与插入路径扫掠校验）**：
-  1. **头盔（垂直 `-Z` 套入）**：侧檐严控 `Z≥+21.6 mm` 避让肩甲顶面，后侧内缩平耳（`|X|=27.45..29.85`）开 `Φ5.35 mm` 过孔对齐机身第 3 孔，后冠延展至 `Y=+28.6 mm` 贴合机身顶部。
-  2. **左右侧甲（水平 `±X` 插入）**：一体化肩甲穹顶（`Y=-0.6..+22.8 mm`）完整包裹全部 3 枚 LEGO 弹性涨紧销（`Φ4.78 mm` 轴 + `Φ5.08 mm` 涨紧节 + `1.15 mm` 开口槽，深入 `5.6 mm`），内侧后袋退让 `0.60 mm` 隐藏头盔锁耳，第 3 销无干涉穿锁三件。
-  3. **前下巴面罩框（沿屏框垂直 `+Z` 推入头盔自锁，100% 免胶）**：正面全平贴床免支撑打印，沿屏幕外框向上延伸双 15 mm 弹性悬臂卡钩（沿 XY 水平走线、最大弯曲应变仅 0.85%）咔哒扣入头盔前眉卡槽与侧向锁窗；底部双托沿（`|X|=15.5..28.8`）托住 CoreS3 底面同时完全避让脖颈俯仰，左右下角夹耳（`Z=-29.2..-21.0`）严控在红色 4-pin 接口（`-18.6 mm`）下方，完全不遮挡屏幕、摄像头与左侧三联接口。
-  4. **左右脚甲（底座垂直 `-Z` 压入）**：鞋底顶面比底座底面低 `0.15 mm` 消除顶起；底面垂直生长 4 枚标准 LEGO Technic 倒扣自锁销（`Φ4.78 mm` 紧配轴 + `Z=7.20..7.65 mm` 处 `Φ5.24 mm` 顶部沉孔卡环 + `1.15×5.4 mm` 开口槽），压入后扣紧官方底座顶部沉孔不松脱。
+- **单向零干涉装配与社区防断插销方案（以 `EXO-01 v5` 为范例，已通过官方 STL 0.002 mm 孔位同心度、BVH 0 碰撞与插入扫掠校验）**：
+  1. **头盔（垂直 `-Z` 套入）**：顶内壁 `+27.18 mm` 贴合机身顶面防下沉，侧檐严控 `Z≥+21.6 mm` 避让肩甲顶面，后冠齐平 `MainBody` 后壁（`Y=+28.55 mm`）消除前移偏移，后侧内缩平耳居中于第 3 孔（`Y=+11.85 mm`）开 `Φ5.55 mm` 过孔。
+  2. **左右侧甲（水平 `±X` 丝滑插入）**：肩甲穹顶（`Y=-8.0..+16.4 mm`）居中覆盖全部 3 枚真机 LEGO 孔并完整露出前侧 `"StackChan"` 贴纸；采用社区成熟 **双扁平弦切面 + 钥匙孔减应力槽水平弹性销**（`3.60 mm` 扁平高内缩 `0.625 mm` 彻底避开底面支撑疤痕，`Φ4.68 mm` 低摩擦轴 + 20° 缓坡 `Φ4.92 mm` 涨紧节 + `1.30×5.8 mm` 槽配 `Φ1.68 mm` 钥匙孔圆根 + `R0.85` 根部圆角，4 层实心 XY 周壁、最大 PLA 应变仅 `0.49%`）。
+  3. **前下巴面罩框（沿屏框垂直 `+Z` 紧配自锁，消除松垮）**：正面全平贴床免支撑打印；加厚 `2.40 mm` 镜框立柱，顶部采用 `8.2 mm` 深近零旷量眉榫（`0.18 mm` 前后导向间隙）+ 双 `13.5 mm` 预紧卡钩锁入头盔，底部采用 `15.3 mm` 深 L 型下角抱夹（`0.14 mm` 紧配包覆 CoreS3 底角且严控 `Z≤-20.8 mm` 避让红色 4-pin 口），彻底消除上下旷量与下巴前后摆动。
+  4. **左右脚甲（底座垂直 `-Z` 顺滑扣入）**：遵循社区「竖向打印销不开槽防层间脆断」铁律，采用 4 枚 **实心八棱低摩擦导向销**（外接圆 `Φ4.74 mm` + `R0.85` 沉孔圆角 + 25° 导向锥，层间弯曲应力为 0、抗剪强度提升 5 倍）配合鞋帮连续 XY 周壁 `45°` 弹性侧扣，顺滑落入并稳固扣住底座 `8.0 mm` 台阶。
 - **重量预算**：头部套壳预估重量建议 `≤ 45 g`（硬警告线 `60 g`）。
 
 ## 水密网格、分盘摆盘与支撑规范
@@ -45,10 +45,11 @@
 ## Agent 工作流与 CLI
 
 ```bash
-# 1. Blender 实体建模生成 EXO-01（18 件多色 + 6 件水密单色 + 预览渲染）
-/Applications/Blender.app/Contents/MacOS/Blender --background --python scripts/blender/build_exo01_blender.py
+# 1. Blender 实体建模生成 EXO-01（18 件多色 + 6 件水密单色 + Cycles CPU 沙箱安全预览渲染）
+/Applications/Blender.app/Contents/MacOS/Blender --background --factory-startup --python scripts/blender/build_exo01_blender.py
 
-# 2. 打包单色一盘（含逐件支撑/打印配置）与多色双盘 .3mf + .stl，并同步到 public/downloads/shells/
+# 2. 打包单色一盘与多色双盘标准 3MF 1.2 + .stl，并同步到 public/downloads/shells/
+#    （默认不调用 BambuStudio --export-3mf，避免沙箱触发 glfwInit -> SIGABRT；桌面非沙箱环境可加 --use-bambu-cli）
 node scripts/pack-blender-3mf.mjs
 
 # 3. 生成参数化套壳预设 .stl + .3mf + 结构校验报告
@@ -56,7 +57,14 @@ node scripts/build-shell.mjs --preset cat-slipon --out-dir outputs/shells
 
 # 4. 自动检验任意 .stl / .3mf 的网格完整性、毫米尺寸、K151 包络与预估重量
 node scripts/validate-shell.mjs public/downloads/shells/stackchan-k151-exo01-monochrome.3mf
+
+# 5. 可选：无头切片预检（仅 --info / --slice 0，禁止在沙箱内加 --export-3mf / --export-png）
+/Applications/BambuStudio.app/Contents/MacOS/BambuStudio --slice 0 --outputdir /tmp/bambu-slice-check public/downloads/shells/stackchan-k151-exo01-monochrome.3mf
 ```
+
+> **macOS 沙箱 / 无头运行防崩溃说明**：
+> - **Blender**：沙箱屏蔽 Metal/OpenGL GPU 上下文，`BLENDER_EEVEE` 渲染会因 `no default Metal device` 触发 `SIGSEGV (139)`；脚本默认使用 `CYCLES` + `CPU`（低采样），并支持 `STACKCHAN_SKIP_RENDER=1` 跳过渲染或桌面环境设置 `STACKCHAN_BLENDER_ENGINE=BLENDER_EEVEE`。
+> - **Bambu Studio CLI**：`--export-3mf` 与 `--export-png` 会调用 `glfwInit()` → `NSApplication` → `HIServices::_RegisterApplication`，在沙箱中因无法访问 WindowServer/LaunchServices 直接 `SIGABRT` 崩溃；请使用纯脚本导出标准 3MF 1.2，仅用 `--info` 或 `--slice 0 --outputdir <dir>` 做无头预检。
 
 ## 验收边界
 

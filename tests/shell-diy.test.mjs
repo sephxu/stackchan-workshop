@@ -94,7 +94,8 @@ test('Shell Agent DIY prompt focuses on slip-on overlay with CoreS3 side IO clea
     '5~85°',
     'Bambu Studio',
     'validate-shell.mjs',
-    '11.8 / 19.8 / 27.8',
+    '16.9 / 24.9 / 32.9',
+    '18.9 / 26.9 / 34.9',
     '(±16.0, ±24.0)',
     '非流形边 = 0',
     '256×256 mm',
@@ -187,8 +188,9 @@ test('Blender EXO-01 standard 3MF 1.2 two-plate assets parse cleanly with flat-o
     list.forEach(p => { p.geometry.dispose(); p.localGeometry?.dispose(); });
   }
 
-  // Verified official StackChan-MainBody.stl & StackChan-Base.stl LEGO hole specs
-  assert.deepEqual(K151_SPECS.legoHolesMm.fromBackList, [11.8, 19.8, 27.8]);
+  // Verified official Model_Size.pdf & StackChan-MainBody.stl / Base.stl LEGO hole specs
+  assert.deepEqual(K151_SPECS.legoHolesMm.fromRearWallList, [16.9, 24.9, 32.9]);
+  assert.deepEqual(K151_SPECS.legoHolesMm.fromBackList, [18.9, 26.9, 34.9]);
   assert.equal(K151_SPECS.legoHolesMm.diameter, 4.85);
   assert.equal(K151_SPECS.legoHolesMm.countersinkDiameter, 6.1);
   assert.deepEqual(K151_SPECS.baseLegoHolesMm.xOffsets, [-16.0, 16.0]);

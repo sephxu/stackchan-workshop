@@ -357,14 +357,14 @@ export function buildExo01AssemblyParts({
 
   // =========================================================================
   // 3. SIDE ARMOR — COMPACT HOLLOW PAULDRONS & SCULPTED MECHA FISTS
-  //    Anchored directly to K151 side LEGO holes (Z in [-15, +11]);
-  //    Left front 15mm (Z >= +14.5mm) stays 100% OPEN for power button, USB-C cable & PIN header!
+  //    Anchored directly to K151 side LEGO holes (Z in [-11.85, +4.15]);
+  //    Left front 15.5mm (Z >= +15.25mm) stays 100% OPEN for power button, USB-C cable & PIN header!
   // =========================================================================
   const buildSideUnit = (side) => {
     const sArmor = [];
     const sFrame = [];
     const sAccent = [];
-    const armZ = -2.5; // Centered on MainBody side walls, safely behind CoreS3 IO band
+    const armZ = -3.85; // Centered dead-on over the 3 MainBody LEGO holes (-11.85, -3.85, +4.15)
 
     // Direct LEGO-hole retention pins (2 pins into middle & front-most LEGO holes on MainBody)
     if (legoRetentionPins) {

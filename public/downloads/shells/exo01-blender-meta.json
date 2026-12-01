@@ -99,13 +99,13 @@
       "sizeMm": [
         66.5,
         34.3,
-        63.3
+        65.1
       ],
       "rotXRad": -1.5707963267948966,
       "printOriginBlender": [
         0,
-        29.7412,
-        -26.75
+        29.7262,
+        -28.55
       ],
       "orientationLabel": "后背齐平面朝下",
       "support": {
@@ -145,13 +145,13 @@
       "sizeMm": [
         66.5,
         34.3,
-        63.3
+        65.1
       ],
       "rotXRad": -1.5707963267948966,
       "printOriginBlender": [
         0,
-        29.7412,
-        -26.75
+        29.7262,
+        -28.55
       ],
       "orientationLabel": "后背齐平面朝下",
       "support": {
@@ -191,13 +191,13 @@
       "sizeMm": [
         66.5,
         34.3,
-        63.3
+        65.1
       ],
       "rotXRad": -1.5707963267948966,
       "printOriginBlender": [
         0,
-        29.7412,
-        -26.75
+        29.7262,
+        -28.55
       ],
       "orientationLabel": "后背齐平面朝下",
       "support": {
@@ -235,15 +235,15 @@
         80
       ],
       "sizeMm": [
-        21.2,
+        21.4,
         41.3,
-        23.9
+        24.2
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        -32.0126,
-        0.7559,
-        -0.6
+        -31.8976,
+        0.7459,
+        -7.9
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -260,7 +260,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+      "note": "社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂"
     },
     "EXO01_Mono_LeftArmor": {
       "key": "LeftArmor",
@@ -281,15 +281,15 @@
         80
       ],
       "sizeMm": [
-        21.2,
+        21.4,
         41.3,
-        23.9
+        24.2
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        -32.0126,
-        0.7559,
-        -0.6
+        -31.8976,
+        0.7459,
+        -7.9
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -306,7 +306,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+      "note": "社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂"
     },
     "EXO01_Mono_LeftArmor.stl": {
       "key": "LeftArmor",
@@ -327,15 +327,15 @@
         80
       ],
       "sizeMm": [
-        21.2,
+        21.4,
         41.3,
-        23.9
+        24.2
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        -32.0126,
-        0.7559,
-        -0.6
+        -31.8976,
+        0.7459,
+        -7.9
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -352,7 +352,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+      "note": "社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂"
     },
     "EXO01_RightArmor": {
       "key": "RightArmor",
@@ -373,15 +373,15 @@
         80
       ],
       "sizeMm": [
-        21.2,
+        21.4,
         41.3,
-        23.9
+        24.2
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        32.0126,
-        0.7559,
-        -0.6
+        31.8976,
+        0.7459,
+        -7.9
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -398,7 +398,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+      "note": "社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂"
     },
     "EXO01_Mono_RightArmor": {
       "key": "RightArmor",
@@ -419,15 +419,15 @@
         80
       ],
       "sizeMm": [
-        21.2,
+        21.4,
         41.3,
-        23.9
+        24.2
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        32.0126,
-        0.7559,
-        -0.6
+        31.8976,
+        0.7459,
+        -7.9
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -444,7 +444,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+      "note": "社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂"
     },
     "EXO01_Mono_RightArmor.stl": {
       "key": "RightArmor",
@@ -465,15 +465,15 @@
         80
       ],
       "sizeMm": [
-        21.2,
+        21.4,
         41.3,
-        23.9
+        24.2
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
-        32.0126,
-        0.7559,
-        -0.6
+        31.8976,
+        0.7459,
+        -7.9
       ],
       "orientationLabel": "后侧平躺（插销水平走线）",
       "support": {
@@ -490,7 +490,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕"
+      "note": "社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂"
     },
     "EXO01_FrontChin": {
       "key": "FrontChin",
@@ -511,15 +511,15 @@
         90
       ],
       "sizeMm": [
-        59.2,
+        59.1,
         55.3,
-        12
+        15.3
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
         0,
-        1.55,
-        -33
+        1.5875,
+        -33.3
       ],
       "orientationLabel": "正面全平贴床（卡钩水平走线）",
       "support": {
@@ -531,7 +531,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长"
+      "note": "正面全平贴床免支撑，8.2 mm 深眉榫紧配 + 15.3 mm 深底部 L 型抱角夹，消除上下与前后松旷"
     },
     "EXO01_Mono_FrontChin": {
       "key": "FrontChin",
@@ -552,15 +552,15 @@
         90
       ],
       "sizeMm": [
-        59.2,
+        59.1,
         55.3,
-        12
+        15.3
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
         0,
-        1.55,
-        -33
+        1.5875,
+        -33.3
       ],
       "orientationLabel": "正面全平贴床（卡钩水平走线）",
       "support": {
@@ -572,7 +572,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长"
+      "note": "正面全平贴床免支撑，8.2 mm 深眉榫紧配 + 15.3 mm 深底部 L 型抱角夹，消除上下与前后松旷"
     },
     "EXO01_Mono_FrontChin.stl": {
       "key": "FrontChin",
@@ -593,15 +593,15 @@
         90
       ],
       "sizeMm": [
-        59.2,
+        59.1,
         55.3,
-        12
+        15.3
       ],
       "rotXRad": 1.5707963267948966,
       "printOriginBlender": [
         0,
-        1.55,
-        -33
+        1.5875,
+        -33.3
       ],
       "orientationLabel": "正面全平贴床（卡钩水平走线）",
       "support": {
@@ -613,7 +613,7 @@
         "width": 5,
         "label": "5 mm 外圈 Brim"
       },
-      "note": "正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长"
+      "note": "正面全平贴床免支撑，8.2 mm 深眉榫紧配 + 15.3 mm 深底部 L 型抱角夹，消除上下与前后松旷"
     },
     "EXO01_LeftBoot": {
       "key": "LeftBoot",
@@ -635,13 +635,13 @@
       ],
       "sizeMm": [
         28,
-        69.1,
+        68.9,
         14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         -16.4,
-        0.35,
+        -4.2,
         -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
@@ -654,7 +654,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长"
+      "note": "大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底"
     },
     "EXO01_Mono_LeftBoot": {
       "key": "LeftBoot",
@@ -676,13 +676,13 @@
       ],
       "sizeMm": [
         28,
-        69.1,
+        68.9,
         14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         -16.4,
-        0.35,
+        -4.2,
         -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
@@ -695,7 +695,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长"
+      "note": "大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底"
     },
     "EXO01_Mono_LeftBoot.stl": {
       "key": "LeftBoot",
@@ -717,13 +717,13 @@
       ],
       "sizeMm": [
         28,
-        69.1,
+        68.9,
         14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         -16.4,
-        0.35,
+        -4.2,
         -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
@@ -736,7 +736,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长"
+      "note": "大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底"
     },
     "EXO01_RightBoot": {
       "key": "RightBoot",
@@ -758,13 +758,13 @@
       ],
       "sizeMm": [
         28,
-        69.1,
+        68.9,
         14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         16.4,
-        0.35,
+        -4.2,
         -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
@@ -777,7 +777,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+      "note": "大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底"
     },
     "EXO01_Mono_RightBoot": {
       "key": "RightBoot",
@@ -799,13 +799,13 @@
       ],
       "sizeMm": [
         28,
-        69.1,
+        68.9,
         14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         16.4,
-        0.35,
+        -4.2,
         -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
@@ -818,7 +818,7 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+      "note": "大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底"
     },
     "EXO01_Mono_RightBoot.stl": {
       "key": "RightBoot",
@@ -840,13 +840,13 @@
       ],
       "sizeMm": [
         28,
-        69.1,
+        68.9,
         14.5
       ],
       "rotXRad": 0,
       "printOriginBlender": [
         16.4,
-        0.35,
+        -4.2,
         -46.85
       ],
       "orientationLabel": "鞋底全平贴床",
@@ -859,44 +859,44 @@
         "width": 0,
         "label": "无需 Brim"
       },
-      "note": "1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长"
+      "note": "大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底"
     }
   },
   "headValidation": {
     "status": "pass",
     "mode": "slip-on",
-    "triangleCount": 13402,
-    "degenerateTriangles": 14,
+    "triangleCount": 16732,
+    "degenerateTriangles": 6,
     "sideIoBlockedTris": 0,
     "frontScreenBlockedTris": 0,
     "topTouchBlockedTris": 0,
-    "legoAnchorHits": 3162,
+    "legoAnchorHits": 5891,
     "topology": null,
     "boundsMm": {
-      "x": 85.25,
+      "x": 85.19,
       "y": 76.08,
-      "z": 63.35
+      "z": 65.15
     },
-    "volumeCm3": 36.38,
-    "estimatedWeightG": 37,
+    "volumeCm3": 38.1,
+    "estimatedWeightG": 38.7,
     "checks": [
       {
         "id": "mesh",
         "status": "pass",
         "label": "网格完整性",
-        "detail": "13402 个有效三角形，无非法顶点或退化面。"
+        "detail": "16732 个有效三角形，无非法顶点或退化面。"
       },
       {
         "id": "units",
         "status": "pass",
         "label": "毫米尺寸单位",
-        "detail": "85.25 × 76.08 × 63.35 mm（已归零贴底）。"
+        "detail": "85.19 × 76.08 × 65.15 mm（已归零贴底）。"
       },
       {
         "id": "k151-fit",
         "status": "pass",
         "label": "K151 叠加套壳包络",
-        "detail": "外宽 85.25 mm 贴合原生壳 54.0 mm，处于安全包络内。"
+        "detail": "外宽 85.19 mm 贴合原生壳 54.0 mm，处于安全包络内。"
       },
       {
         "id": "side-io",
@@ -908,35 +908,35 @@
         "id": "weight",
         "status": "pass",
         "label": "舵机负载预估",
-        "detail": "预估约 37 g（36.38 cm³），符合舵机轻量建议（≤ 45 g）。"
+        "detail": "预估约 38.7 g（38.1 cm³），符合舵机轻量建议（≤ 45 g）。"
       }
     ]
   },
   "files": {
     "plate1Multi3mf": {
       "file": "stackchan-k151-exo01-plate1-head-multicolor.3mf",
-      "bytes": 1040330,
-      "sha256": "6792da4d576a4de1f18337b86219394098806f9e2a7c2d070addfa3f309e9ec2"
+      "bytes": 1315407,
+      "sha256": "7ea852d5dc78020616eb718c8e261466016d1eb1f638fa9be902ffb3e958aa4f"
     },
     "plate2Multi3mf": {
       "file": "stackchan-k151-exo01-plate2-boots-multicolor.3mf",
-      "bytes": 234713,
-      "sha256": "f6f7f3671dd6f3c96564e402289a33c4b1057d1353648c6187ebb1151f7f4ba6"
+      "bytes": 146819,
+      "sha256": "43f9429346613dd4fa812603bb24a3f6e7653180e44fd4a0575f2e89ee08ed6e"
     },
     "multicolor3mf": {
       "file": "stackchan-k151-exo01-multicolor.3mf",
-      "bytes": 1273347,
-      "sha256": "02d94051d172ab1302319572024c42a563054d1a5630d865fd8c0ca21f039753"
+      "bytes": 1460530,
+      "sha256": "d4b3dab2a2fc99302a24e5a85dff985b7e77970d1c99cb6d368755e7e15d58bd"
     },
     "monochrome3mf": {
       "file": "stackchan-k151-exo01-monochrome.3mf",
-      "bytes": 317503,
-      "sha256": "95c8db65cd2a7f122ade544b6b5cc39a721c1c7686632ee5cf111fb431ac7d5c"
+      "bytes": 1826513,
+      "sha256": "7fe615e5dbb635d6ec66bce2aa2593d6bd537ef3a2bd662a825b4c2c9dde18fd"
     },
     "monochromeStl": {
       "file": "stackchan-k151-exo01-monochrome.stl",
-      "bytes": 1055984,
-      "sha256": "ff61e3245f753172ca8f24cf774d5f5769a5ac46650fb48f1ca49fdf1639e540"
+      "bytes": 1155684,
+      "sha256": "6fef6e4f0c532f64e3f06afa454bcb31638b95e8eaa9f6affe1966d10b9f3921"
     }
   }
 }

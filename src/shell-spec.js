@@ -5,9 +5,9 @@
 // Coordinate convention in workshop 3D scene (mm, origin at head center):
 //   X: left (-27) to right (+27) when facing Stack-chan's screen
 //   Y: bottom (-27) to top (+27)
-//   Z: back (-30.75) to front screen (+30.75)
-//   CoreS3 front module occupies Z in [+15.95, +30.75] (depth 14.8 mm)
-//   MainBody rear shell occupies Z in [-30.75, +15.95] (depth 46.7 mm)
+//   Z: back (-30.75 at 2.0 mm top-rear lip; -28.75 at main rear wall) to front screen (+30.75)
+//   CoreS3 front module occupies Z in [+15.25, +30.75] (visible outer depth 15.5 mm)
+//   MainBody rear shell occupies Z in [-30.75, +15.25] (44.0 mm main outer wall + 2.0 mm top-rear lip + 0.7 mm inner front rabbet = 46.7 mm STL)
 
 export const K151_SPECS = Object.freeze({
   productName: 'M5Stack StackChan (SKU: K151)',
@@ -15,10 +15,10 @@ export const K151_SPECS = Object.freeze({
   sizePdfUrl: 'https://m5stack-doc.oss-cn-shenzhen.aliyuncs.com/1205/Model_Size.pdf',
   structuresRepoUrl: 'https://github.com/m5stack/M5_Hardware/tree/master/Products/K151_StackChan/Structures',
   overallMm: Object.freeze({ width: 54.0, height: 70.5, depth: 61.5 }),
-  headMm: Object.freeze({ width: 54.0, height: 54.0, depth: 61.5, cornerRadius: 4.0 }),
-  mainBodyStlMm: Object.freeze({ width: 54.0, height: 54.0, depth: 46.7 }),
-  coreS3FrontMm: Object.freeze({ width: 54.0, height: 54.0, depth: 14.8, bezelProtrusion: 2.0 }),
-  baseMm: Object.freeze({ width: 48.0, height: 11.1, footHeight: 8.0, depth: 56.0, centerZOffset: -3.3 }),
+  headMm: Object.freeze({ width: 54.0, height: 54.0, depth: 61.5, rearTopLipMm: 2.0, cornerRadius: 4.0 }),
+  mainBodyStlMm: Object.freeze({ width: 54.0, height: 54.0, depth: 46.7, outerWallDepth: 44.0, rearLipDepth: 2.0, frontRabbetDepth: 0.7 }),
+  coreS3FrontMm: Object.freeze({ width: 54.0, height: 54.0, depth: 15.5, bezelProtrusion: 2.0 }),
+  baseMm: Object.freeze({ width: 48.0, height: 11.1, footHeight: 8.0, depth: 56.0, centerZOffset: 1.35 }),
   // Verified directly from official StackChan-Base.stl & StackChan-BaseCover.stl:
   // 4 vertical through-hole LEGO Technic bores at (±16.0, ±24.0) from base center
   // (32.0mm X spacing = 4 LEGO studs, 48.0mm Z/Y spacing = 6 LEGO studs), Ø4.85mm bore, 8.0mm deep, open top & bottom.
@@ -27,8 +27,8 @@ export const K151_SPECS = Object.freeze({
     diameter: 4.85,
     countersinkDiameter: 6.2,
     countersinkDepth: 1.0,
-    pinDiameter: 4.78,
-    pinSnapDiameter: 5.24,
+    pinDiameter: 4.74,
+    pinSnapDiameter: 4.74,
     depth: 8.0,
     xOffsets: Object.freeze([-16.0, 16.0]),
     zOffsets: Object.freeze([-24.0, 24.0]),
@@ -37,19 +37,19 @@ export const K151_SPECS = Object.freeze({
   screenOpeningMm: Object.freeze({ width: 43.0, height: 34.0, centerYOffset: 4.5 }),
   cameraSensorZoneMm: Object.freeze({ width: 32.0, height: 10.0, centerYOffset: -16.5 }),
   topTouchPadMm: Object.freeze({ width: 32.0, depth: 44.0, sideMargin: 11.0, maxCoverThickness: 1.4 }),
-  // CoreS3 left-side IO when facing screen (-X side, front 14.8 mm band, Z from +15.95 to +30.75):
-  // Power button (upper), USB-C port (middle), 16-pin / Grove IO header (lower).
+  // CoreS3 left-side IO when facing screen (-X side, front 15.5 mm band, Z from +15.25 to +30.75):
+  // Power button (upper), USB-C port (middle), 16-pin / Grove IO header (lower, bottom at Y=-19.2).
   coreS3SideIoMm: Object.freeze({
     side: 'left',
     zMin: 15.0,
     zMax: 30.75,
-    powerButtonY: 13.0,
-    usbCY: 1.5,
-    pinHeaderY: -12.5,
-    clearYMin: -21.0,
-    clearYMax: 19.5,
+    powerButtonY: 11.8,
+    usbCY: 0.0,
+    pinHeaderY: -14.0,
+    clearYMin: -20.5,
+    clearYMax: 19.8,
   }),
-  // CoreS3 right-side speaker grille when facing screen (+X side, front 14.8 mm band)
+  // CoreS3 right-side speaker grille when facing screen (+X side, front 15.5 mm band)
   coreS3SpeakerMm: Object.freeze({
     side: 'right',
     zMin: 15.5,
@@ -57,20 +57,30 @@ export const K151_SPECS = Object.freeze({
     clearYMin: -18.0,
     clearYMax: 14.0,
   }),
-  // Verified directly from official StackChan-MainBody.stl (54 x 46.7 x 54 mm):
-  // 3 symmetric LEGO Technic through-bores per side, Ø6.10mm x 1.0mm outer countersink + Ø4.85mm x 6.0mm bore
-  // (7.0mm total wall depth, completely above internal ServoBody Z<=+4.2), 10.00mm below top edge, 8.00mm pitch.
+  // Verified directly against Model_Size.pdf 1:1 vector CAD ("16.9 | 8 | 8", "2", "61.5") & StackChan-MainBody.stl:
+  // MainBody raw STL Y_max (-305.313) is the 2.0 mm top-rear lip (Z=-30.75); main vertical rear wall is at Z=-28.75;
+  // raw STL Y_min (-352.013) is the front 0.7 mm internal rabbet into CoreS3 (outer seam at Z=+15.25).
+  // 3 symmetric LEGO Technic through-bores per side: Ø6.10mm x 1.0mm outer countersink + Ø4.85mm x 6.0mm bore
+  // (7.0mm total wall depth), 10.00mm below top edge:
+  //   - 16.9 / 24.9 / 32.9 mm forward from MainBody main vertical rear wall (annotated "16.9, 8, 8" on Model_Size.pdf)
+  //   - 18.9 / 26.9 / 34.9 mm forward from the 61.5 mm rear envelope (including the 2.0 mm top-rear lip)
+  //   - 26.6 / 34.6 / 42.6 mm behind CoreS3 front screen face (+30.75)
   legoHolesMm: Object.freeze({
     countPerSide: 3,
     diameter: 4.85,
     countersinkDiameter: 6.1,
     countersinkDepth: 1.0,
     boreDepth: 7.0,
-    pinDiameter: 4.78,
-    pinSnapDiameter: 5.08,
+    pinDiameter: 4.68,
+    pinSnapDiameter: 4.92,
+    slotWidth: 1.30,
+    flatHeight: 3.60,
     fromTop: 10.0,
-    fromBack: 11.8,
-    fromBackList: Object.freeze([11.8, 19.8, 27.8]),
+    fromRearWall: 16.9,
+    fromRearWallList: Object.freeze([16.9, 24.9, 32.9]),
+    fromBack: 18.9,
+    fromBackList: Object.freeze([18.9, 26.9, 34.9]),
+    fromFrontList: Object.freeze([26.6, 34.6, 42.6]),
     pitch: 8.0,
   }),
   weightBudgetG: Object.freeze({

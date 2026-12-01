@@ -395,8 +395,11 @@ ${buildItems.join('\n')}
 export function exportStandardPlate3MF({
   title = 'StackChan-K151-EXO01-Plate',
   description = 'M5Stack K151 StackChan EXO-01 Print-Ready Plate (mm)',
+  plateName = '',
   filaments = [{ name: 'PLA_Matte', color: '#E5E1D8' }],
   modules = [],
+  embedBambuSettings = false,
+  projectSettings = null,
 } = {}) {
   const fmt = n => (Math.abs(n) < 1e-6 ? '0' : Number(n.toFixed(4)).toString());
   const baseMaterialsXml = filaments
@@ -409,8 +412,52 @@ export function exportStandardPlate3MF({
   const meshObjectsXml = [];
   const assemblyObjectsXml = [];
   const buildItemsXml = [];
+  const settingsObjectsXml = [];
+  const settingsInstancesXml = [];
   let nextSubId = 2;
   let nextAsmId = 100;
+
+  function recordModuleSettings(topObjId, mod, faceCount) {
+    if (!embedBambuSettings) return;
+    const sup = mod.support || {};
+    const brim = mod.brim || {};
+    const metaLines = [
+      `    <metadata key="name" value="${escapeXml(mod.name)}"/>`,
+      `    <metadata key="extruder" value="1"/>`,
+      `    <metadata face_count="${faceCount}"/>`,
+    ];
+    if (sup.enable) {
+      metaLines.push(
+        `    <metadata key="enable_support" value="1"/>`,
+        `    <metadata key="support_type" value="${escapeXml(sup.type || 'tree(auto)')}"/>`,
+        `    <metadata key="support_style" value="${escapeXml(sup.style || 'organic')}"/>`,
+        `    <metadata key="support_on_build_plate_only" value="${sup.buildPlateOnly !== false ? '1' : '0'}"/>`,
+      );
+      if (sup.thresholdAngle != null) {
+        metaLines.push(`    <metadata key="support_threshold_angle" value="${sup.thresholdAngle}"/>`);
+      }
+      if (sup.topZDistance != null) {
+        metaLines.push(`    <metadata key="support_top_z_distance" value="${sup.topZDistance}"/>`);
+      }
+    } else {
+      metaLines.push(`    <metadata key="enable_support" value="0"/>`);
+    }
+    if (brim.type === 'no_brim') {
+      metaLines.push(
+        `    <metadata key="brim_type" value="no_brim"/>`,
+        `    <metadata key="brim_width" value="0"/>`,
+      );
+    } else if (brim.type) {
+      metaLines.push(
+        `    <metadata key="brim_type" value="${escapeXml(brim.type)}"/>`,
+        `    <metadata key="brim_width" value="${brim.width ?? 5}"/>`,
+      );
+    }
+    settingsObjectsXml.push(`  <object id="${topObjId}">\n${metaLines.join('\n')}\n  </object>`);
+    settingsInstancesXml.push(
+      `    <model_instance>\n      <metadata key="object_id" value="${topObjId}"/>\n      <metadata key="instance_id" value="0"/>\n    </model_instance>`,
+    );
+  }
 
   for (const mod of modules) {
     const subParts = (mod.subParts || []).filter(sp => sp?.geometry);
@@ -423,6 +470,7 @@ export function exportStandardPlate3MF({
       const objId = nextSubId++;
       const pIndex = colorToPIndex.get(normalizeHexColor(sp.color, filaments[0]?.color)) ?? 0;
       const g = sp.geometry.index ? sp.geometry.toNonIndexed() : sp.geometry;
+      const faceCount = Math.floor((g.getAttribute('position')?.count || 0) / 3);
       const { vertXml, triXml } = encodeMeshXml(g);
       meshObjectsXml.push(`    <object id="${objId}" name="${escapeXml(mod.name)}" type="model" pid="1" pindex="${pIndex}">
       <mesh>
@@ -435,15 +483,18 @@ ${triXml}
       </mesh>
     </object>`);
       buildItemsXml.push(`    <item objectid="${objId}" transform="1 0 0 0 1 0 0 0 1 ${fmt(bx)} ${fmt(by)} 0" />`);
+      recordModuleSettings(objId, mod, faceCount);
       continue;
     }
 
     // Multi-color module: sub-meshes grouped under one standard 3MF <components> assembly so colors stay locked together
     const compRefs = [];
+    let totalFaces = 0;
     for (const sp of subParts) {
       const subId = nextSubId++;
       const pIndex = colorToPIndex.get(normalizeHexColor(sp.color, filaments[0]?.color)) ?? 0;
       const g = sp.geometry.index ? sp.geometry.toNonIndexed() : sp.geometry;
+      totalFaces += Math.floor((g.getAttribute('position')?.count || 0) / 3);
       const { vertXml, triXml } = encodeMeshXml(g);
       meshObjectsXml.push(`    <object id="${subId}" name="${escapeXml(sp.name || `${mod.name}_${subId}`)}" type="model" pid="1" pindex="${pIndex}">
       <mesh>
@@ -465,6 +516,7 @@ ${compRefs.join('\n')}
       </components>
     </object>`);
     buildItemsXml.push(`    <item objectid="${asmId}" transform="1 0 0 0 1 0 0 0 1 ${fmt(bx)} ${fmt(by)} 0" />`);
+    recordModuleSettings(asmId, mod, totalFaces);
   }
 
   const modelXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -488,7 +540,7 @@ ${buildItemsXml.join('\n')}
   const contentTypesXml = `<?xml version="1.0" encoding="UTF-8"?>
 <Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
   <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml" />
-  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />
+  <Default Extension="model" ContentType="application/vnd.ms-package.3dmanufacturing-3dmodel+xml" />${embedBambuSettings ? '\n  <Default Extension="config" ContentType="text/xml" />' : ''}
 </Types>
 `;
 
@@ -498,11 +550,54 @@ ${buildItemsXml.join('\n')}
 </Relationships>
 `;
 
-  return buildZipStore([
+  const zipFiles = [
     { name: '[Content_Types].xml', data: contentTypesXml },
     { name: '_rels/.rels', data: relsXml },
     { name: '3D/3dmodel.model', data: modelXml },
-  ]);
+  ];
+
+  if (embedBambuSettings) {
+    const defaultProjSettings = {
+      printable_area: ['0x0', '256x0', '256x256', '0x256'],
+      printable_height: '250',
+      nozzle_diameter: ['0.4'],
+      filament_colour: filaments.map(f => normalizeHexColor(f.color)),
+      filament_type: filaments.map(f => f.type || 'PLA'),
+      layer_height: '0.2',
+      initial_layer_print_height: '0.2',
+      wall_loops: '3',
+      sparse_infill_density: '15%',
+      sparse_infill_pattern: 'gyroid',
+      enable_support: '1',
+      support_type: 'tree(auto)',
+      support_style: 'organic',
+      support_on_build_plate_only: '0',
+      support_threshold_angle: '30',
+      support_top_z_distance: '0.2',
+      support_interface_top_layers: '3',
+      brim_type: 'outer_only',
+      brim_width: '5',
+      enable_prime_tower: '0',
+      ...(projectSettings || {}),
+    };
+    const modelSettingsXml = `<?xml version="1.0" encoding="UTF-8"?>
+<config>
+${settingsObjectsXml.join('\n')}
+  <plate>
+    <metadata key="plater_id" value="1"/>
+    <metadata key="plater_name" value="${escapeXml(plateName || title)}"/>
+    <metadata key="locked" value="false"/>
+${settingsInstancesXml.join('\n')}
+  </plate>
+</config>
+`;
+    zipFiles.push(
+      { name: 'Metadata/project_settings.config', data: JSON.stringify(defaultProjSettings, null, 2) },
+      { name: 'Metadata/model_settings.config', data: modelSettingsXml },
+    );
+  }
+
+  return buildZipStore(zipFiles);
 }
 
 async function inflateRawBytes(compressed) {

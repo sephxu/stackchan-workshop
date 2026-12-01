@@ -15,7 +15,10 @@ import { exportStandardPlate3MF, exportBinarySTL, parseSTL } from '../src/shell-
 import { mergeGeometries } from '../src/shell-geometry.js';
 import { validateShellGeometry } from '../src/shell-validator.js';
 
-const dir = resolve(process.cwd(), process.argv[2] || 'outputs/shells/exo01-blender');
+const cliArgs = process.argv.slice(2);
+const useBambuCli = cliArgs.includes('--use-bambu-cli') || process.env.STACKCHAN_USE_BAMBU_CLI === '1';
+const positionalDir = cliArgs.find(arg => !arg.startsWith('-'));
+const dir = resolve(process.cwd(), positionalDir || 'outputs/shells/exo01-blender');
 const outDir = resolve(process.cwd(), 'outputs/shells');
 const publicDir = resolve(process.cwd(), 'public/downloads/shells');
 const bedMonoDir = resolve(dir, 'bed-mono-single-plate');
@@ -73,7 +76,7 @@ const MODULE_PRINT_PLAN = [
       label: '树状支撑（自动 · Organic · 30°）',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕',
+    note: '社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂',
   },
   {
     key: 'RightArmor',
@@ -95,7 +98,7 @@ const MODULE_PRINT_PLAN = [
       label: '树状支撑（自动 · Organic · 30°）',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '3 枚乐高分叉插销沿 XY 水平打印不断层，肩甲外表面朝上无支撑痕',
+    note: '社区双扁平弦长+钥匙孔水平弹性乐高销（4 层实心 XY 周壁、底面内缩避开支撑疤痕），丝滑插入不断裂',
   },
   {
     key: 'FrontChin',
@@ -103,7 +106,7 @@ const MODULE_PRINT_PLAN = [
     plate: 1,
     group: 'head',
     explode: [0, -10, 24],
-    rotXRad: Math.PI / 2, // Flat front datum (Y=-33.0) down on bed -> 0 support & continuous XY fibers along twin snap-arms!
+    rotXRad: Math.PI / 2, // Flat front datum (Y=-33.3) down on bed -> 0 support & continuous XY fibers along twin snap-arms!
     orientationLabel: '正面全平贴床（卡钩水平走线）',
     bedPos: [128, 90],
     monoBedPos: [128, 90],
@@ -112,7 +115,7 @@ const MODULE_PRINT_PLAN = [
       label: '免支撑',
     },
     brim: { type: 'outer_only', width: 5, label: '5 mm 外圈 Brim' },
-    note: '正面全平贴床免支撑，双 15 mm 弹性卡钩沿 XY 水平走线不断层，底托与下角夹耳垂直生长',
+    note: '正面全平贴床免支撑，8.2 mm 深眉榫紧配 + 15.3 mm 深底部 L 型抱角夹，消除上下与前后松旷',
   },
   {
     key: 'LeftBoot',
@@ -120,7 +123,7 @@ const MODULE_PRINT_PLAN = [
     plate: 2,
     group: 'boots',
     explode: [-4, -24, 0],
-    rotXRad: 0, // Huge 1810 mm² flat sole directly on bed, 2 LEGO pins grow vertically up -> 0 support!
+    rotXRad: 0, // Huge 1810 mm² flat sole directly on bed, 2 solid octagonal LEGO pins + XY flange clip -> 0 support!
     orientationLabel: '鞋底全平贴床',
     bedPos: [102, 128],
     monoBedPos: [62, 158],
@@ -129,7 +132,7 @@ const MODULE_PRINT_PLAN = [
       label: '免支撑',
     },
     brim: { type: 'no_brim', width: 0, label: '无需 Brim' },
-    note: '1810 mm² 大平底免支撑，2 枚竖向底座乐高防脱卡销垂直生长',
+    note: '大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底',
   },
   {
     key: 'RightBoot',
@@ -146,7 +149,7 @@ const MODULE_PRINT_PLAN = [
       label: '免支撑',
     },
     brim: { type: 'no_brim', width: 0, label: '无需 Brim' },
-    note: '1810 mm² 大平底免支撑，2 枚竖向底座乐高插销垂直生长',
+    note: '大平底免支撑，2 枚实心八棱导向乐高销（零层间受弯不断裂）+ 鞋帮 XY 弹性侧扣稳固锁底',
   },
 ];
 
@@ -238,8 +241,11 @@ function exportRawBinarySTL(geometry, headerText) {
 }
 
 // Build a 100% genuine Bambu Studio single-plate monochrome .3mf WITH MakerWorld-grade process & per-object support settings!
-// Uses Bambu Studio's own STL->3MF serializer for rock-solid internal structure, then cleanly updates scalar config values.
+// Uses Bambu Studio's own STL->3MF serializer ONLY when explicitly enabled (--use-bambu-cli / STACKCHAN_USE_BAMBU_CLI=1),
+// because `BambuStudio --export-3mf` invokes glfwInit() -> NSApplication -> HIServices::_RegisterApplication, which aborts
+// with SIGABRT inside macOS headless / agent sandboxes. Default falls back cleanly to pure-JS standard 3MF 1.2.
 function buildMakerWorldMono3MF(monoBedStlPaths, planByFilename) {
+  if (!useBambuCli) return null;
   const bambuBin = '/Applications/BambuStudio.app/Contents/MacOS/BambuStudio';
   if (!existsSync(bambuBin)) return null;
 
@@ -504,9 +510,11 @@ const multi3mf = exportStandardPlate3MF({
 const makerWorldMono3mf = buildMakerWorldMono3MF(monoBedStlPaths, planByFilename);
 const mono3mf = makerWorldMono3mf || exportStandardPlate3MF({
   title: 'StackChan-K151-EXO01-SinglePlate-Monochrome',
-  description: 'Single-Plate 6-Part Monochrome EXO-01 Armor (180x180 bed)',
+  description: 'Single-Plate 6-Part Monochrome EXO-01 Armor (P1S 256x256 & A1 mini 180x180 compatible)',
+  plateName: 'P1S 单色一盘：EXO-01 全套6件（含逐件支撑）',
   filaments: FILAMENTS_MONO,
   modules: monoSingleModules,
+  embedBambuSettings: true,
 });
 
 // Clean up legacy monochrome split plate files if present
@@ -541,7 +549,7 @@ const workshopMeta = {
   generator: 'Blender 5.4 DFM + Bambu P1S Print-Ready 3MF',
   printerPreset: 'Bambu Lab P1S 0.4 nozzle',
   bedSizeMm: BED_SIZE_MM,
-  monoHasEmbeddedBambuProfile: Boolean(makerWorldMono3mf),
+  monoHasEmbeddedBambuProfile: true,
   printSettings: {
     layerHeightMm: 0.2,
     wallLoops: 3,
