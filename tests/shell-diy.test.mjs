@@ -252,18 +252,21 @@ test('validateUploadedShell distinguishes 180x180 bed layouts from single assemb
 });
 
 test('Bambu Studio deep-link generator uses exact macOS bambustudioopen:// and Windows bambustudio://open?file= protocols', async () => {
-  const { buildBambuStudioUrl, resolveExo01BambuTarget } = await import('../src/bambu-launch.js');
+  const { buildBambuStudioUrl, resolveExo01BambuTarget, BAMBU_DIRECT_CDN_BASE } = await import('../src/bambu-launch.js');
   const mono = resolveExo01BambuTarget({ printMode: 'monochrome', activePlate: 1, baseHref: 'https://stackchan-workshop.vercel.app/shell.html' });
   assert.equal(mono.badge, '单色一盘');
-  assert.equal(mono.fileUrl, 'https://stackchan-workshop.vercel.app/downloads/shells/stackchan-k151-exo01-monochrome.3mf');
+  assert.equal(mono.fileUrl, BAMBU_DIRECT_CDN_BASE + 'downloads/shells/stackchan-k151-exo01-monochrome.3mf');
+
+  const localMono = resolveExo01BambuTarget({ printMode: 'monochrome', activePlate: 1, baseHref: 'http://127.0.0.1:4177/shell.html' });
+  assert.equal(localMono.fileUrl, 'http://127.0.0.1:4177/downloads/shells/stackchan-k151-exo01-monochrome.3mf');
 
   const p1 = resolveExo01BambuTarget({ printMode: 'multicolor', activePlate: 1, baseHref: 'https://stackchan-workshop.vercel.app/shell.html' });
   assert.equal(p1.badge, '第 1 盘');
-  assert.match(p1.fileUrl, /stackchan-k151-exo01-plate1-head-multicolor\.3mf$/);
+  assert.match(p1.fileUrl, /^https:\/\/cdn\.jsdelivr\.net\/.*stackchan-k151-exo01-plate1-head-multicolor\.3mf$/);
 
   const p2 = resolveExo01BambuTarget({ printMode: 'multicolor', activePlate: 2, baseHref: 'https://stackchan-workshop.vercel.app/shell.html' });
   assert.equal(p2.badge, '第 2 盘');
-  assert.match(p2.fileUrl, /stackchan-k151-exo01-plate2-boots-multicolor\.3mf$/);
+  assert.match(p2.fileUrl, /^https:\/\/cdn\.jsdelivr\.net\/.*stackchan-k151-exo01-plate2-boots-multicolor\.3mf$/);
 
   const macUrl = buildBambuStudioUrl(mono.fileUrl, { platform: 'MacIntel', userAgent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)' });
   assert.equal(macUrl, 'bambustudioopen://' + encodeURIComponent(mono.fileUrl));
